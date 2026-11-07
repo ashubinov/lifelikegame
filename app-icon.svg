@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181A1F"/>
+      <stop offset="1" stop-color="#0E0F11"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#6A7BFF"/>
+      <stop offset="1" stop-color="#B4BEFF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#7C8CFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#7C8CFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Rounded dark square -->
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#bg)"/>
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#glow)"/>
+  <rect x="68" y="68" width="888" height="888" rx="204" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="8"/>
+  <!-- Ascending chevrons: "level up" -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="84">
+    <path d="M300 588 L512 376 L724 588" stroke="url(#accent)"/>
+    <path d="M300 760 L512 548 L724 760" stroke="url(#accent)" stroke-opacity="0.42"/>
+  </g>
+</svg>

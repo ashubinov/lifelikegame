@@ -1,0 +1,118 @@
+//! LifeLikeGame native host. Intentionally thin: windowing, tray, logging, the SQL
+//! plugin with embedded migrations, and (in later milestones) secrets, vault watching
+//! and backups. Business logic lives in TypeScript.
+
+mod backup;
+mod commands;
+mod migrations;
+mod state;
+mod tray;
+mod window;
+
+use std::time::Duration;
+
+use tauri::{Manager, WindowEvent};
+use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
+use tauri_plugin_window_state::StateFlags;
+
+use crate::state::AppState;
+use crate::window::MAIN_WINDOW;
+
+/// How long we wait for the frontend's `app_ready` before showing the window anyway,
+/// so a broken frontend can never leave the user with an invisible app.
+const SHOW_WINDOW_FALLBACK: Duration = Duration::from_secs(8);
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let started_minimized = std::env::args().any(|arg| arg == "--minimized");
+
+    tauri::Builder::default()
+        // Must be the first plugin: a second launch just focuses the running window.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            window::show_main_window(app);
+        }))
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                // Visibility is controlled by `app_ready` / the tray, not restored.
+                .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
+                .build(),
+        )
+        .plugin(
+            tauri_plugin_sql::Builder::default()
+                .add_migrations(migrations::DB_URL, migrations::all())
+                .build(),
+        )
+        .manage(AppState::new(started_minimized))
+        .invoke_handler(tauri::generate_handler![
+            commands::system::set_minimize_to_tray,
+            commands::system::app_ready,
+            commands::system::set_tray_labels,
+        ])
+        .setup(|app| {
+            let handle = app.handle();
+
+            // `tauri-plugin-sql` resolves the database inside the app *config* dir and
+            // everything else uses the *data* dir. On Windows both are the same
+            // (%APPDATA%\com.lifelikegame.app); warn loudly if that ever stops being true.
+            let data_dir = handle.path().app_data_dir()?;
+            let config_dir = handle.path().app_config_dir()?;
+
+            handle.plugin(
+                tauri_plugin_log::Builder::new()
+                    .level(log::LevelFilter::Info)
+                    .max_file_size(1_000_000)
+                    .rotation_strategy(RotationStrategy::KeepSome(5))
+                    .targets([
+                        Target::new(TargetKind::Stdout),
+                        Target::new(TargetKind::Folder {
+                            path: data_dir.join("logs"),
+                            file_name: Some("lifelikegame".into()),
+                        }),
+                    ])
+                    .build(),
+            )?;
+
+            if data_dir != config_dir {
+                log::warn!(
+                    "app data dir ({}) differs from app config dir ({}); the database lives in the latter",
+                    data_dir.display(),
+                    config_dir.display()
+                );
+            }
+
+            match backup::backup_before_migration(
+                &config_dir,
+                migrations::DB_FILE,
+                migrations::latest_version(),
+            ) {
+                Ok(Some(path)) => log::info!("pre-migration backup written to {}", path.display()),
+                Ok(None) => {}
+                Err(error) => log::error!("pre-migration backup failed: {error}"),
+            }
+
+            tray::setup(handle)?;
+
+            if !handle.state::<AppState>().started_minimized() {
+                let handle = handle.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(SHOW_WINDOW_FALLBACK);
+                    if !handle.state::<AppState>().window_was_shown() {
+                        log::warn!("frontend did not signal readiness; showing the window anyway");
+                        window::show_main_window(&handle);
+                    }
+                });
+            }
+
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == MAIN_WINDOW && window.state::<AppState>().minimize_to_tray() {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running the LifeLikeGame application");
+}

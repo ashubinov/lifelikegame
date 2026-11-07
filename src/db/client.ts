@@ -1,0 +1,138 @@
+/**
+ * Database access abstraction (docs/01-architecture.md §5).
+ *
+ * - `SqlDriver` is the minimal raw contract: the Tauri SQL plugin implements it in the
+ *   app, `better-sqlite3` implements it in tests.
+ * - `createDbClient` adds what the app needs on top: zod-validated rows, parameter
+ *   normalisation, and transactions.
+ *
+ * Transactions: `tauri-plugin-sql` talks to a connection *pool*, so `BEGIN … COMMIT`
+ * sent as separate calls is only safe when nothing else uses the database in between.
+ * Every operation therefore goes through one async mutex, and `transaction()` holds it
+ * for its whole duration. Inside the callback you MUST use the `tx` executor you are
+ * given; calling the outer client from within would wait for the mutex forever.
+ */
+import type { ZodType } from 'zod';
+import { AsyncMutex } from '@/lib/mutex';
+
+export interface ExecuteResult {
+  rowsAffected: number;
+  lastInsertId: number | null;
+}
+
+export type SqlParam = string | number | null;
+
+/** Raw driver contract. Statements use `?` placeholders. */
+export interface SqlDriver {
+  select(sql: string, params: readonly SqlParam[]): Promise<unknown[]>;
+  execute(sql: string, params: readonly SqlParam[]): Promise<ExecuteResult>;
+  close?(): Promise<void>;
+}
+
+/** Anything repositories may run queries on: the client itself or a transaction. */
+export interface DbExecutor {
+  /** Runs a query and validates every row with `schema`. */
+  select<T>(sql: string, params: readonly unknown[] | undefined, schema: ZodType<T>): Promise<T[]>;
+  /** Like `select`, but returns the first row or `undefined`. */
+  selectOne<T>(
+    sql: string,
+    params: readonly unknown[] | undefined,
+    schema: ZodType<T>,
+  ): Promise<T | undefined>;
+  execute(sql: string, params?: readonly unknown[]): Promise<ExecuteResult>;
+}
+
+export interface DbClient extends DbExecutor {
+  /**
+   * Runs `fn` inside `BEGIN IMMEDIATE … COMMIT`. Rolls back (and rethrows) when `fn`
+   * throws. Use only the `tx` argument inside `fn`.
+   */
+  transaction<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T>;
+  close(): Promise<void>;
+}
+
+export class DbRowError extends Error {
+  constructor(
+    message: string,
+    readonly sql: string,
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+    this.name = 'DbRowError';
+  }
+}
+
+/** `undefined` → NULL, booleans → 0/1. Anything non-primitive is a programming error. */
+export function normalizeParams(params: readonly unknown[] | undefined): SqlParam[] {
+  return (params ?? []).map((value, index) => {
+    if (value === undefined || value === null) return null;
+    if (typeof value === 'boolean') return value ? 1 : 0;
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value)) throw new TypeError(`SQL parameter #${index + 1} is not finite`);
+      return value;
+    }
+    if (typeof value === 'string') return value;
+    throw new TypeError(
+      `SQL parameter #${index + 1} must be a string, number, boolean or null (got ${typeof value}). ` +
+        'Serialize JSON explicitly with JSON.stringify.',
+    );
+  });
+}
+
+function makeExecutor(driver: SqlDriver): DbExecutor {
+  async function select<T>(
+    sql: string,
+    params: readonly unknown[] | undefined,
+    schema: ZodType<T>,
+  ): Promise<T[]> {
+    const rows = await driver.select(sql, normalizeParams(params));
+    return rows.map((row) => {
+      const parsed = schema.safeParse(row);
+      if (!parsed.success) {
+        throw new DbRowError(`Row failed validation: ${parsed.error.message}`, sql, {
+          cause: parsed.error,
+        });
+      }
+      return parsed.data;
+    });
+  }
+
+  return {
+    select,
+    async selectOne(sql, params, schema) {
+      return (await select(sql, params, schema))[0];
+    },
+    execute: (sql, params) => driver.execute(sql, normalizeParams(params)),
+  };
+}
+
+export function createDbClient(driver: SqlDriver): DbClient {
+  const mutex = new AsyncMutex();
+  const direct = makeExecutor(driver);
+
+  return {
+    select: (sql, params, schema) => mutex.run(() => direct.select(sql, params, schema)),
+    selectOne: (sql, params, schema) => mutex.run(() => direct.selectOne(sql, params, schema)),
+    execute: (sql, params) => mutex.run(() => direct.execute(sql, params)),
+
+    transaction: <T>(fn: (tx: DbExecutor) => Promise<T>) =>
+      mutex.run(async () => {
+        await driver.execute('BEGIN IMMEDIATE', []);
+        try {
+          const result = await fn(direct);
+          await driver.execute('COMMIT', []);
+          return result;
+        } catch (error) {
+          try {
+            await driver.execute('ROLLBACK', []);
+          } catch {
+            // The original error is the interesting one; a failed rollback usually
+            // means the transaction was already aborted by SQLite.
+          }
+          throw error;
+        }
+      }),
+
+    close: () => mutex.run(async () => driver.close?.()),
+  };
+}

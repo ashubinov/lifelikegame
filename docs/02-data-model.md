@@ -253,6 +253,8 @@ Written when a level-up occurs. Used for the "level history" chart. If XP is rev
 ### `notes_fts` (FTS5 virtual table, `tokenize = 'unicode61 remove_diacritics 2'` for RU/EN)
 | path | title | body | — kept in sync by the indexer (delete + insert on change) |
 
+Known limitation (verified in `tests/db/migrations.test.ts`): `unicode61` folds case for Cyrillic and strips Latin diacritics, but it does **not** fold Cyrillic `ё`/`е`. The indexer must therefore normalise `ё→е` (and `Ё→Е`) in the title/body it inserts **and** in every search query, otherwise searching "еж" will not find "ёж".
+
 ### `entity_links` (generic links between any entities, e.g. note ↔ goal)
 | id | from_type | from_id | to_type | to_id | relation TEXT DEFAULT 'related' | created_at |
 
