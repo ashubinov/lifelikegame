@@ -1,0 +1,87 @@
+# Feature — Settings (complete list)
+
+Settings are a typed zod schema with defaults: `src/domain/settings/schema.ts`. Storage: the `settings` table (key → JSON). There is a `useSetting(key)` hook and a `setSetting(key, value)` action. Changes apply live.
+
+The UI is a settings page with a left section list and a search box that filters individual settings by label. Each setting has a label, a short description, and a "reset to default" icon when changed.
+
+## Sections & keys (defaults in parentheses)
+
+### General
+- `general.language` (`ru`) — ru / en
+- `general.week_start` (`monday`)
+- `general.day_start_hour` (4)
+- `general.date_format` (`dd.MM.yyyy`), `general.time_format` (`24h`)
+- `general.minimize_to_tray` (true), `general.autostart` (false), `general.start_minimized` (true when autostart)
+- `general.rerun_onboarding` (action button)
+
+### Appearance (see design system)
+- `appearance.theme_id` (`graphite`), `appearance.mode` (`dark` | `light` | `system`, default `dark`)
+- `appearance.accent_override` (null), `appearance.font_family` (`Inter`), `appearance.font_size` (14), `appearance.line_height` (1.5)
+- `appearance.density` (`default`), `appearance.radius_scale` (1.0)
+- `appearance.background` (`{type:'solid'}` | gradient | mesh | particles | image | video, with params), `appearance.glass_opacity` (0.72), `appearance.glass_blur` (16)
+- `appearance.motion` (`full` | `reduced` | `none`, default follows the OS)
+- `appearance.celebration` (`subtle`), `appearance.xp_particles` (true), `appearance.sounds` (false), `appearance.sound_volume` (0.5)
+- Theme editor (opens a sub-page)
+
+### Layout
+- `layout.sidebar_items` (ordered list with `visible` flags), `layout.sidebar_collapsed` (false), `layout.sidebar_counters` (true)
+- `layout.right_panel_width` (360)
+- `dashboard.layout` (managed by the dashboard editor)
+
+### Tasks
+- `tasks.quick_add_default_date` (`today`), `tasks.rollover` (`move_to_today`), `tasks.daily_capacity_minutes` (360)
+- `tasks.default_difficulty` (`easy`), `tasks.show_completed_in_today` (true), `tasks.confirm_delete` (false: undo toast instead)
+
+### Habits
+- `habits.backfill_days` (7), `habits.partial_keeps_streak` (false)
+
+### Gamification
+- `gamification.penalty_mode` (`soft`), plus the custom sub-toggles and values: `penalty.overdue_enabled`, `penalty.overdue_first_pct` (50), `penalty.overdue_daily_pct` (10), `penalty.habit_miss_enabled`, `penalty.habit_miss_pct` (50), `skills.decay_enabled`, `skills.decay_after_days` (14), `skills.decay_daily_pct` (2)
+- `gamification.allow_delevel` (false), `gamification.unlock_all_cosmetics` (false)
+- `xp.difficulty_base` ({trivial:5, easy:10, medium:20, hard:40, epic:80}), `xp.on_time_bonus` (0.10), `xp.streak_bonus_per_day` (0.005), `xp.streak_bonus_cap_days` (30), `xp.anti_farm_enabled` (true)
+- `xp.level_curve` ({base:100, exponent:1.35}), `xp.skill_curve` ({base:50, growth:1.3}), `xp.goal_completion` / `xp.milestone_base` / `xp.review` / `xp.focus_per_5min` / `xp.achievement_by_rarity`
+- `streak.min_actions` (1), `streak.auto_freeze` (true)
+- `skills.strict_locks` (false), `skills.resource_xp` (10)
+- **Danger zone:** "Recalculate all XP from history" (recomputes derived caches), "Reset progress" (wipes xp_events, level_history, and achievement unlocks after typing a confirmation word; data such as tasks and goals is kept).
+
+### Notes & Obsidian (see docs/obsidian.md)
+- `vault.mode` (`builtin` | `obsidian`), `vault.path`, `vault.app_folder` (`LifeLikeGame`)
+- `vault.mirror_goals` (true), `vault.mirror_skills` (true), `vault.mirror_tasks` (false), `vault.mirror_achievements` (false)
+- `vault.daily_folder` (`Journal`), `vault.daily_format` (`YYYY-MM-DD`), `vault.daily_template` (path)
+- `vault.graph_scope` (`app_folder` | `entire_vault`), `vault.attachments_folder` (`Attachments`)
+- `editor.vim_mode` (false), `editor.live_preview` (true), `editor.spellcheck` (true), `editor.font_family` (mono or sans)
+- "Open vault in Obsidian" button (`obsidian://open?path=…`)
+
+### Notifications (see notifications doc)
+All the toggles and times, plus quiet hours.
+
+### Focus
+Lengths, auto-start, strict mode, ambient sound, and volume.
+
+### Reviews
+`reviews.daily_time` (21:30), `reviews.weekly_day` (`sunday`), `reviews.daily_questions` (list), `reviews.weekly_questions` (list), `reviews.ai_summary` (true).
+
+### AI (see docs/ai/)
+- Providers list (add/edit/reorder/enable/test/delete), plus a "Add free provider" wizard with presets.
+- `ai.fallback_enabled` (true), `ai.temperature` (0.4), `ai.max_output_tokens` (2048), `ai.stream` (true)
+- `ai.response_language` (`ru`)
+- **Privacy:** `ai.share_notes_content` (false: send only titles), `ai.share_reviews` (true), `ai.share_bio` (true), `ai.show_context_preview` (true: "Что будет отправлено" expandable before sending)
+- `ai.memory` editor (what the agent knows about you)
+- Usage panel: requests and tokens per provider today and this month, plus current cooldowns.
+
+### Hotkeys
+A table of all actions → shortcut, with rebind, reset, and conflict warnings.
+
+### Privacy & security
+- `privacy.app_lock` (false) + PIN set/change, `privacy.lock_after_minutes` (15)
+- Logs: open the log folder, clear logs.
+
+### Data
+- Export: full backup `.zip` (DB + assets + optional vault copy) and a JSON export of everything (versioned schema) for portability.
+- Import: from the backup zip or JSON (shows a preview of counts, then confirm; this replaces current data after an automatic safety backup).
+- Auto-backup: `backup.enabled` (true), `backup.interval_hours` (24), `backup.keep` (14), `backup.folder` (default appData/backups, or the user may choose e.g. a cloud-synced folder).
+- Trash: restore or purge soft-deleted items. `trash.auto_purge_days` (30).
+- Show data folder in Explorer.
+
+### About
+Version, check for updates (if the updater is enabled), licenses of open-source packages (generated list), and links to docs.

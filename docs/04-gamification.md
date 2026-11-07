@@ -1,0 +1,129 @@
+# 04 — Gamification Rules (XP, Levels, Streaks, Penalties, Skills, Cosmetics)
+
+All numbers below are **defaults**. Every one of them is a setting under `gamification.*` (see `features/settings.md`). Implement all formulas as pure functions in `src/domain/gamification/` and cover them with unit tests, including the edge cases listed at the end.
+
+## 1. XP sources
+
+### 1.1 Tasks
+Base XP by difficulty:
+
+| difficulty | base XP | UI hint |
+|---|---|---|
+| trivial | 5 | < 5 min |
+| easy | 10 | ~15 min |
+| medium | 20 | ~1 h |
+| hard | 40 | several hours / unpleasant |
+| epic | 80 | a big push, a full day |
+
+`xp_override` replaces the base value when it is set.
+
+Modifiers (multiplicative, applied in this order, and rounded to an integer at the end):
+1. **On-time bonus:** `×1.10` if the task has a `due_date` and was completed on or before it.
+2. **Streak bonus:** `×(1 + min(globalStreakDays, 30) × 0.005)`, so at most +15%.
+3. **Anti-farm diminishing returns:** count the tasks of the same difficulty already completed on that logical day. For `trivial` and `easy`, every task beyond the 10th that day gives `×0.5`, and beyond the 20th gives `×0.25`. Medium and above are never reduced.
+
+Subtasks give XP based on their own difficulty (default `trivial`). The parent gives its own XP independently.
+
+**Unchecking** a completed task sets `reverted_at` on all its XP events (profile and skill shares). Re-checking creates new events, so modifiers are recomputed at that moment.
+
+### 1.2 Skill shares
+When a task, habit log, or focus session linked to skills earns XP `X`, each linked skill `s` with weight `w_s` gets `round(X × w_s / Σw)`. The skill share is **in addition to** the profile XP. It is a separate pool and is not subtracted from the profile.
+
+### 1.3 Habits
+- `boolean` habit done → base XP by difficulty (same table as tasks).
+- `count`/`duration` habit: `base × min(value / target_value, 1)`. A log with `value ≥ 50%` of the target counts as `partial` and still keeps the streak only if the setting `habits.partial_keeps_streak` is on (default **off**).
+- **Streak milestones** (per habit): at 7 / 30 / 100 / 365 consecutive occurrences, grant +50 / +200 / +500 / +1500 XP (`reason = streak_bonus`).
+- The global streak bonus multiplier also applies.
+
+### 1.4 Goals & milestones
+- Milestone completed: `50 × sizeFactor(goal.size)`, where `sizeFactor` is small 1, medium 1.5, large 2, epic 3. A milestone's `xp_reward` overrides this.
+- Goal completed: small 100, medium 250, large 500, epic 1000.
+- An abandoned goal gives no XP and takes none away.
+
+### 1.5 Other
+- Daily review 10 XP, weekly review 40, monthly review 100 (one of each per period).
+- Focus: 1 XP per 5 full focused minutes, plus a +5 bonus when a planned session completes without being abandoned. Focus XP goes to the linked task's skills if there are any.
+- Achievement unlocked: XP by rarity: common 10, uncommon 25, rare 50, epic 100, legendary 250 (overridable per achievement).
+- Manual XP adjustment in Settings creates a `manual` event and is logged.
+
+## 2. Profile levels
+
+XP needed to go from level `L` to `L+1`:
+
+`xpToNext(L) = roundTo5( base × L^exponent )`, with `base = 100` and `exponent = 1.35`.
+
+Examples: L1→2 = 100, L2→3 ≈ 255, L5→6 ≈ 880, L10→11 ≈ 2240, L20→21 ≈ 5705.
+
+`levelFromTotalXp(total)` walks the curve. The UI shows `level`, `xpIntoLevel`, and `xpToNext`. Write a pure function that returns `{ level, xpIntoLevel, xpForNext, progress01 }`, and memoize the cumulative thresholds up to level 200.
+
+**No de-level by default:** displayed level = `max(levelFromTotalXp(total), highestLevelEverReached)` while `gamification.allow_delevel = false`. In that case the XP bar shows `max(0, …)` progress within the highest level. When `allow_delevel = true`, the level is purely derived from total XP.
+
+On a level-up: write a `level_history` row, emit `level.up` with the cosmetics unlocked at that level, and show the overlay.
+
+## 3. Skills
+
+- A skill starts at level 0. XP to go from skill level `k` to `k+1` is `roundTo5(50 × 1.3^k)`: 0→1 = 50, 1→2 = 65, 4→5 ≈ 145, 9→10 ≈ 530. Total to reach 10 is about 2,130 skill XP.
+- When `skillLevel == max_level`, the skill is **mastered**. Further XP is still stored and shown as "+N overflow". Mastery emits `skill.mastered`.
+- **States** (computed, not stored):
+  - `locked`: some prerequisite edge `(from → this)` has `level(from) < required_level`.
+  - `available`: unlocked, 0 XP.
+  - `in_progress`: unlocked, XP > 0, not mastered.
+  - `mastered`.
+- XP earned while a skill is locked **is kept** (banked) and counts immediately once the skill unlocks. The UI shows "locked — N XP banked". Users can turn on `skills.strict_locks` to prevent linking tasks to locked skills.
+- Tree progress = `Σ min(level_i, max_i) / Σ max_i`.
+
+## 4. Streaks
+
+### 4.1 Global "active day" streak
+A logical day is **active** if the user completed at least `streak.min_actions` (default 1) tasks and/or habit logs with status `done`. The current day never breaks the streak until it is closed (day rollover). The streak = number of consecutive active days ending at today (or yesterday, if today is not active yet).
+
+### 4.2 Habit streaks
+- `daily` / `weekdays` / `every_n_days`: count consecutive **scheduled** occurrences with status `done` (or `frozen`). Days without a scheduled occurrence don't break or extend the streak.
+- `times_per_week`: the streak is counted in **weeks** where the target count was met. The current week can't break the streak until it ends.
+
+### 4.3 Freezes (protect streaks)
+- The user earns 1 global freeze token per 7-day global streak, with a maximum of 3 held. Per habit, they earn 1 token per 14-day streak, with a maximum of 2.
+- At day close, if a streak would break and a token is available, the token is consumed automatically (when `streak.auto_freeze = true`) and the day/habit log is marked `frozen`. Otherwise the streak resets.
+- Freezes are shown in the UI as small snowflake-free "shield" icons (minimal style).
+
+## 5. Penalty modes (`gamification.penalty_mode`)
+
+| mode | behaviour |
+|---|---|
+| `soft` (**default**) | No XP is ever removed. Streaks can break (freezes help). Unfinished "today" tasks roll over silently. |
+| `hard` | Overdue tasks, missed habits, and skill decay take XP away (see below). Streak freezes still work. |
+| `custom` | Each penalty below has its own toggle and value. |
+
+Penalty rules (they apply in `hard` mode, or individually in `custom`). All are evaluated **at day close** by the idempotent `DayRollover` (see architecture §6):
+1. **Overdue task:** a task with `due_date < closedDate` that is not done/cancelled. On the first closed day after the deadline: `−50%` of its base XP. Each further day: `−10%` of base. The total is capped at `−100%` of base per task. Reason `penalty_overdue`.
+2. **Missed habit:** a scheduled occurrence that was not logged and not frozen costs `−50%` of the habit's base XP. Reason `penalty_habit_miss`.
+3. **Skill decay:** if a skill got no XP for `skills.decay_after_days` (default 14) days, it loses `2%` of `xpIntoLevel` per day. It **never drops below the start of its current level**, so skill levels never go down. These events use `counts_for_profile = 0` and `reason = skill_decay`.
+4. Penalties never push total profile XP below 0.
+
+Every penalty is visible in the XP history with its reason, and the end-of-day summary toast shows "Penalties: −35 XP (2 overdue tasks)".
+
+## 6. Cosmetic unlocks (seeded in `cosmetics`)
+
+| Level | Title (i18n key → RU / EN) | Frame |
+|---|---|---|
+| 1 | `title.novice` → Новичок / Novice | `frame.thin` |
+| 5 | `title.apprentice` → Ученик / Apprentice | `frame.double` |
+| 10 | `title.adept` → Адепт / Adept | `frame.orbit_dashed` |
+| 15 | `title.specialist` → Специалист / Specialist | — |
+| 20 | `title.expert` → Эксперт / Expert | `frame.gradient` |
+| 30 | `title.master` → Мастер / Master | `frame.orbit_dot` |
+| 40 | `title.grandmaster` → Грандмастер / Grandmaster | — |
+| 50 | `title.legend` → Легенда / Legend | `frame.aurora` |
+
+Extra built-in themes and backgrounds unlock at levels 3, 8, 12, and 25 (for example the `ember` theme at Lv 8 and an aurora background at Lv 12). Achievements can grant their own frames and titles. The user can always **disable locking of cosmetics** (`gamification.unlock_all_cosmetics`) if they just want everything.
+
+## 7. Required unit tests (edge cases)
+- Level curve: the threshold table matches the expected values. `levelFromTotalXp(0) = 1`. Exact boundaries are handled.
+- Uncheck then re-check a task: total XP is unchanged when the conditions are the same, and there are no duplicate events.
+- Anti-farm: the 11th trivial task gets half XP, and the 21st gets a quarter.
+- Day boundary 04:00: a completion at 01:30 counts for the previous logical date.
+- Streaks: weekday schedules ignore weekends. `times_per_week` counts in weeks. A freeze is consumed exactly once.
+- `DayRollover` closes 3 missed days at once after the app was off, idempotently (running it twice changes nothing).
+- Hard mode: the overdue penalty caps at −100%. Skill decay never drops a level. Total XP is never negative.
+- Skill locked/banked XP: the skill unlocks when its prerequisite reaches the required level, and the banked XP gives the correct level.
+- Skill DAG cycle detection.
