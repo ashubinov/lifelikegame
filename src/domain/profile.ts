@@ -37,12 +37,18 @@ export const profilePatchSchema = z
 
 export type ProfilePatch = z.infer<typeof profilePatchSchema>;
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/** The first user-perceived character (keeps emoji sequences and combining marks intact). */
+function firstGrapheme(text: string): string {
+  const first = graphemes.segment(text)[Symbol.iterator]().next();
+  return first.done ? '' : first.value.segment;
+}
+
 /** Up to two initials for the fallback avatar ("Анна Петрова" → "АП", "bob" → "B"). */
 export function profileInitials(displayName: string): string {
   const words = displayName.trim().split(/\s+/u).filter(Boolean);
-  if (words.length === 0) return '';
-  const letters = words.slice(0, 2).map((word) => [...word][0] ?? '');
-  return letters.join('').toLocaleUpperCase();
+  return words.slice(0, 2).map(firstGrapheme).join('').toLocaleUpperCase();
 }
 
 /** A stable hue (0–359) derived from a string, to seed the generated avatar gradient. */

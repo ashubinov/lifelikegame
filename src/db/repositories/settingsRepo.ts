@@ -28,7 +28,11 @@ export function createSettingsRepo(db: DbClient, clock: Clock) {
   return {
     /** Reads every stored setting and merges it over the defaults. */
     async load(): Promise<LoadedSettings> {
-      const rows = await db.select('SELECT key, value, updated_at FROM settings', [], settingRowSchema);
+      const rows = await db.select(
+        'SELECT key, value, updated_at FROM settings',
+        [],
+        settingRowSchema,
+      );
       const raw: Record<string, unknown> = {};
       const corruptKeys: string[] = [];
       for (const row of rows) {

@@ -1,0 +1,48 @@
+{
+  "title": "Settings",
+  "sections": {
+    "appearance": "Appearance",
+    "general": "General"
+  },
+  "appearance": {
+    "theme": {
+      "label": "Theme",
+      "description": "Applies instantly, no restart needed."
+    },
+    "mode": {
+      "label": "Mode",
+      "description": "Light, dark, or follow the system.",
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System"
+    }
+  },
+  "general": {
+    "language": {
+      "label": "Interface language",
+      "description": "Applies instantly."
+    },
+    "minimize_to_tray": {
+      "label": "Minimize to tray on close",
+      "description": "The close button hides the window to the system tray and the app keeps running. Quit from the tray menu."
+    }
+  },
+  "languages": {
+    "ru": "Русский",
+    "en": "English"
+  },
+  "themes": {
+    "graphite": "Graphite",
+    "midnight": "Midnight",
+    "forest": "Forest",
+    "ember": "Ember",
+    "mono": "Mono",
+    "paper": "Paper",
+    "daylight": "Daylight",
+    "high-contrast": "High contrast"
+  },
+  "theme_mode": {
+    "dark": "dark",
+    "light": "light"
+  }
+}

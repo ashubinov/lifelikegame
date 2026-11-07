@@ -16,8 +16,7 @@ beforeEach(() => {
 
 const stored = (key: string) =>
   t.raw.prepare('SELECT value, updated_at FROM settings WHERE key = ?').get(key) as
-    | { value: string; updated_at: string }
-    | undefined;
+    { value: string; updated_at: string } | undefined;
 
 describe('settingsRepo.load', () => {
   it('returns all defaults for an empty table', async () => {
@@ -42,7 +41,9 @@ describe('settingsRepo.load', () => {
 
   it('survives rows whose JSON text is corrupt, without hiding the others', async () => {
     t.raw.prepare("INSERT INTO settings (key, value) VALUES ('general.language', '{oops')").run();
-    t.raw.prepare("INSERT INTO settings (key, value) VALUES ('general.week_start', '\"sunday\"')").run();
+    t.raw
+      .prepare("INSERT INTO settings (key, value) VALUES ('general.week_start', '\"sunday\"')")
+      .run();
     const { settings, corruptKeys } = await repo.load();
     expect(corruptKeys).toEqual(['general.language']);
     expect(settings['general.language']).toBe('ru');

@@ -46,7 +46,9 @@ export function applyMigrations(raw: Database.Database, upTo = Number.POSITIVE_I
       raw.exec('COMMIT');
     } catch (error) {
       raw.exec('ROLLBACK');
-      throw new Error(`Migration ${migration.version} (${migration.name}) failed`, { cause: error });
+      throw new Error(`Migration ${migration.version} (${migration.name}) failed`, {
+        cause: error,
+      });
     }
   }
 }

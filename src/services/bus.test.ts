@@ -71,7 +71,10 @@ describe('event bus', () => {
     bus.emit({ type: 'theme.changed', themeId: 'a' });
 
     expect(after).toHaveBeenCalledTimes(2);
-    expect(onError).toHaveBeenCalledExactlyOnceWith(boom, expect.objectContaining({ type: 'theme.changed' }));
+    expect(onError).toHaveBeenCalledExactlyOnceWith(
+      boom,
+      expect.objectContaining({ type: 'theme.changed' }),
+    );
   });
 
   it('tolerates (un)subscribing while an event is being delivered', () => {

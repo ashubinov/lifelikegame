@@ -33,11 +33,10 @@ export function createProfileRepo(db: DbClient, clock: Clock) {
       const existing = await read();
       if (existing) return existing;
       const now = clock.now().toISOString();
-      await db.execute('INSERT OR IGNORE INTO profile (id, created_at, updated_at) VALUES (?, ?, ?)', [
-        'me',
-        now,
-        now,
-      ]);
+      await db.execute(
+        'INSERT OR IGNORE INTO profile (id, created_at, updated_at) VALUES (?, ?, ?)',
+        ['me', now, now],
+      );
       const created = await read();
       if (!created) throw new Error('Could not create the profile row');
       return created;
@@ -59,11 +58,10 @@ export function createProfileRepo(db: DbClient, clock: Clock) {
         if (typeof value === 'boolean') return value ? 1 : 0;
         return value as string | number | null;
       });
-      await db.execute(`UPDATE profile SET ${assignments.join(', ')}, updated_at = ? WHERE id = ?`, [
-        ...params,
-        clock.now().toISOString(),
-        'me',
-      ]);
+      await db.execute(
+        `UPDATE profile SET ${assignments.join(', ')}, updated_at = ? WHERE id = ?`,
+        [...params, clock.now().toISOString(), 'me'],
+      );
       return this.get();
     },
   };

@@ -34,7 +34,8 @@ export async function verifyConnectionAffinity(
         await tx.execute(`INSERT INTO ${table} (x) VALUES (?)`, [i]);
         await tx.execute(`INSERT INTO ${table} (x) VALUES (?)`, [i + 1]);
         const rows = await tx.select(`SELECT COUNT(*) AS n FROM ${table}`, [], countRow);
-        if (rows[0]?.n !== 2) throw new Error(`transaction ${i}: expected 2 rows, got ${rows[0]?.n}`);
+        if (rows[0]?.n !== 2)
+          throw new Error(`transaction ${i}: expected 2 rows, got ${rows[0]?.n}`);
         await tx.execute(`DROP TABLE ${table}`);
       });
 

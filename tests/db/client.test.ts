@@ -21,7 +21,14 @@ function makeTable() {
 
 describe('normalizeParams', () => {
   it('maps undefined/null to NULL and booleans to 0/1', () => {
-    expect(normalizeParams([undefined, null, true, false, 3, 'x'])).toEqual([null, null, 1, 0, 3, 'x']);
+    expect(normalizeParams([undefined, null, true, false, 3, 'x'])).toEqual([
+      null,
+      null,
+      1,
+      0,
+      3,
+      'x',
+    ]);
     expect(normalizeParams(undefined)).toEqual([]);
   });
 
@@ -44,7 +51,10 @@ describe('select / selectOne / execute', () => {
       { id: 'a', n: 1 },
       { id: 'b', n: 2 },
     ]);
-    expect(await db.selectOne('SELECT * FROM items WHERE id = ?', ['b'], idRow)).toEqual({ id: 'b', n: 2 });
+    expect(await db.selectOne('SELECT * FROM items WHERE id = ?', ['b'], idRow)).toEqual({
+      id: 'b',
+      n: 2,
+    });
     expect(await db.selectOne('SELECT * FROM items WHERE id = ?', ['zzz'], idRow)).toBeUndefined();
   });
 
@@ -67,9 +77,9 @@ describe('select / selectOne / execute', () => {
     await db.execute('INSERT INTO items (id, n) VALUES (?, ?)', ['a', true]);
     const row = await db.selectOne('SELECT n FROM items', [], z.object({ n: z.number() }));
     expect(row?.n).toBe(1);
-    await expect(db.execute('INSERT INTO items (id, n) VALUES (?, ?)', ['b', undefined])).rejects.toThrow(
-      /NOT NULL/,
-    );
+    await expect(
+      db.execute('INSERT INTO items (id, n) VALUES (?, ?)', ['b', undefined]),
+    ).rejects.toThrow(/NOT NULL/);
   });
 });
 

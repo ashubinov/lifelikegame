@@ -1,0 +1,16 @@
+{
+  "dashboard": "Home",
+  "today": "Today",
+  "goals": "Goals",
+  "habits": "Habits",
+  "calendar": "Calendar",
+  "skills": "Skills",
+  "achievements": "Achievements",
+  "notes": "Notes",
+  "graph": "Graph",
+  "stats": "Stats",
+  "journal": "Journal",
+  "ai": "AI Agent",
+  "profile": "Profile",
+  "settings": "Settings"
+}

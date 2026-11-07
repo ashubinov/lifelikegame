@@ -24,7 +24,13 @@ describe('settings defaults', () => {
     expect(s['tasks.daily_capacity_minutes']).toBe(360);
     expect(s['gamification.penalty_mode']).toBe('soft');
     expect(s['gamification.allow_delevel']).toBe(false);
-    expect(s['xp.difficulty_base']).toEqual({ trivial: 5, easy: 10, medium: 20, hard: 40, epic: 80 });
+    expect(s['xp.difficulty_base']).toEqual({
+      trivial: 5,
+      easy: 10,
+      medium: 20,
+      hard: 40,
+      epic: 80,
+    });
     expect(s['xp.level_curve']).toEqual({ base: 100, exponent: 1.35 });
     expect(s['xp.skill_curve']).toEqual({ base: 50, growth: 1.3 });
     expect(s['reviews.daily_time']).toBe('21:30');
@@ -157,7 +163,9 @@ describe('assertSettingValue / isSettingKey', () => {
   });
 
   it('throws a readable error naming the key when invalid', () => {
-    expect(() => assertSettingValue('general.day_start_hour', 30)).toThrow(/general\.day_start_hour/);
+    expect(() => assertSettingValue('general.day_start_hour', 30)).toThrow(
+      /general\.day_start_hour/,
+    );
     expect(() => assertSettingValue('appearance.mode', 'sepia')).toThrow(TypeError);
   });
 

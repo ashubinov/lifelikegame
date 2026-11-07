@@ -1,0 +1,185 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/*
+ * Design tokens (docs/03-design-system.md §2).
+ *
+ * Every token is a CSS variable on :root. The ThemeProvider writes the real values at
+ * runtime, so changing a theme never needs a reload. Colour tokens are mapped into
+ * Tailwind with `inline`, so `bg-bg-elevated`, `text-text-muted`, `border-border`, …
+ * always read the live variable.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-overlay: var(--bg-overlay);
+  --color-bg-sunken: var(--bg-sunken);
+  --color-bg-hover: var(--bg-hover);
+  --color-bg-active: var(--bg-active);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-text-on-accent: var(--text-on-accent);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-glow: var(--accent-glow);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-info-soft: var(--info-soft);
+
+  --color-rarity-common: var(--rarity-common);
+  --color-rarity-uncommon: var(--rarity-uncommon);
+  --color-rarity-rare: var(--rarity-rare);
+  --color-rarity-epic: var(--rarity-epic);
+  --color-rarity-legendary: var(--rarity-legendary);
+
+  --color-graph-node-note: var(--graph-node-note);
+  --color-graph-node-goal: var(--graph-node-goal);
+  --color-graph-node-skill: var(--graph-node-skill);
+  --color-graph-node-task: var(--graph-node-task);
+  --color-graph-edge: var(--graph-edge);
+  --color-graph-label: var(--graph-label);
+}
+
+/*
+ * Tokens whose names already match Tailwind's own namespaces (`rounded-*`, `shadow-*`,
+ * `font-*`, `ease-*`). Declared `static` so the defaults always exist; the ThemeProvider
+ * overrides them on the root element.
+ */
+@theme static {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+  --ease-app: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  :root {
+    /* Fallbacks for the very first paint; the ThemeProvider replaces them immediately. */
+    --bg: #0e0f11;
+    --text: #ecedef;
+    --border: #262a31;
+    --ring: #7c8cff;
+    --motion-fast: 120ms;
+    --motion-base: 200ms;
+    --motion-slow: 320ms;
+    --motion-distance: 4px;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --space-unit: 4px;
+    --font-size-base: 14px;
+    --line-height: 1.5;
+    color-scheme: dark;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+  }
+
+  /* Hierarchy through weight, never "black" weights (design §4). */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Numbers in stats line up. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Visible keyboard focus everywhere (accessibility baseline). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Thin, theme-aware scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Honour "reduce motion": the ThemeProvider sets data-motion on <html>. */
+  html[data-motion='none'] *,
+  html[data-motion='none'] *::before,
+  html[data-motion='none'] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@layer components {
+  /* Pages animate in with a short fade plus a small rise, and nothing else (design §5). */
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-distance));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .page-enter {
+    animation: page-in calc(var(--motion-base) * 0.75) var(--ease) both;
+  }
+}

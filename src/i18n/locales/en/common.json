@@ -1,0 +1,12 @@
+{
+  "app_name": "LifeLikeGame",
+  "loading": "Loading…",
+  "save": "Save",
+  "cancel": "Cancel",
+  "close": "Close",
+  "reset": "Reset",
+  "reset_to_default": "Reset to default",
+  "on": "On",
+  "off": "Off",
+  "player": "Player"
+}

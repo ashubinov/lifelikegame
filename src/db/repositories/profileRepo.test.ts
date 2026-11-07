@@ -56,11 +56,18 @@ describe('profileRepo.update', () => {
   });
 
   it('stores the showcase as JSON and the onboarding flag as 0/1', async () => {
-    const updated = await repo.update({ showcaseAchievementIds: ['a1', 'a2'], onboardingCompleted: true });
+    const updated = await repo.update({
+      showcaseAchievementIds: ['a1', 'a2'],
+      onboardingCompleted: true,
+    });
     expect(updated.showcaseAchievementIds).toEqual(['a1', 'a2']);
     expect(updated.onboardingCompleted).toBe(true);
     expect(
-      t.raw.prepare("SELECT showcase_achievement_ids, onboarding_completed FROM profile WHERE id = 'me'").get(),
+      t.raw
+        .prepare(
+          "SELECT showcase_achievement_ids, onboarding_completed FROM profile WHERE id = 'me'",
+        )
+        .get(),
     ).toEqual({ showcase_achievement_ids: '["a1","a2"]', onboarding_completed: 1 });
   });
 
@@ -77,7 +84,9 @@ describe('profileRepo.update', () => {
 
   it('rejects invalid patches without touching the row', async () => {
     await expect(repo.update({ freezeTokens: 4 })).rejects.toThrow();
-    await expect(repo.update({ showcaseAchievementIds: Array(7).fill('a') as string[] })).rejects.toThrow();
+    await expect(
+      repo.update({ showcaseAchievementIds: Array(7).fill('a') as string[] }),
+    ).rejects.toThrow();
     // @ts-expect-error unknown field
     await expect(repo.update({ id: 'other' })).rejects.toThrow();
     expect((await repo.get()).freezeTokens).toBe(0);
@@ -95,7 +104,9 @@ describe('profileRepo.update', () => {
 
   it('accepts a real cosmetic as the frame', async () => {
     t.raw
-      .prepare("INSERT INTO cosmetics (id, type, key, name) VALUES ('c1', 'frame', 'frame.thin', 'frame.thin')")
+      .prepare(
+        "INSERT INTO cosmetics (id, type, key, name) VALUES ('c1', 'frame', 'frame.thin', 'frame.thin')",
+      )
       .run();
     expect((await repo.update({ avatarFrameId: 'c1' })).avatarFrameId).toBe('c1');
   });

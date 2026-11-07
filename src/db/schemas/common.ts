@@ -7,7 +7,9 @@ export const bool01 = z.union([z.literal(0), z.literal(1)]).transform((value) =>
 export const isoTimestamp = z.iso.datetime({ offset: false });
 
 /** A TEXT column holding JSON, parsed and then validated with `schema`. */
-export function jsonColumn<S extends z.ZodType>(schema: S) {
+export function jsonColumn<S extends z.ZodType>(
+  schema: S,
+): z.ZodPipe<z.ZodPipe<z.ZodString, z.ZodTransform<unknown, string>>, S> {
   return z
     .string()
     .transform((text, ctx): unknown => {
@@ -22,6 +24,6 @@ export function jsonColumn<S extends z.ZodType>(schema: S) {
 }
 
 /** Serializes a value for a JSON column after validating it. */
-export function toJsonColumn<S extends z.ZodType>(schema: S, value: unknown): string {
+export function toJsonColumn(schema: z.ZodType, value: unknown): string {
   return JSON.stringify(schema.parse(value));
 }

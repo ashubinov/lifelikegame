@@ -16,6 +16,11 @@ describe('profileInitials', () => {
   it('handles astral symbols without splitting surrogate pairs', () => {
     expect(profileInitials('😀 Smile')).toBe('😀S');
   });
+
+  it('keeps multi-codepoint emoji and combining marks whole', () => {
+    expect(profileInitials('👩‍💻 Dev')).toBe('👩‍💻D');
+    expect(profileInitials('émile')).toBe('É');
+  });
 });
 
 describe('hueFromString', () => {
@@ -41,7 +46,9 @@ describe('profilePatchSchema', () => {
   it('rejects unknown fields and out-of-range values', () => {
     expect(() => profilePatchSchema.parse({ id: 'x' })).toThrow();
     expect(() => profilePatchSchema.parse({ freezeTokens: 4 })).toThrow();
-    expect(() => profilePatchSchema.parse({ showcaseAchievementIds: Array(7).fill('a') })).toThrow();
+    expect(() =>
+      profilePatchSchema.parse({ showcaseAchievementIds: Array(7).fill('a') }),
+    ).toThrow();
     expect(() => profilePatchSchema.parse({ displayName: 'x'.repeat(61) })).toThrow();
   });
 });

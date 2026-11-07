@@ -31,7 +31,10 @@ export const backgroundSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('solid') }),
   z.object({
     type: z.literal('gradient'),
-    stops: z.array(z.object({ color: hexColor, position: unit })).min(2).max(4),
+    stops: z
+      .array(z.object({ color: hexColor, position: unit }))
+      .min(2)
+      .max(4),
     angle: z.number().min(0).max(360),
     animated: z.boolean(),
   }),
@@ -151,10 +154,13 @@ const defs = {
     z.object({ base: z.number().positive(), exponent: z.number().min(1).max(3) }),
     { base: 100, exponent: 1.35 },
   ),
-  'xp.skill_curve': def(z.object({ base: z.number().positive(), growth: z.number().min(1).max(3) }), {
-    base: 50,
-    growth: 1.3,
-  }),
+  'xp.skill_curve': def(
+    z.object({ base: z.number().positive(), growth: z.number().min(1).max(3) }),
+    {
+      base: 50,
+      growth: 1.3,
+    },
+  ),
   'xp.goal_completion': def(
     z.object({
       small: nonNegativeInt,

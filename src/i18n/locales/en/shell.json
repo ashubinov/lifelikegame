@@ -1,0 +1,54 @@
+{
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close"
+  },
+  "titlebar": {
+    "search": "Search and commands",
+    "toggle_ai_panel": "AI panel"
+  },
+  "sidebar": {
+    "label": "Main navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "right_panel": {
+    "title": "AI Agent",
+    "empty_title": "The AI agent will live here",
+    "empty_hint": "It will help turn goals into plans. It arrives in an upcoming version.",
+    "resize": "Resize panel",
+    "close": "Close panel"
+  },
+  "coming_soon": {
+    "title": "Coming soon",
+    "hint": "This section arrives in an upcoming version."
+  },
+  "palette": {
+    "placeholder": "Type a command or a section…",
+    "empty": "Nothing found",
+    "group_navigate": "Go to",
+    "group_theme": "Theme",
+    "group_interface": "Interface",
+    "toggle_right_panel": "Show or hide the AI panel",
+    "toggle_sidebar": "Collapse or expand the sidebar",
+    "hint_navigate": "Select",
+    "hint_close": "Close"
+  },
+  "tray": {
+    "open": "Open",
+    "quit": "Quit",
+    "tooltip": "LifeLikeGame"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "hint": "The rest of the app keeps working. You can try again.",
+    "retry": "Try again",
+    "copy_details": "Copy error details",
+    "copied": "Copied",
+    "fatal_title": "The app could not start",
+    "fatal_hint": "Your data is safe. Close the app and open it again. If the error repeats, copy the details and attach them to a bug report.",
+    "reload": "Reload"
+  }
+}
