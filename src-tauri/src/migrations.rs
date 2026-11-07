@@ -12,11 +12,8 @@ pub const DB_URL: &str = "sqlite:lifelikegame.db";
 pub const DB_FILE: &str = "lifelikegame.db";
 
 /// (version, description, sql). Versions start at 1 and increase by exactly 1.
-const MIGRATIONS: &[(i64, &str, &str)] = &[(
-    1,
-    "init",
-    include_str!("../migrations/0001_init.sql"),
-)];
+const MIGRATIONS: &[(i64, &str, &str)] =
+    &[(1, "init", include_str!("../migrations/0001_init.sql"))];
 
 pub fn all() -> Vec<Migration> {
     MIGRATIONS
@@ -42,7 +39,11 @@ mod tests {
     #[test]
     fn versions_start_at_one_and_are_consecutive() {
         for (index, &(version, _, _)) in MIGRATIONS.iter().enumerate() {
-            assert_eq!(version, index as i64 + 1, "migration list must be 1, 2, 3, …");
+            assert_eq!(
+                version,
+                index as i64 + 1,
+                "migration list must be 1, 2, 3, …"
+            );
         }
         assert_eq!(latest_version(), MIGRATIONS.len() as i64);
     }
@@ -58,7 +59,10 @@ mod tests {
                     .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'),
                 "description `{description}` must be snake_case"
             );
-            assert!(seen.insert(description), "duplicate description `{description}`");
+            assert!(
+                seen.insert(description),
+                "duplicate description `{description}`"
+            );
         }
     }
 

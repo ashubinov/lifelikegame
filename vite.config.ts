@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 const host = process.env.TAURI_DEV_HOST;
+// Bind to IPv4 loopback explicitly. `localhost` can resolve to ::1 first (Node 17+), and on
+// machines where IPv6 loopback is blocked the dev server would then be unreachable.
+const DEV_HOST = '127.0.0.1';
 const debugBuild = Boolean(process.env.TAURI_ENV_DEBUG);
 
 // https://vite.dev/config/
@@ -20,7 +23,7 @@ export default defineConfig({
   server: {
     port: 1420,
     strictPort: true,
-    host: host ?? false,
+    host: host ?? DEV_HOST,
     hmr: host ? { protocol: 'ws', host, port: 1421 } : undefined,
     watch: { ignored: ['**/src-tauri/**'] },
   },

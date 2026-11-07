@@ -66,12 +66,14 @@ All paths come from Tauri's `appDataDir()`, which on Windows is `%APPDATA%\com.l
 └─ vault\                     ← default notes vault if the user did not choose an Obsidian vault
 ```
 
-- The DB opens with `PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;`.
-- Migrations: `src-tauri/migrations/NNNN_name.sql`, registered in `tauri-plugin-sql` as a `Vec<Migration>` built with `include_str!`. They run on startup.
-- Before running any pending migration, make an automatic backup of the DB.
+- The DB opens with WAL, `foreign_keys=ON` and a 5 s busy timeout. `tauri-plugin-sql` connects through `sqlx`, whose SQLite defaults are exactly these, applied to every pooled connection; migration files must therefore contain **no PRAGMAs** (they run inside a transaction).
+- The plugin resolves `sqlite:lifelikegame.db` inside the app *config* dir; everything else uses the *data* dir. On Windows both are `%APPDATA%\com.lifelikegame.app\`. Rust logs a warning at start-up if they ever differ.
+- Migrations: `src-tauri/migrations/NNNN_name.sql`, registered in `tauri-plugin-sql` as a `Vec<Migration>` built with `include_str!`. The plugin applies pending ones (each in its own transaction) the first time the frontend opens the database. A Rust unit test checks the list is 1, 2, 3, … with unique snake_case names and no PRAGMAs; TypeScript tests apply the same files on `better-sqlite3` and check every table/column against `02-data-model.md`.
+- Before pending migrations run, `backup.rs` (called from `setup`) copies the DB to `backups/pre-migration-<N>.db` (plus its `-wal`). A `.known-migration` marker records the newest migration number this installation has seen; when the binary knows a newer one and a DB exists, the copy is made (never overwriting an existing backup).
 
 ## 5. Repositories
-- `src/db/client.ts` wraps `Database.load('sqlite:lifelikegame.db')` and exposes `select<T>(sql, params, schema)`, `execute(sql, params)`, and `transaction(fn)`. `transaction` uses `BEGIN IMMEDIATE … COMMIT/ROLLBACK` and serializes calls through an async mutex. The plugin has a single connection pool, so overlapping transactions must be queued.
+- `src/db/client.ts` defines a raw `SqlDriver` contract (`select`/`execute`, `?` placeholders). `src/db/tauriDriver.ts` implements it over `Database.load('sqlite:lifelikegame.db')`; tests implement it over `better-sqlite3` (`tests/utils/sqlite.ts`). `createDbClient(driver)` adds `select<T>(sql, params, schema)`, `selectOne`, `execute` and `transaction(fn)`. `transaction` uses `BEGIN IMMEDIATE … COMMIT/ROLLBACK`, and **every** operation (not only transactions) goes through one async mutex, because the plugin uses a connection *pool*: `BEGIN`/`COMMIT` sent as separate calls are only safe when nothing else runs in between. `fn` receives a `tx` executor that must be used instead of the outer client (the outer client would wait on the mutex forever). Repositories accept a `DbExecutor`, so they work with either.
+- `src/db/diagnostics.ts` (`verifyConnectionAffinity`) proves at run time that a transaction stays on one pooled connection (TEMP tables are per-connection). It runs at start-up in dev builds and its result is logged.
 - Every row is parsed with its zod schema (`src/db/schemas/*.ts`). Booleans are stored as 0/1, timestamps as ISO 8601 UTC strings, dates (day-level) as `YYYY-MM-DD` local strings, and JSON columns as TEXT validated by zod.
 - One repository per aggregate: `tasksRepo`, `goalsRepo`, `habitsRepo`, `skillsRepo`, `xpRepo`, `achievementsRepo`, `notesIndexRepo`, `reviewsRepo`, `settingsRepo`, `aiRepo`, `cosmeticsRepo`, `profileRepo`.
 
@@ -84,7 +86,9 @@ All paths come from Tauri's `appDataDir()`, which on Windows is `%APPDATA%\com.l
 - `tauri.conf.json`: product name `LifeLikeGame`, identifier `com.lifelikegame.app`, window 1280×800 (min 960×600), `decorations: false` with a **custom title bar** (drag region, minimize/maximize/close buttons styled by the theme). Use the native window shadow on Windows.
 - Capabilities (`src-tauri/capabilities/default.json`): only what is needed. fs scope = appData plus the vault folder the user selected (added at runtime through the fs scope API). http scope = the configured AI provider base URLs.
 - `single-instance`: a second launch focuses the existing window.
-- Close button: **hide to tray** if "minimize to tray" is enabled (default ON); otherwise quit. The tray menu has Open, Quick add task, Start focus, Quit.
+- The main window is created **hidden** (`visible: false`, dark `backgroundColor`) to avoid a white flash; the frontend calls the `app_ready` command after the first painted frame to reveal it. If it never does (broken frontend), Rust shows it after 8 s. With `--minimized` (autostart, M9) it stays hidden.
+- Close button: **hide to tray** if "minimize to tray" is enabled (default ON); otherwise quit. The close handler lives in Rust and reads an `AtomicBool` that the frontend keeps in sync with `general.minimize_to_tray` (`set_minimize_to_tray`), so closing works even before the webview has loaded. The tray menu has Open and Quit in M0 (Quick add task, Start focus and Pause notifications arrive in M9); its labels are set from the frontend (`set_tray_labels`) so they follow the UI language. Left click on the tray icon shows/hides the window.
+- Only the Tauri plugins needed by the current milestone are registered (M0: `sql`, `single-instance`, `window-state`, `log`); the capability file lists exactly the permissions those need.
 - `window-state` plugin: restore size and position.
 
 ## 8. Background work

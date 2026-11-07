@@ -95,7 +95,10 @@ mod tests {
 
         let backup = backup_before_migration(dir.path(), DB, 1).unwrap().unwrap();
 
-        assert_eq!(backup, dir.path().join("backups").join("pre-migration-1.db"));
+        assert_eq!(
+            backup,
+            dir.path().join("backups").join("pre-migration-1.db")
+        );
         assert_eq!(fs::read(&backup).unwrap(), b"sqlite-bytes");
         assert_eq!(read_marker(&dir.path().join(MARKER_FILE)), Some(1));
     }
@@ -105,7 +108,9 @@ mod tests {
         let dir = tempdir().unwrap();
         fs::write(dir.path().join(DB), b"data").unwrap();
 
-        assert!(backup_before_migration(dir.path(), DB, 1).unwrap().is_some());
+        assert!(backup_before_migration(dir.path(), DB, 1)
+            .unwrap()
+            .is_some());
         assert_eq!(backup_before_migration(dir.path(), DB, 1).unwrap(), None);
         assert_eq!(fs::read_dir(dir.path().join("backups")).unwrap().count(), 1);
     }
@@ -135,7 +140,10 @@ mod tests {
         fs::write(dir.path().join(DB), b"newer").unwrap();
 
         assert_eq!(backup_before_migration(dir.path(), DB, 3).unwrap(), None);
-        assert_eq!(fs::read(backups.join("pre-migration-3.db")).unwrap(), b"original");
+        assert_eq!(
+            fs::read(backups.join("pre-migration-3.db")).unwrap(),
+            b"original"
+        );
     }
 
     #[test]
@@ -156,6 +164,8 @@ mod tests {
         fs::write(dir.path().join(DB), b"data").unwrap();
         fs::write(dir.path().join(MARKER_FILE), "not a number").unwrap();
 
-        assert!(backup_before_migration(dir.path(), DB, 1).unwrap().is_some());
+        assert!(backup_before_migration(dir.path(), DB, 1)
+            .unwrap()
+            .is_some());
     }
 }

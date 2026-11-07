@@ -62,12 +62,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-pub fn set_labels(
-    app: &AppHandle,
-    open: &str,
-    quit: &str,
-    tooltip: &str,
-) -> tauri::Result<()> {
+pub fn set_labels(app: &AppHandle, open: &str, quit: &str, tooltip: &str) -> tauri::Result<()> {
     let handles = app.state::<TrayHandles>();
     handles.open.set_text(open)?;
     handles.quit.set_text(quit)?;

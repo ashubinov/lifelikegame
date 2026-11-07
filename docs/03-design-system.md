@@ -26,9 +26,14 @@ Every token is customizable in the theme editor. Tailwind v4 maps them with `@th
 | Density | `--space-unit` (3.5 / 4 / 4.5 px for compact / default / comfortable) |
 | Motion | `--motion-fast` (120ms), `--motion-base` (200ms), `--motion-slow` (320ms), `--ease` (cubic-bezier(.2,.8,.2,1)) |
 
-A theme is a JSON object with all token values, validated by a zod schema `ThemeTokens`. Missing tokens inherit from the base theme for that mode (dark or light).
+A theme is a JSON object `{ id, name, mode, tokens }`, validated by the zod schema `themeDefinitionSchema` (`src/domain/theme/tokens.ts`). Missing tokens inherit from the base theme for that mode (dark base = `graphite`, light base = `daylight`). Token values must be inert (no `;{}<>`, `url(`, `@import`) because they end up in CSS custom properties.
+
+Besides the tokens above, the resolver emits `--motion-distance` (the 4 px page rise; `0px` when motion is reduced or off). The final variables are `base < theme < appearance settings`: accent override, font family/size/line height, density (`--space-unit`), radius scale, glass and motion all come from `appearance.*` and are computed by the pure `buildCssVariables` in `src/domain/theme/resolve.ts`.
+
+Tailwind v4 mapping: colour tokens are exposed through `@theme inline` (`--color-bg: var(--bg)` → `bg-bg`, `text-text-muted`, `border-border`). Tokens whose names already match Tailwind namespaces (`--radius-*`, `--shadow-*`, `--font-*`) are declared in `@theme static`, so `rounded-md`, `shadow-lg` and `font-sans` read the live variable too.
 
 ## 3. Built-in themes (all must pass WCAG AA for text)
+`src/domain/theme/builtin.test.ts` enforces ≥ 4.5:1 for `text`, `text-muted` and `text-faint` on every surface (`bg`, `bg-elevated`, `bg-overlay`, `bg-sunken`), `text`/`text-muted` on hover/active surfaces, `text-on-accent` on the accent, the accent and status colours as text, and ≥ 3:1 for the focus ring and rarity colours. `high-contrast` additionally reaches AAA (≥ 7:1) for body text and strong borders. Until cosmetics arrive (M5) every built-in theme is selectable; level-gating (docs/04 §6) is added then.
 | id | mode | description |
 |---|---|---|
 | `graphite` (default) | dark | neutral near-black (#0E0F11 bg, #16181C cards), soft violet-blue accent (#7C8CFF) |
@@ -43,7 +48,7 @@ A theme is a JSON object with all token values, validated by a zod schema `Theme
 Users can duplicate any theme, edit every token in the **Theme editor** (live preview), and export or import themes as `.json` files.
 
 ## 4. Typography
-- Bundle **Inter** (variable) and **JetBrains Mono** locally (woff2 in `src/assets/fonts`). Users can choose any installed system font in the settings (list it through a Rust command that enumerates system fonts, with a free-text fallback).
+- Bundle **Inter** (variable) and **JetBrains Mono** locally (woff2 in `src/assets/fonts`, only the `latin` and `cyrillic` subsets, loaded on demand through `unicode-range`; the SIL OFL licences sit next to the files). They are registered as `Inter Variable` and `JetBrains Mono Variable`. Users can choose any installed system font in the settings (list it through a Rust command that enumerates system fonts, with a free-text fallback); the chosen family is sanitised and put in front of the bundled stack.
 - Scale: 12 / 13 / 14 / 16 / 20 / 24 / 32. Headings are semibold, never bold-black. Numbers in stats use `font-variant-numeric: tabular-nums`.
 
 ## 5. App shell layout

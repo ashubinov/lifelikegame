@@ -16,10 +16,11 @@ The UI is a settings page with a left section list and a search box that filters
 
 ### Appearance (see design system)
 - `appearance.theme_id` (`graphite`), `appearance.mode` (`dark` | `light` | `system`, default `dark`)
+  - Every theme has its own colour mode. Picking a theme of the other mode also switches `appearance.mode` (unless it is `system`). With `system`, the selected theme is used when it matches the OS scheme, otherwise `graphite` (dark) or `daylight` (light) is shown.
 - `appearance.accent_override` (null), `appearance.font_family` (`Inter`), `appearance.font_size` (14), `appearance.line_height` (1.5)
 - `appearance.density` (`default`), `appearance.radius_scale` (1.0)
 - `appearance.background` (`{type:'solid'}` | gradient | mesh | particles | image | video, with params), `appearance.glass_opacity` (0.72), `appearance.glass_blur` (16)
-- `appearance.motion` (`full` | `reduced` | `none`, default follows the OS)
+- `appearance.motion` (`system` | `full` | `reduced` | `none`, default `system` = follows the OS `prefers-reduced-motion`). `reduced` keeps 80 ms fades and drops movement; `none` removes animation entirely.
 - `appearance.celebration` (`subtle`), `appearance.xp_particles` (true), `appearance.sounds` (false), `appearance.sound_volume` (0.5)
 - Theme editor (opens a sub-page)
 
@@ -53,13 +54,13 @@ The UI is a settings page with a left section list and a search box that filters
 - "Open vault in Obsidian" button (`obsidian://open?path=…`)
 
 ### Notifications (see notifications doc)
-All the toggles and times, plus quiet hours.
+`notifications.task_reminder` (true), `notifications.task_lead_minutes` (10), `notifications.deadline_reminder` (true), `notifications.habit_reminder` (true), `notifications.morning_plan` (true), `notifications.morning_time` (`09:00`), `notifications.evening_review` (true), `notifications.weekly_review` (true), `notifications.streak_at_risk` (true), `notifications.celebrate_when_hidden` (false), `notifications.quiet_hours_enabled` (true), `notifications.quiet_start` (`23:00`), `notifications.quiet_end` (`08:00`).
 
 ### Focus
-Lengths, auto-start, strict mode, ambient sound, and volume.
+`focus.length_minutes` (25), `focus.short_break_minutes` (5), `focus.long_break_minutes` (15), `focus.long_break_every` (4), `focus.auto_start_breaks` (false), `focus.sound_at_end` (true), `focus.strict` (false), `focus.ambient_sound` (`off`), `focus.ambient_volume` (0.5).
 
 ### Reviews
-`reviews.daily_time` (21:30), `reviews.weekly_day` (`sunday`), `reviews.daily_questions` (list), `reviews.weekly_questions` (list), `reviews.ai_summary` (true).
+`reviews.daily_time` (21:30), `reviews.weekly_day` (`sunday`), `reviews.daily_questions` (list), `reviews.weekly_questions` (list), `reviews.ai_summary` (true). An empty question list means "use the localized built-in questions".
 
 ### AI (see docs/ai/)
 - Providers list (add/edit/reorder/enable/test/delete), plus a "Add free provider" wizard with presets.
