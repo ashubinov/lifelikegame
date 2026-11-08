@@ -3,7 +3,8 @@
  *  1. i18n first (default language), so even a fatal error screen can be translated;
  *  2. the default theme, so nothing is ever unstyled;
  *  3. the database (applies pending migrations) and the stored settings;
- *  4. the stored language, the native tray flag and tray labels.
+ *  4. the stored language, the native tray flag and tray labels;
+ *  5. the background services (activity log, query invalidation, day rollover).
  */
 import { QueryClient } from '@tanstack/react-query';
 import { initDatabase, type Repositories } from '@/db/instance';
@@ -16,6 +17,7 @@ import { defaultSettings } from '@/domain/settings/schema';
 import { systemClock } from '@/services/clock';
 import { installGlobalErrorLogging, logger } from '@/services/logger';
 import { applyTheme } from '@/ui/theme/applyTheme';
+import { startBackgroundServices } from './backgroundServices';
 import { installSettingsEffects, syncMinimizeToTray, syncTrayLabels } from './settingsEffects';
 
 export interface BootResult {
@@ -84,6 +86,7 @@ export async function bootstrap(): Promise<BootResult> {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false, staleTime: 5_000 } },
   });
+  startBackgroundServices(repos, queryClient);
   logger.info('app started');
   return { queryClient, repos };
 }

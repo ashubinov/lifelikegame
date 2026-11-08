@@ -1,0 +1,43 @@
+/**
+ * Long-lived services that run for the whole session: the activity log, query invalidation and
+ * the DayRollover loop. Started once from `bootstrap`; each piece talks to the rest only through
+ * the bus and the database.
+ */
+import type { QueryClient } from '@tanstack/react-query';
+import type { Repositories } from '@/db/instance';
+import { useSettingsStore } from '@/features/settings/store';
+import { installActivityLog } from '@/services/activityLog';
+import { bus } from '@/services/bus';
+import { systemClock, systemTimeZone } from '@/services/clock';
+import { createDayRollover } from '@/services/dayRollover';
+import { logger } from '@/services/logger';
+import { installQueryInvalidation } from '@/services/queryInvalidation';
+
+/** Returns a function that stops everything (used by tests and hot reload). */
+export function startBackgroundServices(repos: Repositories, queryClient: QueryClient): () => void {
+  const getSettings = () => useSettingsStore.getState().settings;
+  const timeZone = systemTimeZone();
+
+  const stopInvalidation = installQueryInvalidation(queryClient, bus);
+  const stopActivity = installActivityLog({
+    repos,
+    bus,
+    clock: systemClock,
+    getSettings,
+    timeZone,
+    onError: (error) => {
+      logger.error('activity log write failed', error);
+    },
+  });
+
+  const rollover = createDayRollover({ repos, clock: systemClock, getSettings, timeZone, bus });
+  const stopRollover = rollover.start((error) => {
+    logger.error('day rollover failed', error);
+  });
+
+  return () => {
+    stopRollover();
+    stopActivity();
+    stopInvalidation();
+  };
+}

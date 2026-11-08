@@ -1,7 +1,7 @@
 import type { Profile, ProfilePatch } from '@/domain/profile';
 import { profilePatchSchema } from '@/domain/profile';
 import type { Clock } from '@/domain/time';
-import type { DbClient, SqlParam } from '../client';
+import type { DbExecutor, SqlParam } from '../client';
 import { mapProfileRow, profileRowSchema } from '../schemas/profile';
 
 const COLUMN_BY_FIELD = {
@@ -18,7 +18,7 @@ const COLUMN_BY_FIELD = {
 
 const SELECT_SQL = 'SELECT * FROM profile WHERE id = ?';
 
-export function createProfileRepo(db: DbClient, clock: Clock) {
+export function createProfileRepo(db: DbExecutor, clock: Clock) {
   async function read(): Promise<Profile | undefined> {
     const row = await db.selectOne(SELECT_SQL, ['me'], profileRowSchema);
     return row ? mapProfileRow(row) : undefined;

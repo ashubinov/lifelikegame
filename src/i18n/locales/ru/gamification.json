@@ -1,0 +1,27 @@
+{
+  "level": "Уровень {{level}}",
+  "level_short": "Ур. {{level}}",
+  "xp_progress": "{{current}} / {{total}} XP",
+  "xp_total": "Всего {{total}} XP",
+  "xp_bar_label": "Опыт до следующего уровня",
+  "xp_float": "+{{amount}} XP",
+  "xp_gained_sr": "Получено {{amount}} XP",
+  "xp_reverted_sr": "Возвращено {{amount}} XP",
+  "streak": {
+    "label": "Серия активных дней",
+    "days_one": "{{count}} день",
+    "days_few": "{{count}} дня",
+    "days_many": "{{count}} дней",
+    "days_other": "{{count}} дня",
+    "best": "Рекорд: {{count}}",
+    "none": "Серии пока нет"
+  },
+  "level_up": {
+    "dialog_label": "Новый уровень",
+    "title": "Новый уровень",
+    "reached": "Вы достигли уровня {{level}}",
+    "unlocked": "Открыто",
+    "continue": "Продолжить",
+    "toast": "Новый уровень: {{level}}"
+  }
+}

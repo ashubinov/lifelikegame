@@ -127,3 +127,12 @@ Extra built-in themes and backgrounds unlock at levels 3, 8, 12, and 25 (for exa
 - Hard mode: the overdue penalty caps at −100%. Skill decay never drops a level. Total XP is never negative.
 - Skill locked/banked XP: the skill unlocks when its prerequisite reaches the required level, and the banked XP gives the correct level.
 - Skill DAG cycle detection.
+
+## Implementation notes (M1: §1.1, §2, §4.1)
+
+- **Streak bonus basis.** The multiplier uses the run of active days that ends the day *before* the completion's logical date, so un-checking and re-checking a task (or finishing others the same day) never changes its XP.
+- **Anti-farm.** Counted per difficulty among tasks (subtasks included) already finished on that logical day, excluding the task itself; 11th+ trivial/easy ×0.5, 21st+ ×0.25.
+- **Rounding.** Modifiers are multiplied, rounded once at the end; a result of 0 writes no XP event.
+- **Ledger.** Completing writes one profile event (`reason` = `task` or `subtask`, `meta` holds the multipliers); un-checking sets `reverted_at` on all events of the task; re-checking creates new ones. Deleting a finished task keeps its XP; setting it to "cancelled" reverts it.
+- **Levels.** `getLevelInfo` / `detectLevelUp` in `src/domain/gamification/levels.ts`. With `allow_delevel` off the displayed level is `max(derived, highest level in level_history)` and a level is announced only when it exceeds the highest ever reached. A jump over several levels writes one `level_history` row per level.
+- **Streak.** Global active-day streak (`streak.min_actions` completed tasks per day); `profile.best_streak` is only ever raised. Freeze tokens arrive with habits (M3).

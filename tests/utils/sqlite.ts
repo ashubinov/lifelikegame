@@ -6,8 +6,7 @@
  * against production SQL without any Tauri runtime.
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
 import Database from 'better-sqlite3';
 import {
   createDbClient,
@@ -17,7 +16,9 @@ import {
   type SqlParam,
 } from '@/db/client';
 
-export const MIGRATIONS_DIR = fileURLToPath(new URL('../../src-tauri/migrations', import.meta.url));
+// Resolved from the working directory (vitest runs from the repo root) rather than from
+// `import.meta.url`, which is not a file URL inside the jsdom environment.
+export const MIGRATIONS_DIR = resolve(process.cwd(), 'src-tauri', 'migrations');
 
 export interface MigrationFile {
   version: number;

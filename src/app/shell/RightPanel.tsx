@@ -8,6 +8,8 @@ import {
   type ReactElement,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TaskDetail } from '@/features/tasks/components/TaskDetail';
+import { useTasksUi } from '@/features/tasks/store';
 import { setSetting } from '@/features/settings/actions';
 import { useSetting } from '@/features/settings/hooks';
 import { cn } from '@/lib/cn';
@@ -28,15 +30,23 @@ const clamp = (value: number, max: number): number => Math.min(Math.max(value, M
 
 /** The AI / details panel on the right (Ctrl+J). Its width is a persisted setting. */
 export function RightPanel(): ReactElement | null {
-  const { t } = useTranslation('shell');
+  const { t } = useTranslation(['shell', 'tasks']);
   const open = useShellStore((state) => state.rightPanelOpen);
   const setOpen = useShellStore((state) => state.setRightPanelOpen);
   const savedWidth = useSetting('layout.right_panel_width');
+  const detailId = useTasksUi((state) => state.detailId);
+  const detailTick = useTasksUi((state) => state.detailTick);
+  const openDetail = useTasksUi((state) => state.openDetail);
   const viewportWidth = useViewportWidth();
 
   // While dragging we keep the width locally and persist once, on release.
   const [dragWidth, setDragWidth] = useState<number | null>(null);
   const dragStart = useRef<{ x: number; width: number } | null>(null);
+
+  // Asking for a task's details (Enter, the row button) shows the panel.
+  useEffect(() => {
+    if (detailTick > 0) setOpen(true);
+  }, [detailTick, setOpen]);
 
   const overlay = viewportWidth < RIGHT_PANEL_OVERLAY_WIDTH;
   // Always leave room for the page: sidebar (≤220) plus a usable content column.
@@ -90,7 +100,7 @@ export function RightPanel(): ReactElement | null {
 
   return (
     <aside
-      aria-label={t('right_panel.title')}
+      aria-label={detailId ? t('tasks:detail.title') : t('shell:right_panel.title')}
       style={{ width }}
       className={cn(
         'relative flex shrink-0 flex-col border-l border-border bg-bg-elevated',
@@ -100,7 +110,7 @@ export function RightPanel(): ReactElement | null {
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label={t('right_panel.resize')}
+        aria-label={t('shell:right_panel.resize')}
         aria-valuemin={MIN_WIDTH}
         aria-valuemax={maxWidth}
         aria-valuenow={width}
@@ -117,18 +127,28 @@ export function RightPanel(): ReactElement | null {
         )}
       />
       <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-3">
-        <h2 className="text-[13px] text-text">{t('right_panel.title')}</h2>
+        <h2 className="text-[13px] text-text">
+          {detailId ? t('tasks:detail.title') : t('shell:right_panel.title')}
+        </h2>
         <IconButton
-          label={t('right_panel.close')}
+          label={t('shell:right_panel.close')}
           shortcut="Ctrl J"
           onClick={() => {
+            openDetail(null);
             setOpen(false);
           }}
           icon={<X size={15} strokeWidth={ICON_STROKE} />}
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <EmptyState title={t('right_panel.empty_title')} hint={t('right_panel.empty_hint')} />
+        {detailId ? (
+          <TaskDetail key={detailId} taskId={detailId} />
+        ) : (
+          <EmptyState
+            title={t('shell:right_panel.empty_title')}
+            hint={t('shell:right_panel.empty_hint')}
+          />
+        )}
       </div>
     </aside>
   );

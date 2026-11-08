@@ -1,0 +1,25 @@
+{
+  "level": "Level {{level}}",
+  "level_short": "Lv {{level}}",
+  "xp_progress": "{{current}} / {{total}} XP",
+  "xp_total": "{{total}} XP in total",
+  "xp_bar_label": "Experience towards the next level",
+  "xp_float": "+{{amount}} XP",
+  "xp_gained_sr": "Gained {{amount}} XP",
+  "xp_reverted_sr": "Took back {{amount}} XP",
+  "streak": {
+    "label": "Active-day streak",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "best": "Best: {{count}}",
+    "none": "No streak yet"
+  },
+  "level_up": {
+    "dialog_label": "Level up",
+    "title": "Level up",
+    "reached": "You reached level {{level}}",
+    "unlocked": "Unlocked",
+    "continue": "Continue",
+    "toast": "New level: {{level}}"
+  }
+}

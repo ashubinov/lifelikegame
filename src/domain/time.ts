@@ -58,6 +58,27 @@ export function addDays(date: LogicalDate, days: number): LogicalDate {
   return toDateString(toUtcMs(date) + days * MS_PER_DAY);
 }
 
+/**
+ * Adds (or subtracts) calendar months. The day of the month is clamped to the length of the
+ * target month, so Jan 31 + 1 month = Feb 28/29 (never "Mar 3").
+ */
+export function addMonths(date: LogicalDate, months: number): LogicalDate {
+  const ms = toUtcMs(date);
+  const d = new Date(ms);
+  const total = d.getUTCFullYear() * 12 + d.getUTCMonth() + months;
+  const year = Math.floor(total / 12);
+  const month = ((total % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return toDateString(Date.UTC(year, month, Math.min(d.getUTCDate(), lastDay)));
+}
+
+/** Builds a validated logical date from its parts, or `undefined` for a non-existent day. */
+export function makeLogicalDate(year: number, month: number, day: number): LogicalDate | undefined {
+  if (!Number.isInteger(year) || year < 1000 || year > 9999) return undefined;
+  const text = `${String(year)}-${pad2(month)}-${pad2(day)}`;
+  return isLogicalDate(text) ? text : undefined;
+}
+
 /** Whole days from `from` to `to` (negative when `to` is earlier). */
 export function diffDays(from: LogicalDate, to: LogicalDate): number {
   return Math.round((toUtcMs(to) - toUtcMs(from)) / MS_PER_DAY);

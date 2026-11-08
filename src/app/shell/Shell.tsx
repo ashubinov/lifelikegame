@@ -1,6 +1,13 @@
-import { Outlet, useRouterState } from '@tanstack/react-router';
+import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, type ReactElement } from 'react';
+import { LevelUpOverlay } from '@/features/gamification/components/LevelUpOverlay';
+import { XpEffects } from '@/features/gamification/components/XpEffects';
+import { taskActions } from '@/features/tasks/actions';
+import { DeleteConfirm } from '@/features/tasks/components/DeleteConfirm';
+import { UiEffects } from '@/features/tasks/components/UiEffects';
+import { useTasksUi } from '@/features/tasks/store';
 import { registerHotkey } from '@/services/hotkeys';
+import { ToastViewport } from '@/ui/toast/ToastViewport';
 import { CommandPalette } from './CommandPalette';
 import { RightPanel } from './RightPanel';
 import { Sidebar } from './Sidebar';
@@ -9,7 +16,20 @@ import { useShellStore } from './shellStore';
 
 /** Global in-app shortcuts that belong to the shell itself. */
 function useShellHotkeys(): void {
+  const navigate = useNavigate();
+
   useEffect(() => {
+    const newTask = (): void => {
+      // Quick-add lives on the task lists: go there first if the user is elsewhere.
+      if (!window.location.pathname.startsWith('/today')) {
+        void navigate({ to: '/today' }).then(() => {
+          useTasksUi.getState().requestQuickAddFocus();
+        });
+      } else {
+        useTasksUi.getState().requestQuickAddFocus();
+      }
+    };
+
     const offs = [
       registerHotkey({
         id: 'palette.toggle',
@@ -25,16 +45,44 @@ function useShellHotkeys(): void {
           useShellStore.getState().toggleRightPanel();
         },
       }),
+      registerHotkey({ id: 'task.new', combo: 'n', handler: newTask }),
+      registerHotkey({ id: 'task.new.mod', combo: 'mod+n', handler: newTask }),
+      // Inside a text field Ctrl+Z belongs to the field's own undo.
+      registerHotkey({
+        id: 'undo',
+        combo: 'mod+z',
+        skipInInput: true,
+        handler: () => {
+          void taskActions.undo();
+        },
+      }),
+      registerHotkey({
+        id: 'redo',
+        combo: 'mod+shift+z',
+        skipInInput: true,
+        handler: () => {
+          void taskActions.redo();
+        },
+      }),
+      registerHotkey({
+        id: 'redo.y',
+        combo: 'mod+y',
+        skipInInput: true,
+        handler: () => {
+          void taskActions.redo();
+        },
+      }),
     ];
     return () => {
       for (const off of offs) off();
     };
-  }, []);
+  }, [navigate]);
 }
 
 /**
  * The app frame (docs/03-design-system.md §5): custom title bar on top, then
- * sidebar | main content | right panel, with the command palette floating above.
+ * sidebar | main content | right panel, with the command palette, toasts and the gamification
+ * layers floating above.
  */
 export function Shell(): ReactElement {
   useShellHotkeys();
@@ -54,6 +102,11 @@ export function Shell(): ReactElement {
         <RightPanel />
       </div>
       <CommandPalette />
+      <DeleteConfirm />
+      <LevelUpOverlay />
+      <XpEffects />
+      <UiEffects />
+      <ToastViewport />
     </div>
   );
 }

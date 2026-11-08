@@ -1,13 +1,29 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Command } from 'cmdk';
-import { PanelLeft, PanelRight, Palette } from 'lucide-react';
-import { useMemo, type ReactElement, type ReactNode } from 'react';
+import {
+  Inbox,
+  ListPlus,
+  ListTodo,
+  PanelLeft,
+  PanelRight,
+  Palette,
+  Plus,
+  Redo2,
+  Undo2,
+  CalendarRange,
+} from 'lucide-react';
+import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveSidebarItems } from '@/domain/nav';
+import { parseQuickAdd } from '@/domain/parse/quickAdd';
 import { BUILTIN_THEMES } from '@/domain/theme/builtin';
 import { setSetting } from '@/features/settings/actions';
 import { useSetting } from '@/features/settings/hooks';
+import { useSettingsStore } from '@/features/settings/store';
 import { chooseTheme } from '@/features/settings/themeActions';
+import { taskActions } from '@/features/tasks/actions';
+import { useTasksUi } from '@/features/tasks/store';
+import { useToday } from '@/features/tasks/useToday';
 import { logger } from '@/services/logger';
 import { Kbd } from '@/ui/Kbd';
 import { ICON_STROKE, NAV_ICONS, NAV_PATHS } from './navItems';
@@ -33,7 +49,10 @@ function report(action: string): (error: unknown) => void {
  * start focus, ask the AI).
  */
 export function CommandPalette(): ReactElement {
-  const { t } = useTranslation(['shell', 'nav', 'settings']);
+  const { t } = useTranslation(['shell', 'nav', 'settings', 'tasks']);
+  const today = useToday();
+  const weekStart = useSetting('general.week_start');
+  const [search, setSearch] = useState('');
   const navigate = useNavigate();
   const open = useShellStore((state) => state.paletteOpen);
   const setOpen = useShellStore((state) => state.setPaletteOpen);
@@ -47,6 +66,27 @@ export function CommandPalette(): ReactElement {
   const run = (action: () => unknown, name: string): void => {
     setOpen(false);
     Promise.resolve().then(action).catch(report(name));
+  };
+
+  const close = (): void => {
+    setOpen(false);
+    setSearch('');
+  };
+
+  // Typing a sentence offers to create it as a task, parsed like the quick-add bar.
+  const draft = useMemo(
+    () =>
+      parseQuickAdd(search, {
+        today,
+        weekStart,
+        links: { goals: false, skills: false },
+      }),
+    [search, today, weekStart],
+  );
+
+  const goTo = (to: '/today' | '/today/upcoming' | '/today/inbox' | '/today/all'): void => {
+    close();
+    navigate({ to }).catch(report(`navigate ${to}`));
   };
 
   const item = (
@@ -71,12 +111,17 @@ export function CommandPalette(): ReactElement {
   return (
     <Command.Dialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setSearch('');
+      }}
       label={t('shell:titlebar.search')}
       overlayClassName="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
       contentClassName="page-enter fixed top-[16%] left-1/2 z-50 w-[560px] max-w-[92vw] -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-bg-overlay shadow-lg"
     >
       <Command.Input
+        value={search}
+        onValueChange={setSearch}
         placeholder={t('shell:palette.placeholder')}
         className="h-12 w-full border-b border-border bg-transparent px-4 text-[14px] text-text outline-none placeholder:text-text-faint"
       />
@@ -84,6 +129,88 @@ export function CommandPalette(): ReactElement {
         <Command.Empty className="px-3 py-8 text-center text-[13px] text-text-muted">
           {t('shell:palette.empty')}
         </Command.Empty>
+
+        {draft.title ? (
+          <Command.Group heading={t('tasks:palette.group')} className={groupClass}>
+            <Command.Item
+              forceMount
+              value={`create-task ${search}`}
+              onSelect={() => {
+                close();
+                void taskActions.createFromQuickAdd(
+                  draft,
+                  {
+                    defaultDate:
+                      useSettingsStore.getState().settings['tasks.quick_add_default_date'] ===
+                      'today'
+                        ? today
+                        : null,
+                  },
+                  today,
+                );
+              }}
+              className={itemClass}
+            >
+              <span className="shrink-0 text-text-faint">
+                <ListPlus size={16} strokeWidth={ICON_STROKE} />
+              </span>
+              <span className="truncate">{t('tasks:palette.create', { title: draft.title })}</span>
+            </Command.Item>
+          </Command.Group>
+        ) : null}
+
+        <Command.Group heading={t('tasks:palette.group')} className={groupClass}>
+          {item(
+            'task-new',
+            t('tasks:palette.new_task'),
+            <Plus size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              goTo('/today');
+              useTasksUi.getState().requestQuickAddFocus();
+            },
+          )}
+          {item(
+            'task-inbox',
+            t('tasks:palette.go_inbox'),
+            <Inbox size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              goTo('/today/inbox');
+            },
+          )}
+          {item(
+            'task-upcoming',
+            t('tasks:palette.go_upcoming'),
+            <CalendarRange size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              goTo('/today/upcoming');
+            },
+          )}
+          {item(
+            'task-all',
+            t('tasks:palette.go_all'),
+            <ListTodo size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              goTo('/today/all');
+            },
+          )}
+          {item(
+            'undo',
+            t('tasks:palette.undo'),
+            <Undo2 size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              run(() => taskActions.undo(), 'undo');
+            },
+          )}
+          {item(
+            'redo',
+            t('tasks:palette.redo'),
+            <Redo2 size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              run(() => taskActions.redo(), 'redo');
+            },
+          )}
+        </Command.Group>
 
         <Command.Group heading={t('shell:palette.group_navigate')} className={groupClass}>
           {screens.map(({ id }) => {

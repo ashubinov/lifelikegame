@@ -11,10 +11,21 @@ import {
   type SettingValue,
   type Settings,
 } from '@/domain/settings/schema';
+import { getI18n } from '@/i18n';
 import { bus } from '@/services/bus';
+import { toast } from '@/ui/toast/toastStore';
 import { useSettingsStore } from './store';
 
 export type SettingsPatch = { [K in SettingKey]?: SettingValue<K> };
+
+/** A failed write is rolled back in the store; this makes the rollback visible to the user. */
+function announceSaveFailure(): void {
+  try {
+    toast.error(getI18n().t('common:settings_save_failed'));
+  } catch {
+    // Never let the notification hide the original error (e.g. i18n not ready yet).
+  }
+}
 
 /** Builds a partial settings object from validated `[key, value]` pairs. */
 function toPartial(entries: readonly (readonly [SettingKey, unknown])[]): Partial<Settings> {
@@ -37,6 +48,7 @@ export async function setSettings(patch: SettingsPatch): Promise<void> {
     await getRepos().settings.setMany(valid);
   } catch (error) {
     useSettingsStore.getState().patch(previous);
+    announceSaveFailure();
     throw error;
   }
   for (const key of keys) bus.emit({ type: 'settings.changed', key });
@@ -55,6 +67,7 @@ export async function resetSetting(key: SettingKey): Promise<void> {
     await getRepos().settings.reset(key);
   } catch (error) {
     useSettingsStore.getState().patch(previous);
+    announceSaveFailure();
     throw error;
   }
   bus.emit({ type: 'settings.changed', key });

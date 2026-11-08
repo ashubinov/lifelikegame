@@ -1,0 +1,74 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, type RenderResult } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { createRepositories, setRepositories, type Repositories } from '@/db/instance';
+import { defaultSettings } from '@/domain/settings/schema';
+import { resetTaskService } from '@/features/tasks/actions';
+import { useTasksUi } from '@/features/tasks/store';
+import { useSettingsStore } from '@/features/settings/store';
+import { getI18n, initI18n } from '@/i18n';
+import { bus } from '@/services/bus';
+import { installQueryInvalidation } from '@/services/queryInvalidation';
+import { undoStack } from '@/services/undoStack';
+import { TooltipProvider } from '@/ui/Tooltip';
+import { useToastStore } from '@/ui/toast/toastStore';
+import { FakeClock } from './FakeClock';
+import { createTestDb, type TestDb } from './sqlite';
+
+export interface AppEnv {
+  t: TestDb;
+  repos: Repositories;
+  queryClient: QueryClient;
+  /** Stops the bus subscription and drops the database. */
+  dispose: () => void;
+}
+
+/**
+ * Wires the real app stack — repositories on an in-memory SQLite, the task service, the bus,
+ * query invalidation — for component tests in jsdom. Time is the real system time (the
+ * components read it themselves), so tests should not depend on a particular date.
+ */
+export async function setupAppEnv(): Promise<AppEnv> {
+  await initI18n('ru');
+  const t = createTestDb();
+  const repos = createRepositories(t.db, new FakeClock(new Date()));
+  setRepositories(repos);
+  resetTaskService();
+  useSettingsStore.getState().hydrate(defaultSettings());
+  useTasksUi.setState({
+    selectedId: null,
+    detailId: null,
+    editing: null,
+    collapsed: new Set(),
+    pendingDelete: null,
+  });
+  useToastStore.getState().clear();
+  undoStack.clear();
+
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 0, gcTime: 0 } },
+  });
+  const stop = installQueryInvalidation(queryClient, bus);
+  return {
+    t,
+    repos,
+    queryClient,
+    dispose: () => {
+      stop();
+      queryClient.clear();
+      setRepositories(undefined);
+      resetTaskService();
+    },
+  };
+}
+
+export function renderApp(ui: ReactElement, env: AppEnv): RenderResult {
+  return render(
+    <QueryClientProvider client={env.queryClient}>
+      <I18nextProvider i18n={getI18n()}>
+        <TooltipProvider>{ui}</TooltipProvider>
+      </I18nextProvider>
+    </QueryClientProvider>,
+  );
+}

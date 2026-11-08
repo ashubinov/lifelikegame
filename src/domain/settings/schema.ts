@@ -10,6 +10,7 @@
  */
 import { z } from 'zod';
 import { defaultSidebarItems, sidebarItemSchema } from '../nav';
+import { MAX_SAVED_VIEWS, savedViewSchema } from '../tasks/filter';
 
 // ---- Reusable field schemas --------------------------------------------------
 
@@ -119,6 +120,7 @@ const defs = {
   'tasks.default_difficulty': def(difficulty, 'easy'),
   'tasks.show_completed_in_today': def(z.boolean(), true),
   'tasks.confirm_delete': def(z.boolean(), false),
+  'tasks.saved_views': def(z.array(savedViewSchema).max(MAX_SAVED_VIEWS), []),
 
   // Habits
   'habits.backfill_days': def(z.number().int().min(0).max(60), 7),

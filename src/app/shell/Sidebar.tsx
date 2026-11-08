@@ -3,13 +3,13 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useMemo, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveSidebarItems } from '@/domain/nav';
-import { useProfile } from '@/features/profile/hooks';
+import { SidebarXp } from '@/features/gamification/components/SidebarXp';
+import { useRemainingToday } from '@/features/tasks/hooks';
 import { setSetting } from '@/features/settings/actions';
 import { useSetting } from '@/features/settings/hooks';
 import { cn } from '@/lib/cn';
 import { logger } from '@/services/logger';
 import { useViewportWidth } from '@/lib/useViewportWidth';
-import { Avatar } from '@/ui/Avatar';
 import { IconButton } from '@/ui/IconButton';
 import { Tooltip } from '@/ui/Tooltip';
 import { ICON_STROKE, NAV_ICONS, NAV_PATHS } from './navItems';
@@ -18,18 +18,18 @@ import { ICON_STROKE, NAV_ICONS, NAV_PATHS } from './navItems';
 export const SIDEBAR_AUTO_COLLAPSE_WIDTH = 1100;
 
 export function Sidebar(): ReactElement {
-  const { t } = useTranslation(['nav', 'shell', 'common']);
+  const { t } = useTranslation(['nav', 'shell', 'common', 'tasks']);
   const savedItems = useSetting('layout.sidebar_items');
   const collapsedSetting = useSetting('layout.sidebar_collapsed');
   const viewportWidth = useViewportWidth();
-  const profile = useProfile();
+  const showCounters = useSetting('layout.sidebar_counters');
+  const remaining = useRemainingToday();
 
   const items = useMemo(
     () => resolveSidebarItems(savedItems).filter((item) => item.visible),
     [savedItems],
   );
   const collapsed = collapsedSetting || viewportWidth < SIDEBAR_AUTO_COLLAPSE_WIDTH;
-  const name = profile?.displayName.trim() ? profile.displayName : t('common:player');
 
   const toggle = (): void => {
     setSetting('layout.sidebar_collapsed', !collapsedSetting).catch((error: unknown) => {
@@ -63,7 +63,15 @@ export function Sidebar(): ReactElement {
                 )}
               >
                 <Icon size={16} strokeWidth={ICON_STROKE} aria-hidden="true" className="shrink-0" />
-                {collapsed ? null : <span className="truncate">{label}</span>}
+                {collapsed ? null : <span className="min-w-0 flex-1 truncate">{label}</span>}
+                {id === 'today' && showCounters && remaining > 0 ? (
+                  <span
+                    aria-label={t('tasks:sidebar.remaining', { count: remaining })}
+                    className="tabular rounded-full bg-bg-hover px-1.5 text-[11px] text-text-muted"
+                  >
+                    {remaining}
+                  </span>
+                ) : null}
               </Link>
             </Tooltip>
           );
@@ -71,12 +79,7 @@ export function Sidebar(): ReactElement {
       </nav>
 
       <div className="flex flex-col gap-2 border-t border-border p-2">
-        <div className={cn('flex items-center gap-2.5 px-1', collapsed && 'justify-center px-0')}>
-          <Avatar name={profile?.displayName ?? ''} size={32} />
-          {collapsed ? null : (
-            <span className="min-w-0 flex-1 truncate text-[13px] text-text">{name}</span>
-          )}
-        </div>
+        <SidebarXp collapsed={collapsed} />
         <IconButton
           label={collapsed ? t('shell:sidebar.expand') : t('shell:sidebar.collapse')}
           onClick={toggle}

@@ -1,0 +1,72 @@
+import { createRepositories, type Repositories } from '@/db/instance';
+import { createTaskService, type TaskService } from '@/features/tasks/service';
+import { defaultSettings, type Settings } from '@/domain/settings/schema';
+import {
+  createEventBus,
+  type DomainEvent,
+  type DomainEventMap,
+  type EventBus,
+} from '@/services/bus';
+import { createUndoStack, type UndoStack } from '@/services/undo';
+import { FakeClock } from './FakeClock';
+import { createTestDb, type TestDb } from './sqlite';
+
+export interface Harness {
+  t: TestDb;
+  clock: FakeClock;
+  repos: Repositories;
+  bus: EventBus<DomainEventMap>;
+  undo: UndoStack;
+  service: TaskService;
+  settings: Settings;
+  /** Every event emitted so far, in order. */
+  events: DomainEvent[];
+  eventsOf<K extends DomainEvent['type']>(type: K): Extract<DomainEvent, { type: K }>[];
+  /** Changes settings in place (the service reads them on every call). */
+  configure(patch: Partial<Settings>): void;
+}
+
+/**
+ * A complete task stack over an in-memory SQLite database with a fake clock
+ * (docs/testing.md layer 3). UTC time zone, day start at 04:00 unless configured.
+ */
+export function createHarness(
+  start = '2026-11-07T12:00:00.000Z',
+  overrides: Partial<Settings> = {},
+): Harness {
+  const t = createTestDb();
+  const clock = new FakeClock(start);
+  const bus = createEventBus<DomainEventMap>();
+  const events: DomainEvent[] = [];
+  bus.onAny((event) => events.push(event));
+  const undo = createUndoStack(bus);
+  const repos = createRepositories(t.db, clock);
+  // The profile row is created by the migration with the real wall-clock time; pin it to the
+  // fake clock so "the first day of the installation" is deterministic.
+  t.raw
+    .prepare("UPDATE profile SET created_at = ?, updated_at = ? WHERE id = 'me'")
+    .run(clock.now().toISOString(), clock.now().toISOString());
+  const settings: Settings = { ...defaultSettings(), ...overrides };
+  const service = createTaskService({
+    repos,
+    clock,
+    getSettings: () => settings,
+    timeZone: 'UTC',
+    bus,
+    undo,
+  });
+  return {
+    t,
+    clock,
+    repos,
+    bus,
+    undo,
+    service,
+    settings,
+    events,
+    eventsOf: (type) => events.filter((event) => event.type === type) as never,
+    configure: (patch) => {
+      Object.assign(settings, patch);
+    },
+  };
+}

@@ -10,9 +10,32 @@ function leafKeys(value: unknown, prefix = ''): string[] {
   );
 }
 
+/**
+ * Plural forms differ by language (Russian has `_few` and `_many`, English only `_one` and
+ * `_other`), so keys are compared by their base name.
+ */
+function baseKeys(value: unknown): string[] {
+  return [
+    ...new Set(leafKeys(value).map((key) => key.replace(/_(zero|one|two|few|many|other)$/, ''))),
+  ];
+}
+
 describe('locale files', () => {
   it.each(NAMESPACES)('en and ru define the same keys in "%s"', (ns) => {
-    expect(leafKeys(resources.en[ns]).sort()).toEqual(leafKeys(resources.ru[ns]).sort());
+    expect(baseKeys(resources.en[ns]).sort()).toEqual(baseKeys(resources.ru[ns]).sort());
+  });
+
+  it('Russian defines every plural form that Russian grammar needs', () => {
+    for (const ns of NAMESPACES) {
+      const keys = new Set(leafKeys(resources.ru[ns]));
+      for (const key of keys) {
+        if (!key.endsWith('_one')) continue;
+        const base = key.slice(0, -'_one'.length);
+        for (const form of ['few', 'many', 'other']) {
+          expect(keys.has(`${base}_${form}`), `ru:${ns}:${base}_${form}`).toBe(true);
+        }
+      }
+    }
   });
 
   it('has no empty strings', () => {

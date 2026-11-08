@@ -62,3 +62,15 @@ Setting `tasks.daily_capacity_minutes` (default 360). The header ring shows plan
 - [ ] Rollover works across several closed days, idempotently.
 - [ ] Recurring tasks generate correctly in both modes, with editing of "this vs future".
 - [ ] The Today screen is interactive in under 300 ms with 500 tasks in the DB.
+
+## Implementation notes (M1)
+
+What M1 ships and where it differs from the sketch above. Decisions with reasons are in `docs/decisions.md`.
+
+- **Screens.** Today (`/today`), Upcoming, Inbox and All tasks (`/today/upcoming|inbox|all`) share the "Сегодня" sidebar item and a tab bar. All four read ONE query (`useTasksOverview`: open tasks + tasks finished today), so switching tabs never hits the database. Not in M1: the habits section, the mini calendar / focus widget column, "AI: plan my day" (M3, M9, M8); recurrence (M3); goal / milestone / skill fields (M2, M4); linked notes (M6).
+- **Quick add.** `src/domain/parse/quickAdd.ts`. Chips are shown under the input (not inline). A chip's × leaves its word in the title. Rules: `p1` = critical (3), `p2` = high (2), `p3` = low (0), no marker = normal (1); a weekday name is the next such day strictly after today; a duration token sets both the calendar block length and the estimate; a time without a date means today; `@goal`, `^skill` and `#skill:name` stay in the title until goals/skills exist.
+- **Task row.** Click selects (and follows selection if the detail sheet is open); double-click or `E` renames inline; `D` / `T` open an inline date / time field that understands "завтра", "пт", "12.11", "через 3 дня", "18:30". `Tab` indents under the row above (one level only), `Shift+Tab` outdents. Hover actions: details, reschedule, "more" menu. Rows of a just-finished task linger ~0.7 s so the tick and the XP float are visible.
+- **Rollover.** `src/services/dayRollover.ts` runs at start, every minute and on window focus. Closing day D moves open tasks planned for D or earlier to D+1 (`rollover_count` +1 per closed day); `keep_overdue` leaves them under "Просрочено". One `day_closures` row per day makes it idempotent; up to 400 missed days are caught up at once. After 3 carry-overs the row shows the "break it down" hint.
+- **Capacity.** A chip beside the day-progress ring (done / planned) shows planned estimate vs `tasks.daily_capacity_minutes` and turns warning-coloured when exceeded.
+- **Undo.** In-memory stack of 50 (`src/services/undo.ts`), `Ctrl+Z` / `Ctrl+Shift+Z` (not while a text field has focus). Delete shows a 6 s "Отменить" toast, or a confirmation dialog when `tasks.confirm_delete` is on.
+- **Settings added:** `tasks.saved_views` (saved filters of All tasks).

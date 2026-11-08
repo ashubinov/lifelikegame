@@ -1,17 +1,67 @@
 /**
  * Typed domain event bus (docs/01-architecture.md §3).
  *
- * Actions emit events *after* their transaction commits. UI effects (toasts,
- * overlays, sounds) and services (achievements, vault mirror) subscribe here
+ * Actions emit events *after* their transaction commits. UI effects (toasts, overlays,
+ * sounds) and services (activity log, query invalidation, achievements later) subscribe here
  * instead of being called from inside actions.
- *
- * Later milestones extend `DomainEventMap` (task.completed, xp.gained, level.up, …).
  */
+import type { DaySummary, XpReason } from '@/domain/gamification/events';
+import type { LogicalDate } from '@/domain/time';
+
+/** Describes an undoable action; the UI translates `kind` (namespace `tasks`, key `undo.<kind>`). */
+export type UndoKind =
+  | 'task_created'
+  | 'task_edited'
+  | 'task_completed'
+  | 'task_uncompleted'
+  | 'task_deleted'
+  | 'task_restored'
+  | 'task_moved'
+  | 'task_status';
 
 /** Event name → payload. Add new events here; the union below is derived from it. */
 export interface DomainEventMap {
   'settings.changed': { key: string };
   'theme.changed': { themeId: string };
+
+  // Tasks
+  'task.created': { taskId: string; parentTaskId: string | null };
+  'task.updated': { taskId: string };
+  'task.completed': {
+    taskId: string;
+    parentTaskId: string | null;
+    xp: number;
+    logicalDate: LogicalDate;
+    /** The last open subtask of an open parent was just finished: suggest finishing the parent. */
+    allSubtasksDone: boolean;
+  };
+  'task.uncompleted': { taskId: string; xpReverted: number };
+  'task.deleted': { taskId: string };
+  'task.restored': { taskId: string };
+  'tasks.reordered': { taskIds: string[] };
+
+  // XP & progress
+  'xp.gained': {
+    amount: number;
+    reason: XpReason;
+    sourceId: string | null;
+    taskId: string | null;
+    totalXp: number;
+    logicalDate: LogicalDate;
+  };
+  'xp.reverted': { amount: number; sourceId: string; totalXp: number };
+  'level.up': { from: number; to: number; totalXp: number; cosmeticIds: string[] };
+
+  // Time
+  'day.closed': { date: LogicalDate; summary: DaySummary };
+
+  // Undo
+  'undo.pushed': { kind: UndoKind; params: Record<string, string | number> };
+  'undo.performed': {
+    direction: 'undo' | 'redo';
+    kind: UndoKind;
+    params: Record<string, string | number>;
+  };
 }
 
 /** Any object type whose keys are event names and values are payload objects. */

@@ -2,7 +2,9 @@
   "title": "Settings",
   "sections": {
     "appearance": "Appearance",
-    "general": "General"
+    "general": "General",
+    "tasks": "Tasks",
+    "gamification": "XP and levels"
   },
   "appearance": {
     "theme": {
@@ -44,5 +46,64 @@
   "theme_mode": {
     "dark": "dark",
     "light": "light"
+  },
+  "tasks": {
+    "quick_add_default_date": {
+      "label": "Date of a new task on the Today screen",
+      "description": "Used when the task text has no date.",
+      "today": "Today",
+      "none": "No date"
+    },
+    "rollover": {
+      "label": "Unfinished tasks from past days",
+      "description": "What happens to tasks you did not finish by the end of the day.",
+      "move_to_today": "Move to today",
+      "keep_overdue": "Keep as overdue"
+    },
+    "daily_capacity": {
+      "label": "Daily planning limit",
+      "description": "How many minutes you are happy to plan. When the plan is bigger, the counter on the Today screen is highlighted.",
+      "unit": "min"
+    },
+    "default_difficulty": {
+      "label": "Default difficulty of a new task",
+      "description": "Affects the reward when no difficulty is given (!1…!5)."
+    },
+    "show_completed": {
+      "label": "Show finished tasks on the Today screen",
+      "description": "The “Done today” section with the rewards."
+    },
+    "confirm_delete": {
+      "label": "Ask before deleting a task",
+      "description": "Off: an “Undo” button appears instead of a question."
+    }
+  },
+  "gamification": {
+    "allow_delevel": {
+      "label": "Allow losing levels",
+      "description": "Off: your level never drops, even if you un-check a task."
+    },
+    "anti_farm": {
+      "label": "Reduce rewards for a flood of tiny tasks",
+      "description": "From the 11th trivial or easy task of a day the reward shrinks, which makes XP harder to farm."
+    },
+    "celebration": {
+      "label": "Celebration effects",
+      "description": "The level-up window and the XP animation.",
+      "off": "Off",
+      "subtle": "Subtle",
+      "full": "Prominent"
+    },
+    "xp_particles": {
+      "label": "XP particles",
+      "description": "A few dots fly to the XP bar when you finish a task."
+    }
+  },
+  "difficulty": {
+    "trivial": "Trivial",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "epic": "Epic"
   }
 }

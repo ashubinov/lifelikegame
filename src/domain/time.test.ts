@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { FakeClock } from '@tests/utils/FakeClock';
 import {
   addDays,
+  addMonths,
   diffDays,
   endOfWeek,
   getLogicalDate,
   isLogicalDate,
   isoWeekday,
   logicalDayBounds,
+  makeLogicalDate,
   startOfWeek,
 } from './time';
 
@@ -164,5 +166,36 @@ describe('FakeClock', () => {
     expect(clock.now().toISOString()).toBe('2026-11-10T10:00:00.000Z');
     clock.setTime('2027-01-01T00:00:00Z').advanceHours(2).advanceMinutes(30);
     expect(clock.now().toISOString()).toBe('2027-01-01T02:30:00.000Z');
+  });
+});
+
+describe('addMonths', () => {
+  it('adds and subtracts whole months', () => {
+    expect(addMonths('2026-11-07', 1)).toBe('2026-12-07');
+    expect(addMonths('2026-11-07', 3)).toBe('2027-02-07');
+    expect(addMonths('2026-11-07', -11)).toBe('2025-12-07');
+    expect(addMonths('2026-11-07', 0)).toBe('2026-11-07');
+  });
+
+  it('clamps to the end of a shorter month instead of spilling over', () => {
+    expect(addMonths('2026-01-31', 1)).toBe('2026-02-28');
+    expect(addMonths('2028-01-31', 1)).toBe('2028-02-29');
+    expect(addMonths('2026-03-31', -1)).toBe('2026-02-28');
+  });
+
+  it('crosses year ends in both directions', () => {
+    expect(addMonths('2026-12-15', 1)).toBe('2027-01-15');
+    expect(addMonths('2027-01-15', -1)).toBe('2026-12-15');
+  });
+});
+
+describe('makeLogicalDate', () => {
+  it('builds real dates and rejects impossible ones', () => {
+    expect(makeLogicalDate(2026, 11, 7)).toBe('2026-11-07');
+    expect(makeLogicalDate(2028, 2, 29)).toBe('2028-02-29');
+    expect(makeLogicalDate(2026, 2, 29)).toBeUndefined();
+    expect(makeLogicalDate(2026, 13, 1)).toBeUndefined();
+    expect(makeLogicalDate(2026, 4, 31)).toBeUndefined();
+    expect(makeLogicalDate(26, 1, 1)).toBeUndefined();
   });
 });

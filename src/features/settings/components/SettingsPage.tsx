@@ -1,30 +1,17 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES, type Language } from '@/i18n';
-import { logger } from '@/services/logger';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Switch } from '@/ui/Switch';
 import { resetSetting } from '../actions';
 import { useSettingBinding } from '../hooks';
 import { chooseTheme } from '../themeActions';
+import { GamificationSettings } from './GamificationSettings';
+import { Section } from './Section';
+import { reportFailure } from './reportFailure';
 import { SettingRow } from './SettingRow';
+import { TasksSettings } from './TasksSettings';
 import { ThemePicker } from './ThemePicker';
-
-function Section({ title, children }: { title: string; children: ReactNode }): ReactElement {
-  return (
-    <section className="mb-8">
-      <h2 className="mb-1 text-[16px] text-text">{title}</h2>
-      <div className="rounded-lg border border-border bg-bg-elevated px-4">{children}</div>
-    </section>
-  );
-}
-
-/** Never let a failed write be silent: the store has already rolled back, so just record it. */
-function reportFailure(what: string): (error: unknown) => void {
-  return (error) => {
-    logger.error(`failed to save setting: ${what}`, error);
-  };
-}
 
 export function SettingsPage(): ReactElement {
   const { t } = useTranslation(['settings', 'common']);
@@ -130,6 +117,9 @@ export function SettingsPage(): ReactElement {
           )}
         </SettingRow>
       </Section>
+
+      <TasksSettings />
+      <GamificationSettings />
     </div>
   );
 }

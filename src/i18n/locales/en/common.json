@@ -8,5 +8,6 @@
   "reset_to_default": "Reset to default",
   "on": "On",
   "off": "Off",
-  "player": "Player"
+  "player": "Player",
+  "settings_save_failed": "Could not save the setting. The change was reverted."
 }

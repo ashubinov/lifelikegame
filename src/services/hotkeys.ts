@@ -23,6 +23,11 @@ export interface HotkeyDefinition {
   handler: (event: KeyboardEvent) => void;
   /** Fire even while a text field has focus (default: only combos with a command modifier). */
   allowInInput?: boolean;
+  /**
+   * Never fire while a text field has focus, even for combos with a command modifier. For
+   * shortcuts the field itself owns, such as Ctrl+Z (the field's own undo).
+   */
+  skipInInput?: boolean;
 }
 
 interface Registered {
@@ -42,6 +47,7 @@ function onKeyDown(event: KeyboardEvent): void {
   const typing = isTypingTarget(event.target as HTMLElement | null);
   for (const { definition, combo } of registry.values()) {
     if (!matchesCombo(combo, event)) continue;
+    if (typing && definition.skipInInput) continue;
     if (typing && !definition.allowInInput && !hasCommandModifier(combo)) continue;
     event.preventDefault();
     definition.handler(event);
