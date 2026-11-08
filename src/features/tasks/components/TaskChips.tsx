@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn';
 import { Chip } from '@/ui/Chip';
 import { Tooltip } from '@/ui/Tooltip';
 import { useFormatters } from '@/ui/useFormatters';
+import { useGoalRefs } from '../../goals/hooks';
 
 /** Five slim bars, filled up to the task's difficulty (trivial = 1 … epic = 5). */
 export function DifficultyBars({ difficulty }: { difficulty: Difficulty }): ReactElement {
@@ -43,6 +44,8 @@ interface TaskChipsProps {
   today: LogicalDate;
   /** Show the planned date (lists that are not already grouped by day). */
   showDate: boolean;
+  /** Show the goal chip (a goal's own page already says which goal it is). */
+  showGoal?: boolean;
   /** Real XP earned, for finished tasks. */
   xp?: number;
 }
@@ -53,17 +56,29 @@ export const TaskChips = memo(function TaskChips({
   childTasks,
   today,
   showDate,
+  showGoal = true,
   xp,
 }: TaskChipsProps): ReactElement {
   const { t } = useTranslation('tasks');
   const f = useFormatters();
   const progress = subtaskProgress(childTasks);
+  const goal = useGoalRefs().get(task.goalId ?? '');
   const duePassed = isDuePassed(task, today);
   const overdueByPlan =
     task.scheduledDate !== null && task.scheduledDate < today && task.status === 'todo';
 
   return (
     <div className="flex shrink-0 items-center gap-1.5">
+      {goal && showGoal ? (
+        <Chip title={t('row.goal', { title: goal.title })} className="max-w-36">
+          <span
+            aria-hidden="true"
+            className="size-1.5 shrink-0 rounded-full bg-accent"
+            style={goal.color ? { backgroundColor: goal.color } : undefined}
+          />
+          <span className="truncate">{goal.title}</span>
+        </Chip>
+      ) : null}
       {task.tags.slice(0, 2).map((tag) => (
         <Chip key={tag}>#{tag}</Chip>
       ))}

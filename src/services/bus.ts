@@ -17,7 +17,23 @@ export type UndoKind =
   | 'task_deleted'
   | 'task_restored'
   | 'task_moved'
-  | 'task_status';
+  | 'task_status'
+  | 'goal_created'
+  | 'goal_edited'
+  | 'goal_status'
+  | 'goal_completed'
+  | 'goal_reopened'
+  | 'goal_deleted'
+  | 'goal_restored'
+  | 'goal_moved'
+  | 'milestone_created'
+  | 'milestone_edited'
+  | 'milestone_completed'
+  | 'milestone_reopened'
+  | 'milestone_deleted'
+  | 'milestone_moved'
+  | 'area_changed'
+  | 'metric_logged';
 
 /** Event name → payload. Add new events here; the union below is derived from it. */
 export interface DomainEventMap {
@@ -39,6 +55,37 @@ export interface DomainEventMap {
   'task.deleted': { taskId: string };
   'task.restored': { taskId: string };
   'tasks.reordered': { taskIds: string[] };
+
+  // Goals, milestones, areas
+  'goal.created': { goalId: string };
+  'goal.updated': { goalId: string };
+  'goal.completed': {
+    goalId: string;
+    xp: number;
+    /** Top-level tasks of the goal that are done. */
+    tasksDone: number;
+    /** Days from the start (or creation) to completion, counted inclusively; at least 1. */
+    daysTaken: number;
+    logicalDate: LogicalDate;
+  };
+  'goal.reopened': { goalId: string; xpReverted: number };
+  'goal.deleted': { goalId: string };
+  'goal.restored': { goalId: string };
+  'goals.reordered': { goalIds: string[] };
+  'goal.metric_logged': { goalId: string; value: number };
+  'milestone.created': { goalId: string; milestoneId: string };
+  'milestone.updated': { goalId: string; milestoneId: string };
+  'milestone.completed': {
+    goalId: string;
+    milestoneId: string;
+    xp: number;
+    logicalDate: LogicalDate;
+  };
+  'milestone.reopened': { goalId: string; milestoneId: string; xpReverted: number };
+  'milestone.deleted': { goalId: string; milestoneId: string };
+  'milestone.restored': { goalId: string; milestoneId: string };
+  'milestones.reordered': { goalId: string };
+  'areas.changed': object;
 
   // XP & progress
   'xp.gained': {

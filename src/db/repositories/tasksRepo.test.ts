@@ -224,6 +224,14 @@ describe('search (All tasks)', () => {
   it('combines filters with AND', async () => {
     expect(await titles({ difficulty: 'hard', source: 'ai' })).toEqual([]);
   });
+
+  it('filters by goal, or by "no goal"', async () => {
+    t.raw.prepare("INSERT INTO goals (id, title) VALUES ('g1', 'Goal')").run();
+    t.raw.prepare("UPDATE tasks SET goal_id = 'g1' WHERE title = 'b'").run();
+    expect(await titles({ goalId: 'g1' })).toEqual(['b']);
+    expect(await titles({ goalId: 'none' })).toEqual(['a']);
+    expect(await titles({ goalId: 'none', status: 'all' })).toEqual(['a', 'c', 'd']);
+  });
 });
 
 describe('counting helpers', () => {

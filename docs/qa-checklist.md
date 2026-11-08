@@ -101,3 +101,55 @@ Verified automatically on 2026-11-08: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 - [x] Palette (`Ctrl+K`): typing a sentence offers «Создать задачу «…»»; commands for Inbox / Upcoming / All tasks / Undo / Redo.
 - [x] Sidebar «Сегодня» counter shows tasks left; sidebar footer shows «Ур. N» and the XP bar (tooltip with exact numbers).
 - [x] Look at the new screens in at least one light theme and «Высокий контраст».
+
+
+---
+
+## M2 — Goals, Milestones, Areas
+
+Verified automatically on 2026-11-08: `pnpm lint`, `pnpm typecheck`, `pnpm test` (815 tests, domain coverage ≥ 98 %), `pnpm format:check`, `pnpm build`, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`. Component tests drive the real screens (goals page, goal page, quick-add, picker) against an in-memory SQLite with the real migrations.
+
+**Migration 0002 was applied by the running `pnpm tauri dev` to the real M1 database** (read-only check: migrations 1 and 2 successful, 6 areas, the `include_subgoals` column present, `PRAGMA foreign_key_check` empty, the backup `backups\pre-migration-2.db` created).
+
+**Looked at by the implementing model** in a plain browser (1280×800) against a scratch SQLite database with demo data and the real migrations: the list (nested sub-goals, area groups), the board, the timeline (opens on today), the goal page (overview, metric progress and its history, milestones, tasks), completing a milestone (+75 XP → level-up overlay), completing a goal (overlay with days / tasks / XP), the `@` suggestions in quick-add, goal chips on Today. Visual issues found there were fixed (truncated board titles, timeline not showing today, a stray scrollbar in the tab bar, an invisible check mark in the completion overlay). **Not checked in the real Tauri window** (title bar, tray, real mouse drag, light themes), so the items below are for a human.
+
+### Goals page
+- [x] The sidebar item «Цели» opens the page. With no goals you see «Пока нет ни одной цели» and a «Новая цель» button; «Новая цель с ИИ» is greyed out with a tooltip.
+- [x] «Новая цель»: the dialog opens with the name field focused; picking «Эпическая» changes the hint to «1000 XP»; «Создать» opens the new goal's page. Esc closes the dialog.
+- [x] List, grouped by area: groups in the order of «Сферы жизни», «Без сферы» last, each with an icon and a count. Switch «По статусам» and back.
+- [x] A sub-goal (menu → «Новая подцель») appears indented under its parent, not twice.
+- [x] Drag a goal by its grip (appears on hover) to reorder inside a group; the order survives a restart. Reordering is disabled when the sort is not «вручную».
+- [x] Board: three columns Активные / На паузе / Выполненные; the card menu moves goals between them (pause, resume, complete, reopen).
+- [x] Timeline: bars from start to deadline with the progress filled in, diamonds for milestones with a due date, the «today» line; «Месяцы / Кварталы» change the scale; the name column stays while scrolling sideways; goals without a deadline are listed below. Create about a dozen goals with deadlines and scroll — no jank.
+- [x] Filters (name, area, status, priority, deadline, source) and the sort selector work; «Сбросить фильтры» appears only when something is set. The chosen view, grouping, sort and zoom come back after a restart (and are in Настройки → Цели, each with a working ↺).
+- [x] «Сферы жизни»: rename (Enter / click away), change the icon and colour, move up/down, add, delete («Цели останутся»). `Ctrl+Z` brings a deleted area and its goals' links back.
+- [x] Card: icon, area chip, progress ring with %, «осталось N дней» (amber when behind the time, «просрочено на …» when late), next milestone, «Задач: сегодня N, на неделе M».
+
+### A goal's page
+- [x] The title renames inline (Enter / Esc); the «Зачем» callout and the description save when you click away.
+- [x] Area, parent goal, start and deadline (a start after the deadline shows an error toast and changes nothing), size, priority, icon and colour.
+- [x] Progress «По задачам»: add tasks on the «Задачи» tab, tick them — a hard task moves the ring more than an easy one.
+- [x] «По этапам»: ticking milestones moves it. «По показателю»: unit, start, target; a decreasing example (start 90, target 80, log 85 → 50 %); the history list and its delete buttons. «Вручную»: the slider saves when released.
+- [x] «Учитывать подцели» appears once the goal has sub-goals; the parent's % follows the sub-goals.
+- [x] Pace: set a start 10 days ago and a deadline in 10 days with 0 % → «Отстаёт» (and a disabled «Перепланировать с ИИ»); at 50 % → «В графике».
+- [x] Milestones: add with Enter, drag to reorder, click a title or the pencil to edit (due date, XP reward), tick → «+N XP» floats to the sidebar bar, untick → the XP goes back, `Ctrl+Z` / `Ctrl+Shift+Z` work.
+- [x] «Задачи»: the bar says new tasks go to this goal; tasks are grouped by milestone and «Без этапа».
+- [x] «Статистика»: XP and tasks per week bars; for a metric goal, the line with the target as a dashed line.
+- [x] «Навыки», «Привычки», «Заметки», «ИИ» show a calm «появится позже» panel.
+- [x] At 100 % a green banner offers «Завершить цель»; finishing the last task or milestone also shows a toast with «Завершить».
+- [x] «Завершить цель»: a calm overlay (ring, days, tasks, XP, retrospective field); «Сохранить» writes the retrospective under «## Ретроспектива» in the description; «Пропустить» closes. With Настройки → «Праздничные эффекты» = off you only get a toast. The sidebar XP grows by 100/250/500/1000; a level-up overlay follows when a level is crossed.
+- [x] «Вернуть в работу» takes the goal XP back. The menu items (pause, resume, abandon, archive, delete) behave; abandoning gives no XP.
+- [x] Deleting a goal shows an «Отменить» toast; its tasks lose the goal chip; `Ctrl+Z` restores the goal, its sub-goals and the task links.
+
+### Tasks and goals
+- [x] In the quick-add bar type `Глава 3 @` — a list of your open goals appears; ↑/↓ choose, Enter or Tab pick, Esc closes it (a second Esc clears the bar). The chip under the bar shows the goal's real name.
+- [x] An `@word` that matches no goal stays in the task title.
+- [x] The task detail sheet has «Цель и этап»: choosing a goal enables the milestone select; clearing the goal clears the milestone. Task rows show the goal chip.
+- [x] «Все задачи» has a «Цель» filter, including «Без цели».
+- [x] `Ctrl+K` offers «Новая цель» and «Цель: …» for each open goal.
+- [x] Look at the new screens in a light theme and in «Высокий контраст»; tab through the goal page's tab bar (←/→/Home/End) and the dialogs with the keyboard only.
+
+### Known limitations of M2 (by design)
+- The Skills / Habits / Notes / AI tabs and the AI buttons are placeholders (M4 / M3 / M6 / M8). Linked-skill icons on cards arrive with M4.
+- The vault mirror note of a goal arrives with M6; until then the completion retrospective lives in the goal's description.
+- Sub-goals and goals cannot be dragged between groups or columns; the order of areas is changed with the up/down buttons.

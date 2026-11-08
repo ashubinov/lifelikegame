@@ -11,9 +11,13 @@ interface DragState {
 }
 
 /**
- * Pointer-based vertical drag-and-drop for the top-level rows of a list. HTML5 drag-and-drop is
- * avoided on purpose (WebView2 intercepts it for file drops); pointer capture on the grip keeps
- * move/up events flowing even when the pointer leaves the handle.
+ * Pointer-based vertical drag-and-drop for the rows of a list (tasks, goals, milestones). HTML5
+ * drag-and-drop is avoided on purpose (WebView2 intercepts it for file drops); pointer capture on
+ * the grip keeps move/up events flowing even when the pointer leaves the handle.
+ *
+ * Rows are marked `data-sortable-row` and carry their id in `data-sort-id` (or the older
+ * `data-task-id`). When lists nest (sub-goals), mark every list container `data-sort-container`:
+ * a list then only considers its own rows, not those of the lists inside it.
  */
 export function useRowDrag(
   container: RefObject<HTMLElement | null>,
@@ -29,15 +33,21 @@ export function useRowDrag(
 
   const locate = useCallback(
     (clientY: number, draggedId: string): Pick<DragState, 'targetIndex' | 'dropBeforeId'> => {
+      const idOf = (row: HTMLElement): string | undefined =>
+        row.dataset.sortId ?? row.dataset.taskId;
       const rows = [
         ...(container.current?.querySelectorAll<HTMLElement>('[data-sortable-row]') ?? []),
-      ];
-      const others = rows.filter((row) => row.dataset.taskId !== draggedId);
+      ].filter((row) => {
+        const owner = row.parentElement?.closest('[data-sort-container]') ?? null;
+        return owner === null || owner === container.current;
+      });
+      const others = rows.filter((row) => idOf(row) !== draggedId);
       const above = others.filter((row) => {
         const rect = row.getBoundingClientRect();
         return rect.top + rect.height / 2 < clientY;
       }).length;
-      return { targetIndex: above, dropBeforeId: others[above]?.dataset.taskId ?? null };
+      const next = others[above];
+      return { targetIndex: above, dropBeforeId: (next && idOf(next)) ?? null };
     },
     [container],
   );

@@ -4,7 +4,8 @@
     "appearance": "Appearance",
     "general": "General",
     "tasks": "Tasks",
-    "gamification": "XP and levels"
+    "gamification": "XP and levels",
+    "goals": "Goals"
   },
   "appearance": {
     "theme": {
@@ -105,5 +106,38 @@
     "medium": "Medium",
     "hard": "Hard",
     "epic": "Epic"
+  },
+  "goals": {
+    "view": {
+      "label": "Goals page view",
+      "description": "Which view opens by default. The switch on the page itself is remembered too.",
+      "list": "List",
+      "board": "Board",
+      "timeline": "Timeline"
+    },
+    "group_by": {
+      "label": "List grouping",
+      "description": "How goals are grouped in the List view.",
+      "area": "By area",
+      "status": "By status"
+    },
+    "sort": {
+      "label": "Goal order",
+      "description": "How goals are ordered in the list, board and timeline.",
+      "manual": "Manual",
+      "deadline": "By deadline",
+      "progress": "By progress",
+      "priority": "By priority"
+    },
+    "timeline_zoom": {
+      "label": "Timeline zoom",
+      "description": "Months or quarters.",
+      "month": "Months",
+      "quarter": "Quarters"
+    },
+    "suggest_completion": {
+      "label": "Suggest completing a goal",
+      "description": "A gentle hint appears when progress reaches 100%. You can always complete a goal by hand."
+    }
   }
 }

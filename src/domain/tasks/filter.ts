@@ -2,7 +2,7 @@
  * The "All tasks" filter and saved views (docs/features/today-and-tasks.md "Task lists outside
  * Today"). This module only describes the filter; the repository turns it into SQL.
  *
- * Goal and skill filters join in with M2 / M4, when those entities exist.
+ * The goal filter arrived with M2; the skill filter joins in with M4.
  */
 import { z } from 'zod';
 import { isLogicalDate } from '../time';
@@ -13,10 +13,15 @@ const logicalDate = z.string().refine(isLogicalDate);
 export const TASK_STATUS_FILTERS = ['open', 'done', 'cancelled', 'all'] as const;
 export type TaskStatusFilter = (typeof TASK_STATUS_FILTERS)[number];
 
+/** `goalId` value that selects tasks that belong to no goal. */
+export const NO_GOAL_FILTER = 'none';
+
 export const taskFilterSchema = z.object({
   text: z.string().max(200),
   status: z.enum(TASK_STATUS_FILTERS),
   tag: z.string().max(50).nullable(),
+  /** A goal id, `NO_GOAL_FILTER`, or `null` for any. Saved views from before M2 lack it. */
+  goalId: z.string().min(1).nullable().default(null),
   difficulty: z.enum(DIFFICULTIES).nullable(),
   source: z.enum(TASK_SOURCES).nullable(),
   /** Inclusive range over `scheduled_date`. */
@@ -30,6 +35,7 @@ export function defaultTaskFilter(): TaskFilter {
     text: '',
     status: 'open',
     tag: null,
+    goalId: null,
     difficulty: null,
     source: null,
     dateFrom: null,

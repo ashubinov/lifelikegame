@@ -9,6 +9,7 @@ import { TextInput, Textarea } from '@/ui/Input';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { useFormatters } from '@/ui/useFormatters';
 import { useProgress } from '../../gamification/hooks';
+import { GoalPicker } from '../../goals/components/GoalPicker';
 import { previewTaskXp } from '../../gamification/progress';
 import { rememberXpOrigin } from '../../gamification/xpOrigin';
 import { useSettingsStore } from '../../settings/store';
@@ -123,6 +124,12 @@ export function TaskDetail({ taskId }: { taskId: string }): ReactElement {
       <Section title={t('detail.planning')}>
         <DetailPlanning task={node} today={today} />
       </Section>
+
+      {node.parentTaskId === null ? (
+        <Section title={t('detail.goal')}>
+          <GoalPicker task={node} />
+        </Section>
+      ) : null}
 
       <Section title={t('detail.description')}>
         <DescriptionField node={node} />

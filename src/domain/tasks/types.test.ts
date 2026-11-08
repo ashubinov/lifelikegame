@@ -123,6 +123,14 @@ describe('task filter', () => {
       savedViewSchema.parse({ ...view, filter: { ...view.filter, status: 'nope' } }),
     ).toThrow();
   });
+
+  it('reads saved views from before M2 (no goal filter) as "any goal"', () => {
+    const { goalId: _omitted, ...oldFilter } = defaultTaskFilter();
+    const parsed = savedViewSchema.parse({ id: 'v0', name: 'Old', filter: oldFilter });
+    expect(parsed.filter.goalId).toBeNull();
+    expect(isDefaultFilter(parsed.filter)).toBe(true);
+    expect(isDefaultFilter({ ...parsed.filter, goalId: 'g1' })).toBe(false);
+  });
 });
 
 describe('text search', () => {

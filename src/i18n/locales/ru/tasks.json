@@ -68,7 +68,10 @@
     "view_name": "Название вида",
     "view_save_confirm": "Сохранить",
     "view_delete": "Удалить вид «{{name}}»",
-    "views_limit": "Достигнут лимит сохранённых видов"
+    "views_limit": "Достигнут лимит сохранённых видов",
+    "goal_label": "Цель",
+    "goal_any": "Любая цель",
+    "goal_none": "Без цели"
   },
   "quick_add": {
     "label": "Новая задача",
@@ -78,7 +81,9 @@
     "recognized": "Распознано в тексте",
     "dismiss_token": "Не распознавать «{{text}}»",
     "due_prefix": "до {{date}}",
-    "created": "Задача добавлена"
+    "created": "Задача добавлена",
+    "goal_suggestions": "Подходящие цели",
+    "pinned_goal": "Новые задачи попадут в цель «{{title}}»"
   },
   "difficulty": {
     "label": "Сложность",
@@ -144,7 +149,8 @@
     "planned_for": "Запланировано: {{date}}",
     "estimate": "Оценка: {{duration}}",
     "xp_earned": "Получено {{xp}} XP",
-    "difficulty_level": "Сложность: {{name}}"
+    "difficulty_level": "Сложность: {{name}}",
+    "goal": "Цель: {{title}}"
   },
   "detail": {
     "title": "Задача",
@@ -181,7 +187,8 @@
     "created_at": "Создана {{date}}",
     "completed_at": "Завершена {{date}}",
     "xp_gained": "Награда: {{xp}} XP",
-    "delete": "Удалить задачу"
+    "delete": "Удалить задачу",
+    "goal": "Цель и этап"
   },
   "undo": {
     "button": "Отменить",
@@ -199,7 +206,23 @@
     "kind_task_deleted": "удаление задачи",
     "kind_task_restored": "восстановление задачи",
     "kind_task_moved": "перемещение задачи",
-    "kind_task_status": "смена статуса задачи"
+    "kind_task_status": "смена статуса задачи",
+    "kind_goal_created": "создание цели",
+    "kind_goal_edited": "изменение цели",
+    "kind_goal_status": "смена статуса цели",
+    "kind_goal_completed": "завершение цели",
+    "kind_goal_reopened": "возврат цели в работу",
+    "kind_goal_deleted": "удаление цели",
+    "kind_goal_restored": "восстановление цели",
+    "kind_goal_moved": "перемещение цели",
+    "kind_milestone_created": "создание этапа",
+    "kind_milestone_edited": "изменение этапа",
+    "kind_milestone_completed": "завершение этапа",
+    "kind_milestone_reopened": "возврат этапа в работу",
+    "kind_milestone_deleted": "удаление этапа",
+    "kind_milestone_moved": "перемещение этапа",
+    "kind_area_changed": "изменение сфер",
+    "kind_metric_logged": "запись значения"
   },
   "confirm_delete": {
     "title": "Удалить задачу?",
@@ -210,7 +233,10 @@
   "errors": {
     "action_failed": "Не удалось выполнить действие",
     "not_found": "Задача не найдена. Возможно, она уже удалена.",
-    "invalid_parent": "Подзадача может быть только одного уровня"
+    "invalid_parent": "Подзадача может быть только одного уровня",
+    "goal_not_found": "Цель не найдена. Возможно, она уже удалена.",
+    "milestone_not_found": "Этап не найден. Возможно, он уже удалён.",
+    "milestone_mismatch": "Этап относится к другой цели"
   },
   "duration": {
     "h": "{{h}} ч",

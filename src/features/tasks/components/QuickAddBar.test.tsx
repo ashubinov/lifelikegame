@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { addDays } from '@/domain/time';
 import { currentLogicalDate } from '@/services/logicalDate';
 import { renderApp, setupAppEnv, type AppEnv } from '@tests/utils/renderApp';
+import { getGoalService } from '../../goals/actions';
 import { useSettingsStore } from '../../settings/store';
 import { QuickAddBar } from './QuickAddBar';
 
@@ -18,7 +19,7 @@ afterEach(() => {
   env.dispose();
 });
 
-const input = () => screen.getByRole('textbox', { name: 'Новая задача' });
+const input = () => screen.getByRole('combobox', { name: 'Новая задача' });
 const openTasks = () => env.repos.tasks.listOpenTopLevel();
 
 describe('QuickAddBar', () => {
@@ -154,5 +155,114 @@ describe('QuickAddBar', () => {
       tags: ['чтение'],
       scheduledDate: null,
     });
+  });
+});
+
+describe('QuickAddBar and goals (@goal)', () => {
+  const goalsList = () => env.repos.goals.listLive();
+
+  it('suggests matching active goals after @ and completes the pick with Enter', async () => {
+    const user = userEvent.setup();
+    const english = await getGoalService().createGoal({ title: 'Выучить английский' });
+    await getGoalService().createGoal({ title: 'Пробежать марафон' });
+    const finished = await getGoalService().createGoal({ title: 'Английский прошлого года' });
+    await getGoalService().completeGoal(finished.id);
+    renderApp(<QuickAddBar dateRule="none" />, env);
+
+    await user.type(input(), 'Глава 3 @англ');
+    const list = within(await screen.findByRole('listbox', { name: 'Подходящие цели' }));
+    expect(list.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Выучить английский',
+    ]);
+
+    await user.keyboard('{Enter}');
+    expect(input()).toHaveValue('Глава 3 @Выучить-английский ');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    // The chip names the real goal, not the typed fragment.
+    expect(
+      within(screen.getByRole('list', { name: 'Распознано в тексте' })).getByText(
+        '@Выучить английский',
+      ),
+    ).toBeInTheDocument();
+
+    await user.keyboard('{Enter}');
+    await waitFor(async () => {
+      expect(await openTasks()).toHaveLength(1);
+    });
+    expect((await openTasks())[0]).toMatchObject({ title: 'Глава 3', goalId: english.id });
+  });
+
+  it('moves through the suggestions with the arrows and picks with a click', async () => {
+    const user = userEvent.setup();
+    await getGoalService().createGoal({ title: 'Алгоритмы' });
+    await getGoalService().createGoal({ title: 'Английский' });
+    renderApp(<QuickAddBar dateRule="none" />, env);
+
+    await user.type(input(), 'Задача @а');
+    const options = await screen.findAllByRole('option');
+    expect(options).toHaveLength(2);
+    expect(options[0]).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getAllByRole('option')[1]).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(screen.getAllByRole('option')[0]!);
+    expect(input()).toHaveValue('Задача @Алгоритмы ');
+  });
+
+  it('Escape closes the suggestions first and only then clears the bar', async () => {
+    const user = userEvent.setup();
+    await getGoalService().createGoal({ title: 'Английский' });
+    renderApp(<QuickAddBar dateRule="none" />, env);
+
+    await user.type(input(), 'Задача @анг');
+    await screen.findByRole('listbox');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input()).toHaveValue('Задача @анг');
+    await user.keyboard('{Escape}');
+    expect(input()).toHaveValue('');
+  });
+
+  it('leaves @words that name no goal in the title', async () => {
+    const user = userEvent.setup();
+    await getGoalService().createGoal({ title: 'Английский' });
+    renderApp(<QuickAddBar dateRule="none" />, env);
+
+    await user.type(input(), 'Написать @zzz{Enter}');
+    await waitFor(async () => {
+      expect(await openTasks()).toHaveLength(1);
+    });
+    expect((await openTasks())[0]).toMatchObject({ title: 'Написать @zzz', goalId: null });
+  });
+
+  it('can still dismiss the goal chip, keeping the word in the title', async () => {
+    const user = userEvent.setup();
+    await getGoalService().createGoal({ title: 'Rust' });
+    renderApp(<QuickAddBar dateRule="none" />, env);
+
+    await user.type(input(), 'Глава @Rust ');
+    await user.click(screen.getByRole('button', { name: /Не распознавать «@Rust»/ }));
+    await user.keyboard('{Enter}');
+    await waitFor(async () => {
+      expect(await openTasks()).toHaveLength(1);
+    });
+    expect((await openTasks())[0]).toMatchObject({ title: 'Глава @Rust', goalId: null });
+  });
+
+  it('pins every task to the goal of the goal page’s bar and ignores @words there', async () => {
+    const user = userEvent.setup();
+    const goal = await getGoalService().createGoal({ title: 'Rust' });
+    await getGoalService().createGoal({ title: 'Английский' });
+    renderApp(<QuickAddBar dateRule="none" goalId={goal.id} />, env);
+
+    expect(await screen.findByText('Новые задачи попадут в цель «Rust»')).toBeInTheDocument();
+    await user.type(input(), 'Книга @англ');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    await waitFor(async () => {
+      expect(await openTasks()).toHaveLength(1);
+    });
+    expect((await openTasks())[0]).toMatchObject({ title: 'Книга @англ', goalId: goal.id });
+    expect(await goalsList()).toHaveLength(2);
   });
 });

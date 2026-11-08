@@ -3,7 +3,11 @@ import { render, type RenderResult } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { createRepositories, setRepositories, type Repositories } from '@/db/instance';
+import { DEFAULT_GOAL_FILTER } from '@/domain/goals/filter';
 import { defaultSettings } from '@/domain/settings/schema';
+import { resetGoalServices } from '@/features/goals/actions';
+import { useCompletionStore } from '@/features/goals/completionStore';
+import { useGoalsUi } from '@/features/goals/store';
 import { resetTaskService } from '@/features/tasks/actions';
 import { useTasksUi } from '@/features/tasks/store';
 import { useSettingsStore } from '@/features/settings/store';
@@ -35,7 +39,10 @@ export async function setupAppEnv(): Promise<AppEnv> {
   const repos = createRepositories(t.db, new FakeClock(new Date()));
   setRepositories(repos);
   resetTaskService();
+  resetGoalServices();
   useSettingsStore.getState().hydrate(defaultSettings());
+  useGoalsUi.setState({ filter: DEFAULT_GOAL_FILTER, form: null, areasOpen: false });
+  useCompletionStore.setState({ queue: [] });
   useTasksUi.setState({
     selectedId: null,
     detailId: null,
@@ -59,6 +66,7 @@ export async function setupAppEnv(): Promise<AppEnv> {
       queryClient.clear();
       setRepositories(undefined);
       resetTaskService();
+      resetGoalServices();
     },
   };
 }

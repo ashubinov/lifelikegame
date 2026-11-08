@@ -28,7 +28,13 @@ import type { DomainEventMap, EventBus } from '@/services/bus';
 import type { UndoStack } from '@/services/undo';
 import { levelCurveFromSettings, xpRulesFromSettings } from '../gamification/rules';
 
-export type TaskErrorCode = 'not_found' | 'invalid_parent' | 'not_open';
+export type TaskErrorCode =
+  | 'not_found'
+  | 'invalid_parent'
+  | 'not_open'
+  | 'goal_not_found'
+  | 'milestone_not_found'
+  | 'milestone_mismatch';
 
 export class TaskError extends Error {
   constructor(
@@ -88,6 +94,50 @@ export function createTaskService(deps: TaskServiceDeps) {
     throw new TaskError('not_found', `Task ${id} not found`);
   }
 
+  /**
+   * Invariant 2 (docs/02-data-model.md): a task's milestone belongs to the task's goal.
+   * Resolves the goal/milestone a task should end up with:
+   *  - a milestone picked without a goal brings its goal along;
+   *  - a milestone picked together with a different goal is rejected;
+   *  - a goal changed away from the current milestone's goal drops the milestone;
+   *  - no goal means no milestone.
+   * Every referenced goal/milestone must exist and not be deleted.
+   */
+  async function resolveGoalLinks(
+    r: Pick<TxRepositories, 'goals'>,
+    current: { goalId: string | null; milestoneId: string | null },
+    requested: { goalId?: string | null; milestoneId?: string | null },
+  ): Promise<{ goalId: string | null; milestoneId: string | null }> {
+    const goalGiven = requested.goalId !== undefined;
+    const milestoneGiven = requested.milestoneId !== undefined;
+    let goalId = goalGiven ? requested.goalId : current.goalId;
+    let milestoneId = milestoneGiven ? requested.milestoneId : current.milestoneId;
+
+    if (goalGiven && goalId) {
+      const goal = await r.goals.get(goalId);
+      if (goal?.deletedAt !== null)
+        throw new TaskError('goal_not_found', `Goal ${goalId} not found`);
+    }
+    if (milestoneId) {
+      const milestone = await r.goals.getMilestone(milestoneId);
+      if (milestone?.deletedAt !== null) {
+        if (milestoneGiven) {
+          throw new TaskError('milestone_not_found', `Milestone ${milestoneId} not found`);
+        }
+        milestoneId = null; // a stale link to a deleted milestone is simply dropped
+      } else if (milestoneGiven) {
+        if (!goalGiven || goalId === null || goalId === undefined) goalId = milestone.goalId;
+        else if (goalId !== milestone.goalId) {
+          throw new TaskError('milestone_mismatch', 'The milestone belongs to another goal');
+        }
+      } else if (goalId !== milestone.goalId) {
+        milestoneId = null;
+      }
+    }
+    if (!goalId) milestoneId = null;
+    return { goalId: goalId ?? null, milestoneId: milestoneId ?? null };
+  }
+
   // ---- Create ----------------------------------------------------------------------------
 
   async function createTask(input: NewTaskInput, options: ActionOptions = {}): Promise<Task> {
@@ -104,9 +154,15 @@ export function createTaskService(deps: TaskServiceDeps) {
           throw new TaskError('invalid_parent', 'Subtasks cannot have subtasks');
         }
       }
+      const links = await resolveGoalLinks(
+        r,
+        { goalId: null, milestoneId: null },
+        { goalId: valid.goalId, milestoneId: valid.milestoneId },
+      );
       const sortOrder = orderAfter(await r.tasks.maxSortOrder());
       const id = await r.tasks.insert({
         ...valid,
+        ...links,
         difficulty:
           valid.difficulty ??
           (parent ? DEFAULT_SUBTASK_DIFFICULTY : settings['tasks.default_difficulty']),
@@ -175,6 +231,23 @@ export function createTaskService(deps: TaskServiceDeps) {
       if ('scheduledDate' in forwardColumns && current.rolloverCount > 0) {
         forwardColumns.rolloverCount = 0;
         inverseColumns.rolloverCount = current.rolloverCount;
+      }
+
+      // Goal and milestone are validated together and changed together (invariant 2).
+      if (fields.goalId !== undefined || fields.milestoneId !== undefined) {
+        const links = await resolveGoalLinks(r, current, {
+          goalId: fields.goalId,
+          milestoneId: fields.milestoneId,
+        });
+        for (const key of ['goalId', 'milestoneId'] as const) {
+          if (links[key] !== current[key]) {
+            forwardColumns[key] = links[key];
+            inverseColumns[key] = current[key];
+          } else {
+            Reflect.deleteProperty(forwardColumns, key);
+            Reflect.deleteProperty(inverseColumns, key);
+          }
+        }
       }
 
       const tagsChanged =

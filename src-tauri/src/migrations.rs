@@ -12,8 +12,10 @@ pub const DB_URL: &str = "sqlite:lifelikegame.db";
 pub const DB_FILE: &str = "lifelikegame.db";
 
 /// (version, description, sql). Versions start at 1 and increase by exactly 1.
-const MIGRATIONS: &[(i64, &str, &str)] =
-    &[(1, "init", include_str!("../migrations/0001_init.sql"))];
+const MIGRATIONS: &[(i64, &str, &str)] = &[
+    (1, "init", include_str!("../migrations/0001_init.sql")),
+    (2, "goals", include_str!("../migrations/0002_goals.sql")),
+];
 
 pub fn all() -> Vec<Migration> {
     MIGRATIONS

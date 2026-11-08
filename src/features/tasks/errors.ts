@@ -1,7 +1,25 @@
 import { getI18n } from '@/i18n';
 import { logger } from '@/services/logger';
 import { toast } from '@/ui/toast/toastStore';
-import { TaskError } from './service';
+import { GoalError } from '../goals/service';
+import { TaskError, type TaskErrorCode } from './service';
+
+function taskMessage(code: TaskErrorCode): string {
+  const { t } = getI18n();
+  switch (code) {
+    case 'invalid_parent':
+      return t('tasks:errors.invalid_parent');
+    case 'goal_not_found':
+      return t('tasks:errors.goal_not_found');
+    case 'milestone_not_found':
+      return t('tasks:errors.milestone_not_found');
+    case 'milestone_mismatch':
+      return t('tasks:errors.milestone_mismatch');
+    case 'not_found':
+    case 'not_open':
+      return t('tasks:errors.not_found');
+  }
+}
 
 /**
  * Surfaces a failed action: a calm error toast for the user, details (never user text) in the
@@ -11,11 +29,12 @@ export function reportActionError(error: unknown): void {
   const { t } = getI18n();
   if (error instanceof TaskError) {
     logger.warn('task action rejected', { code: error.code });
-    toast.error(
-      error.code === 'invalid_parent'
-        ? t('tasks:errors.invalid_parent')
-        : t('tasks:errors.not_found'),
-    );
+    toast.error(taskMessage(error.code));
+    return;
+  }
+  if (error instanceof GoalError) {
+    logger.warn('goal action rejected', { code: error.code });
+    toast.error(t(`goals:errors.${error.code}`));
     return;
   }
   logger.error('task action failed', error);

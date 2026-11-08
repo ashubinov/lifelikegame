@@ -66,7 +66,10 @@
     "view_name": "View name",
     "view_save_confirm": "Save",
     "view_delete": "Delete view “{{name}}”",
-    "views_limit": "The saved views limit has been reached"
+    "views_limit": "The saved views limit has been reached",
+    "goal_label": "Goal",
+    "goal_any": "Any goal",
+    "goal_none": "No goal"
   },
   "quick_add": {
     "label": "New task",
@@ -76,7 +79,9 @@
     "recognized": "Recognised in the text",
     "dismiss_token": "Do not recognise “{{text}}”",
     "due_prefix": "due {{date}}",
-    "created": "Task added"
+    "created": "Task added",
+    "goal_suggestions": "Matching goals",
+    "pinned_goal": "New tasks go to the goal “{{title}}”"
   },
   "difficulty": {
     "label": "Difficulty",
@@ -138,7 +143,8 @@
     "planned_for": "Planned for: {{date}}",
     "estimate": "Estimate: {{duration}}",
     "xp_earned": "Earned {{xp}} XP",
-    "difficulty_level": "Difficulty: {{name}}"
+    "difficulty_level": "Difficulty: {{name}}",
+    "goal": "Goal: {{title}}"
   },
   "detail": {
     "title": "Task",
@@ -175,7 +181,8 @@
     "created_at": "Created {{date}}",
     "completed_at": "Completed {{date}}",
     "xp_gained": "Reward: {{xp}} XP",
-    "delete": "Delete task"
+    "delete": "Delete task",
+    "goal": "Goal and milestone"
   },
   "undo": {
     "button": "Undo",
@@ -193,7 +200,23 @@
     "kind_task_deleted": "task deletion",
     "kind_task_restored": "task restore",
     "kind_task_moved": "moving a task",
-    "kind_task_status": "status change"
+    "kind_task_status": "status change",
+    "kind_goal_created": "goal creation",
+    "kind_goal_edited": "goal edit",
+    "kind_goal_status": "goal status change",
+    "kind_goal_completed": "goal completion",
+    "kind_goal_reopened": "goal reopening",
+    "kind_goal_deleted": "goal deletion",
+    "kind_goal_restored": "goal restoring",
+    "kind_goal_moved": "goal move",
+    "kind_milestone_created": "milestone creation",
+    "kind_milestone_edited": "milestone edit",
+    "kind_milestone_completed": "milestone completion",
+    "kind_milestone_reopened": "milestone reopening",
+    "kind_milestone_deleted": "milestone deletion",
+    "kind_milestone_moved": "milestone move",
+    "kind_area_changed": "area change",
+    "kind_metric_logged": "metric entry"
   },
   "confirm_delete": {
     "title": "Delete this task?",
@@ -204,7 +227,10 @@
   "errors": {
     "action_failed": "That did not work",
     "not_found": "Task not found. It may have been deleted.",
-    "invalid_parent": "Subtasks can only be one level deep"
+    "invalid_parent": "Subtasks can only be one level deep",
+    "goal_not_found": "Goal not found. It may have been deleted.",
+    "milestone_not_found": "Milestone not found. It may have been deleted.",
+    "milestone_mismatch": "The milestone belongs to another goal"
   },
   "duration": {
     "h": "{{h}} h",

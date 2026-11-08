@@ -53,6 +53,8 @@ A full typed settings schema lives in `src/domain/settings/schema.ts` (zod with 
 ### `areas` (life areas: Health, Career, Learning, Finance, Relationships, Mind, …; user-editable, seeded)
 | id | name | color | icon (lucide name) | sort_order | archived_at NULL | created_at, updated_at |
 
+Migration `0002_goals` seeds six areas with fixed ids: Здоровье, Карьера, Обучение, Финансы, Отношения, Разум/Хобби. The names are stored text in the default UI language and the user can rename them. Deleting an area removes the row; its goals keep existing with `area_id = NULL`.
+
 ### `goals`
 | column | type | notes |
 |---|---|---|
@@ -69,6 +71,7 @@ A full typed settings schema lives in `src/domain/settings/schema.ts` (zod with 
 | metric_unit | TEXT NULL | e.g. "km", "pages", "$" |
 | metric_start, metric_target, metric_current | REAL NULL | for `metric` mode |
 | manual_progress | REAL NULL | 0..1 for `manual` mode |
+| include_subgoals | INTEGER 0/1 DEFAULT 0 | average the sub-goals into this goal's progress (added by migration `0002_goals`) |
 | start_date | TEXT NULL | |
 | target_date | TEXT NULL | deadline |
 | completed_at | TEXT NULL | |
@@ -306,7 +309,7 @@ Used for local rate-limit accounting (RPM/RPD) and the usage panel.
 
 ## Invariants (enforce in repositories/domain, test them)
 1. `skill_edges` form a DAG. Reject any insert that would create a cycle.
-2. A task's `milestone_id` must belong to the same `goal_id`.
+2. A task's `milestone_id` must belong to the same `goal_id`. The task service enforces it: a milestone picked on its own brings its goal along, changing the goal drops a milestone of another goal, no goal means no milestone.
 3. Completing a parent task does not auto-complete its subtasks. Completing all subtasks **suggests** completing the parent (UI hint) and never forces it.
 4. `xp_events` rows are never deleted, only reverted, except by a full "reset progress" action in Settings, which wipes them deliberately.
 5. Every row created by an AI proposal has `source='ai'` and a `proposal_id` set.

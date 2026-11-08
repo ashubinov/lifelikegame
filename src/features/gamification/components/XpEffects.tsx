@@ -40,7 +40,8 @@ export function XpEffects(): ReactElement {
       if (celebration === 'off') return;
 
       const target = barCenter();
-      const origin = takeXpOrigin(event.taskId) ??
+      // Tasks record their checkbox under the task id; milestones under their own id.
+      const origin = takeXpOrigin(event.taskId ?? event.sourceId) ??
         target ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
       const count = celebration === 'full' ? 5 : 3;
       const dots =

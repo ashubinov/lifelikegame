@@ -7,6 +7,7 @@ import { resetSetting } from '../actions';
 import { useSettingBinding } from '../hooks';
 import { chooseTheme } from '../themeActions';
 import { GamificationSettings } from './GamificationSettings';
+import { GoalsSettings } from './GoalsSettings';
 import { Section } from './Section';
 import { reportFailure } from './reportFailure';
 import { SettingRow } from './SettingRow';
@@ -119,6 +120,7 @@ export function SettingsPage(): ReactElement {
       </Section>
 
       <TasksSettings />
+      <GoalsSettings />
       <GamificationSettings />
     </div>
   );

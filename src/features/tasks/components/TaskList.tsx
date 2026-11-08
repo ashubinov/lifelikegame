@@ -3,8 +3,8 @@ import type { TaskNode } from '@/domain/tasks/types';
 import type { LogicalDate } from '@/domain/time';
 import { taskActions } from '../actions';
 import { useTasksUi } from '../store';
+import { useRowDrag } from '@/lib/useRowDrag';
 import { TaskRow, type RowDragProps } from './TaskRow';
-import { useRowDrag } from './useRowDrag';
 import { useTaskListKeys, type ListRow } from './useTaskListKeys';
 
 interface TaskListProps {
@@ -12,6 +12,8 @@ interface TaskListProps {
   today: LogicalDate;
   /** Show each task's planned date. */
   showDate: boolean;
+  /** Show each task's goal chip (default). */
+  showGoal?: boolean;
   /** Allow drag / Ctrl+arrow reordering and Tab indenting. */
   sortable: boolean;
   /** Real XP per task id (finished tasks). */
@@ -27,6 +29,7 @@ export function TaskList({
   tasks,
   today,
   showDate,
+  showGoal = true,
   sortable,
   xpById,
   'aria-label': ariaLabel,
@@ -135,6 +138,7 @@ export function TaskList({
           depth={row.depth}
           today={today}
           showDate={showDate}
+          showGoal={showGoal}
           xp={xpById?.get(row.task.id)}
           tabbable={row.task.id === tabbableId}
           selected={row.task.id === selectedId}

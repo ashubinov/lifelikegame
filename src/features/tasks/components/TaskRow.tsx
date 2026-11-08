@@ -37,6 +37,8 @@ export interface TaskRowProps {
   today: LogicalDate;
   /** Show the planned date chip. */
   showDate: boolean;
+  /** Show the goal chip (default). */
+  showGoal?: boolean;
   /** Real XP earned (finished tasks). */
   xp?: number;
   /** Roving tab stop: exactly one row of a list is reachable with Tab. */
@@ -56,6 +58,7 @@ export const TaskRow = memo(function TaskRow({
   depth,
   today,
   showDate,
+  showGoal = true,
   xp,
   tabbable,
   selected,
@@ -254,7 +257,14 @@ export const TaskRow = memo(function TaskRow({
           </button>
         ) : null}
 
-        <TaskChips task={task} childTasks={childTasks} today={today} showDate={showDate} xp={xp} />
+        <TaskChips
+          task={task}
+          childTasks={childTasks}
+          today={today}
+          showDate={showDate}
+          showGoal={showGoal}
+          xp={xp}
+        />
 
         <RowMenu
           task={task}

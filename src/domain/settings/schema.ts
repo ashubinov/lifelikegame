@@ -9,6 +9,8 @@
  *    reported through `invalidKeys`, so the caller can log it).
  */
 import { z } from 'zod';
+import { GOAL_SORTS } from '../goals/filter';
+import { TIMELINE_ZOOMS } from '../goals/timeline';
 import { defaultSidebarItems, sidebarItemSchema } from '../nav';
 import { MAX_SAVED_VIEWS, savedViewSchema } from '../tasks/filter';
 
@@ -121,6 +123,13 @@ const defs = {
   'tasks.show_completed_in_today': def(z.boolean(), true),
   'tasks.confirm_delete': def(z.boolean(), false),
   'tasks.saved_views': def(z.array(savedViewSchema).max(MAX_SAVED_VIEWS), []),
+
+  // Goals (docs/features/goals.md)
+  'goals.view': def(z.enum(['list', 'board', 'timeline']), 'list'),
+  'goals.group_by': def(z.enum(['area', 'status']), 'area'),
+  'goals.sort': def(z.enum(GOAL_SORTS), 'manual'),
+  'goals.timeline_zoom': def(z.enum(TIMELINE_ZOOMS), 'month'),
+  'goals.suggest_completion': def(z.boolean(), true),
 
   // Habits
   'habits.backfill_days': def(z.number().int().min(0).max(60), 7),

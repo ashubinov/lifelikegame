@@ -37,6 +37,9 @@ export function resetTaskService(): void {
 export interface QuickAddOptions {
   /** Date used when the text has none (`null` = leave the task undated). */
   defaultDate: LogicalDate | null;
+  /** The goal (and milestone) the task is linked to: from `@goal`, or the goal page's bar. */
+  goalId?: string | null;
+  milestoneId?: string | null;
 }
 
 /**
@@ -60,6 +63,8 @@ export function createFromQuickAdd(
     difficulty: parsed.difficulty ?? undefined,
     priority: parsed.priority ?? undefined,
     tags: parsed.tags,
+    goalId: options.goalId ?? undefined,
+    milestoneId: options.milestoneId ?? undefined,
   });
 }
 

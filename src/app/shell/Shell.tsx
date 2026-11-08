@@ -2,6 +2,8 @@ import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, type ReactElement } from 'react';
 import { LevelUpOverlay } from '@/features/gamification/components/LevelUpOverlay';
 import { XpEffects } from '@/features/gamification/components/XpEffects';
+import { GoalCompletedOverlay } from '@/features/goals/components/GoalCompletedOverlay';
+import { GoalEffects } from '@/features/goals/GoalEffects';
 import { taskActions } from '@/features/tasks/actions';
 import { DeleteConfirm } from '@/features/tasks/components/DeleteConfirm';
 import { UiEffects } from '@/features/tasks/components/UiEffects';
@@ -104,8 +106,10 @@ export function Shell(): ReactElement {
       <CommandPalette />
       <DeleteConfirm />
       <LevelUpOverlay />
+      <GoalCompletedOverlay />
       <XpEffects />
       <UiEffects />
+      <GoalEffects />
       <ToastViewport />
     </div>
   );

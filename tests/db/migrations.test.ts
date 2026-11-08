@@ -38,6 +38,7 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     'metric_target',
     'metric_current',
     'manual_progress',
+    'include_subgoals', // added by 0002_goals
     'start_date',
     'target_date',
     'completed_at',
@@ -420,7 +421,9 @@ describe('0001_init migration', () => {
   });
 
   it('seeds exactly one profile row with id "me" and nothing else', () => {
-    const { raw } = createTestDb();
+    // Only 0001 applied: later migrations seed their own content (see the 0002 block below).
+    const { raw } = createTestDb({ migrate: false });
+    applyMigrations(raw, 1);
     const profiles = raw.prepare('SELECT * FROM profile').all() as Record<string, unknown>[];
     expect(profiles).toHaveLength(1);
     expect(profiles[0]).toMatchObject({
@@ -438,6 +441,72 @@ describe('0001_init migration', () => {
   it('refuses a second profile row', () => {
     const { raw } = createTestDb();
     expect(() => raw.prepare("INSERT INTO profile (id) VALUES ('other')").run()).toThrow(/CHECK/);
+  });
+});
+
+describe('0002_goals migration', () => {
+  it('seeds the six life areas in order, with colours and lucide icons', () => {
+    const { raw } = createTestDb();
+    const areas = raw.prepare('SELECT * FROM areas ORDER BY sort_order').all() as {
+      id: string;
+      name: string;
+      color: string;
+      icon: string;
+      sort_order: number;
+      archived_at: string | null;
+    }[];
+    expect(areas.map((area) => area.name)).toEqual([
+      'Здоровье',
+      'Карьера',
+      'Обучение',
+      'Финансы',
+      'Отношения',
+      'Разум/Хобби',
+    ]);
+    for (const area of areas) {
+      expect(area.color).toMatch(/^#[0-9a-f]{6}$/);
+      expect(area.icon).toMatch(/^[a-z-]+$/);
+      expect(area.archived_at).toBeNull();
+    }
+    expect(new Set(areas.map((area) => area.id)).size).toBe(6);
+  });
+
+  it('adds goals.include_subgoals (0/1, default 0) and keeps existing goals valid', () => {
+    const { raw } = createTestDb({ migrate: false });
+    applyMigrations(raw, 1);
+    raw.prepare("INSERT INTO goals (id, title) VALUES ('old', 'Existing goal')").run();
+    // An installation upgrading from M1: run only the new migration over the existing data.
+    const second = loadMigrationFiles().find((file) => file.version === 2);
+    raw.exec('BEGIN');
+    raw.exec(second?.sql ?? '');
+    raw.exec('COMMIT');
+    const row = raw.prepare("SELECT include_subgoals FROM goals WHERE id = 'old'").get() as {
+      include_subgoals: number;
+    };
+    expect(row.include_subgoals).toBe(0);
+    expect(() =>
+      raw.prepare("INSERT INTO goals (id, title, include_subgoals) VALUES ('bad', 'x', 2)").run(),
+    ).toThrow(/CHECK/);
+  });
+
+  it('deleting an area keeps its goals (area_id becomes NULL)', () => {
+    const { raw } = createTestDb();
+    const area = raw.prepare('SELECT id FROM areas LIMIT 1').get() as { id: string };
+    raw.prepare("INSERT INTO goals (id, title, area_id) VALUES ('g', 'x', ?)").run(area.id);
+    raw.prepare('DELETE FROM areas WHERE id = ?').run(area.id);
+    expect(raw.prepare("SELECT area_id FROM goals WHERE id = 'g'").get()).toEqual({
+      area_id: null,
+    });
+  });
+
+  it('cascades milestones and metric logs when a goal is hard-deleted', () => {
+    const { raw } = createTestDb();
+    raw.prepare("INSERT INTO goals (id, title) VALUES ('g', 'x')").run();
+    raw.prepare("INSERT INTO milestones (id, goal_id, title) VALUES ('m', 'g', 'step')").run();
+    raw.prepare("INSERT INTO goal_metric_logs (id, goal_id, value) VALUES ('l', 'g', 1)").run();
+    raw.prepare("DELETE FROM goals WHERE id = 'g'").run();
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM milestones').get()).toEqual({ n: 0 });
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM goal_metric_logs').get()).toEqual({ n: 0 });
   });
 });
 

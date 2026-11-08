@@ -1,4 +1,6 @@
 import { createRepositories, type Repositories } from '@/db/instance';
+import { createAreaService, type AreaService } from '@/features/goals/areaService';
+import { createGoalService, type GoalService } from '@/features/goals/service';
 import { createTaskService, type TaskService } from '@/features/tasks/service';
 import { defaultSettings, type Settings } from '@/domain/settings/schema';
 import {
@@ -18,6 +20,8 @@ export interface Harness {
   bus: EventBus<DomainEventMap>;
   undo: UndoStack;
   service: TaskService;
+  goals: GoalService;
+  areas: AreaService;
   settings: Settings;
   /** Every event emitted so far, in order. */
   events: DomainEvent[];
@@ -55,6 +59,15 @@ export function createHarness(
     bus,
     undo,
   });
+  const goals = createGoalService({
+    repos,
+    clock,
+    getSettings: () => settings,
+    timeZone: 'UTC',
+    bus,
+    undo,
+  });
+  const areas = createAreaService({ repos, bus, undo });
   return {
     t,
     clock,
@@ -62,6 +75,8 @@ export function createHarness(
     bus,
     undo,
     service,
+    goals,
+    areas,
     settings,
     events,
     eventsOf: (type) => events.filter((event) => event.type === type) as never,

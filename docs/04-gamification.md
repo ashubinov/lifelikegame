@@ -136,3 +136,10 @@ Extra built-in themes and backgrounds unlock at levels 3, 8, 12, and 25 (for exa
 - **Ledger.** Completing writes one profile event (`reason` = `task` or `subtask`, `meta` holds the multipliers); un-checking sets `reverted_at` on all events of the task; re-checking creates new ones. Deleting a finished task keeps its XP; setting it to "cancelled" reverts it.
 - **Levels.** `getLevelInfo` / `detectLevelUp` in `src/domain/gamification/levels.ts`. With `allow_delevel` off the displayed level is `max(derived, highest level in level_history)` and a level is announced only when it exceeds the highest ever reached. A jump over several levels writes one `level_history` row per level.
 - **Streak.** Global active-day streak (`streak.min_actions` completed tasks per day); `profile.best_streak` is only ever raised. Freeze tokens arrive with habits (M3).
+
+## Implementation notes (M2: §1.4)
+
+- **Milestones.** `milestoneXp(goal.size, xp_reward)` in `src/domain/gamification/goals.ts` is `round(xp.milestone_base × sizeFactor)` (50 × 1 / 1.5 / 2 / 3 = 50 / 75 / 100 / 150), or the milestone's own `xp_reward` (0 is allowed). One `milestone` ledger event per completion (`source_type = 'milestone'`); un-checking reverts it.
+- **Goals.** `goalCompletionXp(goal.size)` reads `xp.goal_completion` (100 / 250 / 500 / 1000). One `goal` event (`source_type = 'goal'`); re-opening reverts it and completing again awards it afresh. Abandoning, pausing and archiving never touch XP; archiving a goal that is completed re-opens it first, which takes its XP back.
+- **No multipliers.** The on-time, streak and anti-farm modifiers apply to tasks only. Milestone and goal XP do not count towards the active-day streak (that needs a task or a habit log).
+- **Level-ups** from goal or milestone XP go through the same `detectLevelUp` / `level_history` path as task XP (`src/features/gamification/award.ts`).

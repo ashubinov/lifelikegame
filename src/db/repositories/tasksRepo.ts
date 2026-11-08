@@ -279,6 +279,21 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
       return (await childrenOf([parentId])).get(parentId) ?? [];
     },
 
+    /**
+     * Top-level tasks of a goal that are open or done (cancelled ones are left out), with their
+     * subtasks, in manual order.
+     */
+    async listForGoal(goalId: string): Promise<TaskNode[]> {
+      const parents = await hydrate(
+        `SELECT * FROM tasks
+          WHERE goal_id = ? AND parent_task_id IS NULL AND deleted_at IS NULL
+            AND status <> 'cancelled'
+          ORDER BY sort_order, created_at`,
+        [goalId],
+      );
+      return withChildren(parents);
+    },
+
     /** Top-level tasks matching the structured part of the filter (text and sorting are in JS). */
     async search(filter: TaskFilter): Promise<TaskNode[]> {
       const where = ['parent_task_id IS NULL', 'deleted_at IS NULL'];
@@ -287,6 +302,11 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
       else if (filter.status !== 'all') {
         where.push('status = ?');
         params.push(filter.status);
+      }
+      if (filter.goalId === 'none') where.push('goal_id IS NULL');
+      else if (filter.goalId) {
+        where.push('goal_id = ?');
+        params.push(filter.goalId);
       }
       if (filter.difficulty) {
         where.push('difficulty = ?');

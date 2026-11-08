@@ -11,12 +11,15 @@ import {
   Redo2,
   Undo2,
   CalendarRange,
+  Target,
 } from 'lucide-react';
 import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveSidebarItems } from '@/domain/nav';
 import { parseQuickAdd } from '@/domain/parse/quickAdd';
 import { BUILTIN_THEMES } from '@/domain/theme/builtin';
+import { useGoalViews } from '@/features/goals/hooks';
+import { useGoalsUi } from '@/features/goals/store';
 import { setSetting } from '@/features/settings/actions';
 import { useSetting } from '@/features/settings/hooks';
 import { useSettingsStore } from '@/features/settings/store';
@@ -49,7 +52,7 @@ function report(action: string): (error: unknown) => void {
  * start focus, ask the AI).
  */
 export function CommandPalette(): ReactElement {
-  const { t } = useTranslation(['shell', 'nav', 'settings', 'tasks']);
+  const { t } = useTranslation(['shell', 'nav', 'settings', 'tasks', 'goals']);
   const today = useToday();
   const weekStart = useSetting('general.week_start');
   const [search, setSearch] = useState('');
@@ -59,6 +62,8 @@ export function CommandPalette(): ReactElement {
   const toggleRightPanel = useShellStore((state) => state.toggleRightPanel);
   const savedItems = useSetting('layout.sidebar_items');
   const sidebarCollapsed = useSetting('layout.sidebar_collapsed');
+  const goalViews = useGoalViews();
+  const openGoalForm = useGoalsUi((state) => state.openForm);
 
   // Every screen is reachable from the palette, even if hidden in the sidebar.
   const screens = useMemo(() => resolveSidebarItems(savedItems), [savedItems]);
@@ -210,6 +215,37 @@ export function CommandPalette(): ReactElement {
               run(() => taskActions.redo(), 'redo');
             },
           )}
+        </Command.Group>
+
+        <Command.Group heading={t('goals:palette.group')} className={groupClass}>
+          {item(
+            'goal-new',
+            t('goals:palette.new'),
+            <Target size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              navigate({ to: '/goals' })
+                .then(() => {
+                  openGoalForm();
+                })
+                .catch(report('new goal'));
+            },
+          )}
+          {(goalViews ?? [])
+            .filter(({ goal }) => goal.status === 'active' || goal.status === 'paused')
+            .map(({ goal }) =>
+              item(
+                `goal-${goal.id}`,
+                t('goals:palette.open', { title: goal.title }),
+                <Target size={16} strokeWidth={ICON_STROKE} />,
+                () => {
+                  close();
+                  navigate({ to: '/goals/$goalId', params: { goalId: goal.id } }).catch(
+                    report('open goal'),
+                  );
+                },
+              ),
+            )}
         </Command.Group>
 
         <Command.Group heading={t('shell:palette.group_navigate')} className={groupClass}>

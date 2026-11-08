@@ -37,8 +37,28 @@ Completion happens when the user marks it done. It is suggested when progress re
 Seeded areas (editable, deletable, reorderable): Здоровье, Карьера, Обучение, Финансы, Отношения, Разум/Хобби. Each has a color and an icon. Stats can group by area.
 
 ## Acceptance criteria
-- [ ] CRUD for goals, sub-goals, and milestones, with drag reordering.
-- [ ] All 4 progress modes, unit-tested, including a decreasing metric.
-- [ ] The pace indicator is correct around boundaries.
-- [ ] Every goal has a vault mirror note (when the vault is enabled), updated on change (see `docs/obsidian.md`).
-- [ ] Timeline view renders 50 goals smoothly.
+- [x] CRUD for goals, sub-goals, and milestones, with drag reordering.
+- [x] All 4 progress modes, unit-tested, including a decreasing metric.
+- [x] The pace indicator is correct around boundaries.
+- [ ] Every goal has a vault mirror note (when the vault is enabled), updated on change (see `docs/obsidian.md`). *Arrives with the vault in M6.*
+- [x] Timeline view renders 50 goals smoothly. *The layout of 50 goals is computed in well under 200 ms (unit test); how smooth it looks on screen is on the manual checklist.*
+
+## Implementation notes (M2)
+
+What M2 ships and where it differs from the sketch above. Decisions with reasons are in `docs/decisions.md`.
+
+- **Screens.** `/goals` (list · board · timeline, filters, sort, "New goal", "Life areas") and `/goals/<id>` (the goal page). The page remembers its view, grouping, sort and timeline zoom as the settings `goals.view`, `goals.group_by`, `goals.sort`, `goals.timeline_zoom`; `goals.suggest_completion` turns the "100% — complete it?" hint off. All five are under Settings → Goals.
+- **Goal page tabs.** Overview, Milestones, Tasks and Stats are real. **Skills, Habits, Notes and AI** are named in the tab bar but show a calm "arrives later" panel (skills M4, habits M3, notes and the mirror note M6, AI M8). "New goal with AI" and "Replan with AI" are disabled until M8. The linked-skill icons on the card arrive with M4.
+- **List.** Grouped by area (the areas' own order, "no area" last, open goals before finished ones) or by status. Sub-goals nest under their parent and are not repeated in their own area's group. A goal whose parent is filtered out becomes a top-level row, so a filter never hides what it matches. Drag the grip to reorder among siblings (manual sort, area grouping).
+- **Board.** Active / Paused / Completed columns over the same filtered goals; no drag between columns (the card menu changes the status).
+- **Timeline.** Bars run from `start_date` (the creation date if there is none) to `target_date`; the filled part is the progress. Milestones with a due date are diamonds, a vertical line marks today, zoom is month or quarter. Goals without a deadline are listed under the chart. The geometry is a pure function (`domain/goals/timeline.ts`).
+- **Filters.** Area (or "no area"), status (current / any / one status), priority, has a deadline, source, name search. "Current" hides abandoned and archived goals.
+- **Progress** (`domain/goals/progress.ts`). A task's weight is the **base XP of its difficulty** (`xp.difficulty_base`, never below 1); `xp_override` does not change progress. Cancelled and deleted tasks do not count; subtasks count through their parent. A **completed goal is 100%**. With `include_subgoals` (new column `goals.include_subgoals`, migration 0002) the goal's progress is the average of its sub-goals weighted by size (small 1, medium 1.5, large 2, epic 3), plus its own progress when it has any data of its own; abandoned and archived sub-goals are ignored.
+- **Pace.** Only for **active** goals with a deadline. The start is `start_date`, or the day the goal was created. Both limits (−5 %, −15 %) are inclusive. After the deadline the expected progress is 100 %.
+- **Metric mode.** Set the unit, start and target on the Overview tab; "Log" records a `goal_metric_logs` row and makes it the current value. Deleting the latest entry falls back to the previous value (or the start). All of it is undoable.
+- **Completing a goal** (`completeGoal`): status → completed, `completed_at`, goal XP (100 / 250 / 500 / 1000 by size, `xp.goal_completion`), the `goal.completed` event, then the overlay (days taken counted inclusively, tasks done, XP) with an optional retrospective. With `appearance.celebration = off` a toast is shown instead. Until the mirror notes exist (M6) the retrospective is saved into the goal's **description** under a `## Ретроспектива` heading. Re-opening takes the XP back; completing again awards it afresh.
+- **Suggesting completion.** The goal page shows a banner at 100 %, and finishing a task or milestone that brings an open goal (or a parent that averages its sub-goals) to 100 % shows a toast with a "Complete" button. Nothing is ever completed automatically.
+- **Milestones.** A checklist with drag reordering, a due date, a tasks counter (`done/total`) and the XP it will give (`50 × size factor`, or its own `xp_reward`). Completing writes a `milestone` XP event, un-checking reverts it. Deleting a milestone keeps its tasks (they keep the goal and lose the milestone).
+- **Deleting a goal** is soft: its sub-goals move up to its parent, its tasks lose the goal/milestone link (they become ordinary tasks and may appear in Inbox), and the XP already earned stays. Undo restores all of it.
+- **Task ↔ goal.** `@goal` in quick-add autocompletes real, open goals (a title with spaces is written with hyphens: `@Выучить-английский`; an unknown `@word` stays in the title). The goal page's bar pins new tasks to the goal. The task detail sheet has a Goal and a Milestone select, task rows show the goal as a chip, and "All tasks" can filter by goal. Invariant 2 (a task's milestone belongs to its goal) is enforced by the task service.
+- **Areas.** Six seeded areas (Здоровье, Карьера, Обучение, Финансы, Отношения, Разум/Хобби) with colours and icons. "Life areas" lets you rename, recolour, change the icon, reorder (up/down buttons), add and delete them. Deleting an area keeps its goals (they simply have no area); undo restores it.

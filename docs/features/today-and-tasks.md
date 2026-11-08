@@ -74,3 +74,11 @@ What M1 ships and where it differs from the sketch above. Decisions with reasons
 - **Capacity.** A chip beside the day-progress ring (done / planned) shows planned estimate vs `tasks.daily_capacity_minutes` and turns warning-coloured when exceeded.
 - **Undo.** In-memory stack of 50 (`src/services/undo.ts`), `Ctrl+Z` / `Ctrl+Shift+Z` (not while a text field has focus). Delete shows a 6 s "Отменить" toast, or a confirmation dialog when `tasks.confirm_delete` is on.
 - **Settings added:** `tasks.saved_views` (saved filters of All tasks).
+
+## Implementation notes (M2: goals in the task flow)
+
+- **Quick add.** `@goal` is recognised when it names one of the open (active or paused) goals — fuzzy, case- and ё-insensitive, with `-` and `_` read as spaces. Typing `@` opens a suggestion list (↑/↓, Enter or Tab to pick, Esc closes it before it clears the bar). A picked goal is written as a one-word slug (`@Выучить-английский`) and its chip shows the real title. An `@word` that matches no goal stays in the title. `^skill` still waits for M4. The command palette's "create task" does not link goals.
+- **Goal page bar.** The Tasks tab of a goal reuses the bar with the goal pinned: every new task joins that goal, and `@words` are ignored there.
+- **Task detail.** A "Goal and milestone" section (top-level tasks only) with two linked selects. A task row shows its goal as a chip.
+- **Inbox** is unchanged: open, top-level, no date and no goal. A task whose goal was deleted is un-linked and can land there again.
+- **All tasks** has a Goal filter (any goal / no goal / one goal). Saved views from before M2 read as "any goal".

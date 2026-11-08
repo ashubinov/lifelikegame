@@ -5,7 +5,9 @@
 import type { Clock } from '@/domain/time';
 import { createDbClient, type DbClient, type DbExecutor } from './client';
 import { createActivityRepo, type ActivityRepo } from './repositories/activityRepo';
+import { createAreasRepo, type AreasRepo } from './repositories/areasRepo';
 import { createDayClosuresRepo, type DayClosuresRepo } from './repositories/dayClosuresRepo';
+import { createGoalsRepo, type GoalsRepo } from './repositories/goalsRepo';
 import { createProfileRepo, type ProfileRepo } from './repositories/profileRepo';
 import { createSettingsRepo, type SettingsRepo } from './repositories/settingsRepo';
 import { createTasksRepo, type TasksRepo } from './repositories/tasksRepo';
@@ -15,6 +17,8 @@ import { openTauriDriver } from './tauriDriver';
 /** Repositories that can run on a plain client or inside a transaction. */
 export interface TxRepositories {
   tasks: TasksRepo;
+  goals: GoalsRepo;
+  areas: AreasRepo;
   xp: XpRepo;
   closures: DayClosuresRepo;
   activity: ActivityRepo;
@@ -34,6 +38,8 @@ export interface Repositories extends TxRepositories {
 function createTxRepositories(executor: DbExecutor, clock: Clock): TxRepositories {
   return {
     tasks: createTasksRepo(executor, clock),
+    goals: createGoalsRepo(executor, clock),
+    areas: createAreasRepo(executor, clock),
     xp: createXpRepo(executor, clock),
     closures: createDayClosuresRepo(executor, clock),
     activity: createActivityRepo(executor, clock),

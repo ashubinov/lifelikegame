@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   defaultTaskFilter,
   isDefaultFilter,
+  NO_GOAL_FILTER,
   TASK_STATUS_FILTERS,
   type TaskFilter,
 } from '@/domain/tasks/filter';
@@ -11,6 +12,7 @@ import { DIFFICULTIES, TASK_SOURCES } from '@/domain/tasks/types';
 import type { LogicalDate } from '@/domain/time';
 import { Button } from '@/ui/Button';
 import { NativeSelect, TextInput } from '@/ui/Input';
+import { useGoalViews } from '../../goals/hooks';
 import { useUsedTags } from '../hooks';
 import { DateField } from './TaskFields';
 
@@ -24,6 +26,7 @@ interface AllTasksFiltersProps {
 export function AllTasksFilters({ filter, onChange, today }: AllTasksFiltersProps): ReactElement {
   const { t } = useTranslation('tasks');
   const tags = useUsedTags();
+  const goals = useGoalViews() ?? [];
   const patch = (changes: Partial<TaskFilter>): void => {
     onChange({ ...filter, ...changes });
   };
@@ -73,6 +76,22 @@ export function AllTasksFilters({ filter, onChange, today }: AllTasksFiltersProp
         {tags.map((tag) => (
           <option key={tag} value={tag}>
             #{tag}
+          </option>
+        ))}
+      </NativeSelect>
+
+      <NativeSelect
+        aria-label={t('all.goal_label')}
+        value={filter.goalId ?? ''}
+        onChange={(event) => {
+          patch({ goalId: event.target.value === '' ? null : event.target.value });
+        }}
+      >
+        <option value="">{t('all.goal_any')}</option>
+        <option value={NO_GOAL_FILTER}>{t('all.goal_none')}</option>
+        {goals.map(({ goal }) => (
+          <option key={goal.id} value={goal.id}>
+            {goal.title}
           </option>
         ))}
       </NativeSelect>
