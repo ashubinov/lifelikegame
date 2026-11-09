@@ -9,6 +9,7 @@ import {
   Palette,
   Plus,
   Redo2,
+  Repeat,
   Undo2,
   CalendarRange,
   Target,
@@ -19,6 +20,8 @@ import { resolveSidebarItems } from '@/domain/nav';
 import { parseQuickAdd } from '@/domain/parse/quickAdd';
 import { BUILTIN_THEMES } from '@/domain/theme/builtin';
 import { useGoalViews } from '@/features/goals/hooks';
+import { useHabitsSnapshot } from '@/features/habits/hooks';
+import { useHabitsUi } from '@/features/habits/store';
 import { useGoalsUi } from '@/features/goals/store';
 import { setSetting } from '@/features/settings/actions';
 import { useSetting } from '@/features/settings/hooks';
@@ -52,7 +55,7 @@ function report(action: string): (error: unknown) => void {
  * start focus, ask the AI).
  */
 export function CommandPalette(): ReactElement {
-  const { t } = useTranslation(['shell', 'nav', 'settings', 'tasks', 'goals']);
+  const { t } = useTranslation(['shell', 'nav', 'settings', 'tasks', 'goals', 'habits']);
   const today = useToday();
   const weekStart = useSetting('general.week_start');
   const [search, setSearch] = useState('');
@@ -64,6 +67,8 @@ export function CommandPalette(): ReactElement {
   const sidebarCollapsed = useSetting('layout.sidebar_collapsed');
   const goalViews = useGoalViews();
   const openGoalForm = useGoalsUi((state) => state.openForm);
+  const habitsSnapshot = useHabitsSnapshot();
+  const openHabitForm = useHabitsUi((state) => state.openCreate);
 
   // Every screen is reachable from the palette, even if hidden in the sidebar.
   const screens = useMemo(() => resolveSidebarItems(savedItems), [savedItems]);
@@ -246,6 +251,35 @@ export function CommandPalette(): ReactElement {
                 },
               ),
             )}
+        </Command.Group>
+
+        <Command.Group heading={t('habits:palette.group')} className={groupClass}>
+          {item(
+            'habit-new',
+            t('habits:palette.new'),
+            <Repeat size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              navigate({ to: '/habits' })
+                .then(() => {
+                  openHabitForm();
+                })
+                .catch(report('new habit'));
+            },
+          )}
+          {(habitsSnapshot?.views ?? []).map(({ habit }) =>
+            item(
+              `habit-${habit.id}`,
+              t('habits:palette.open', { title: habit.title }),
+              <Repeat size={16} strokeWidth={ICON_STROKE} />,
+              () => {
+                close();
+                navigate({ to: '/habits/$habitId', params: { habitId: habit.id } }).catch(
+                  report('open habit'),
+                );
+              },
+            ),
+          )}
         </Command.Group>
 
         <Command.Group heading={t('shell:palette.group_navigate')} className={groupClass}>

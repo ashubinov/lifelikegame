@@ -8,6 +8,7 @@ import { createActivityRepo, type ActivityRepo } from './repositories/activityRe
 import { createAreasRepo, type AreasRepo } from './repositories/areasRepo';
 import { createDayClosuresRepo, type DayClosuresRepo } from './repositories/dayClosuresRepo';
 import { createGoalsRepo, type GoalsRepo } from './repositories/goalsRepo';
+import { createHabitsRepo, type HabitsRepo } from './repositories/habitsRepo';
 import { createProfileRepo, type ProfileRepo } from './repositories/profileRepo';
 import { createSettingsRepo, type SettingsRepo } from './repositories/settingsRepo';
 import { createTasksRepo, type TasksRepo } from './repositories/tasksRepo';
@@ -19,6 +20,7 @@ export interface TxRepositories {
   tasks: TasksRepo;
   goals: GoalsRepo;
   areas: AreasRepo;
+  habits: HabitsRepo;
   xp: XpRepo;
   closures: DayClosuresRepo;
   activity: ActivityRepo;
@@ -40,6 +42,7 @@ function createTxRepositories(executor: DbExecutor, clock: Clock): TxRepositorie
     tasks: createTasksRepo(executor, clock),
     goals: createGoalsRepo(executor, clock),
     areas: createAreasRepo(executor, clock),
+    habits: createHabitsRepo(executor, clock),
     xp: createXpRepo(executor, clock),
     closures: createDayClosuresRepo(executor, clock),
     activity: createActivityRepo(executor, clock),
@@ -57,21 +60,28 @@ export function createRepositories(db: DbClient, clock: Clock): Repositories {
   };
 }
 
-let current: Repositories | undefined;
+/**
+ * The live repositories are kept on `globalThis`, not in a module variable: when the dev server
+ * hot-reloads this module, the fresh copy would otherwise start with `undefined` and every action
+ * would fail with "The database is not initialised yet" until the window is restarted.
+ */
+const holder = globalThis as { __lifelikegameRepositories?: Repositories };
 
 /** Opens the SQLite database through the Tauri plugin (applying pending migrations). */
 export async function initDatabase(clock: Clock): Promise<Repositories> {
   const driver = await openTauriDriver();
-  current = createRepositories(createDbClient(driver), clock);
-  return current;
+  const repos = createRepositories(createDbClient(driver), clock);
+  holder.__lifelikegameRepositories = repos;
+  return repos;
 }
 
 export function getRepos(): Repositories {
-  if (!current) throw new Error('The database is not initialised yet');
-  return current;
+  const repos = holder.__lifelikegameRepositories;
+  if (!repos) throw new Error('The database is not initialised yet');
+  return repos;
 }
 
 /** Test seam: replace (or clear) the context. */
 export function setRepositories(repos: Repositories | undefined): void {
-  current = repos;
+  holder.__lifelikegameRepositories = repos;
 }

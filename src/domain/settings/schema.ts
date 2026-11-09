@@ -9,6 +9,7 @@
  *    reported through `invalidKeys`, so the caller can log it).
  */
 import { z } from 'zod';
+import { CALENDAR_VIEWS } from '../calendar/mapping';
 import { GOAL_SORTS } from '../goals/filter';
 import { TIMELINE_ZOOMS } from '../goals/timeline';
 import { defaultSidebarItems, sidebarItemSchema } from '../nav';
@@ -134,6 +135,19 @@ const defs = {
   // Habits
   'habits.backfill_days': def(z.number().int().min(0).max(60), 7),
   'habits.partial_keeps_streak': def(z.boolean(), false),
+
+  // Calendar (docs/features/calendar.md "Settings")
+  'calendar.view': def(z.enum(CALENDAR_VIEWS), 'week'),
+  'calendar.visible_start_hour': def(z.number().int().min(0).max(23), 7),
+  'calendar.visible_end_hour': def(z.number().int().min(1).max(24), 24),
+  'calendar.slot_minutes': def(z.union([z.literal(15), z.literal(30), z.literal(60)]), 30),
+  'calendar.show_weekends': def(z.boolean(), true),
+  'calendar.show_completed': def(z.boolean(), true),
+  'calendar.default_duration_minutes': def(z.number().int().min(5).max(480), 60),
+  'calendar.show_habits': def(z.boolean(), false),
+  // Minimum width of one day column in px; 0 = fit the window (wider columns scroll sideways).
+  'calendar.column_width': def(z.union([z.literal(0), z.number().int().min(90).max(800)]), 0),
+  'calendar.show_unscheduled': def(z.boolean(), true),
 
   // Gamification
   'gamification.penalty_mode': def(z.enum(['soft', 'hard', 'custom']), 'soft'),

@@ -62,6 +62,31 @@ export class DbRowError extends Error {
   }
 }
 
+/**
+ * A transaction left open by a page that was reloaded (a hot reload, F5, a crash) stays open on
+ * its pooled connection: the next `BEGIN` then fails with "cannot start a transaction within a
+ * transaction", or — when the pool handed out another connection — with "database is locked".
+ */
+export function isStuckTransactionError(error: unknown): boolean {
+  const text = error instanceof Error ? error.message : String(error);
+  return /within a transaction|database is locked|database table is locked|SQLITE_BUSY/i.test(text);
+}
+
+/**
+ * Rolls back whatever transaction a previous page left open. `ROLLBACK` on a connection without a
+ * transaction fails harmlessly; the pool hands connections out in turn, so a few attempts reach
+ * every one of them.
+ */
+export async function clearOrphanedTransactions(driver: SqlDriver, attempts = 4): Promise<void> {
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      await driver.execute('ROLLBACK', []);
+    } catch {
+      // "cannot rollback - no transaction is active": nothing to clean on this connection.
+    }
+  }
+}
+
 /** `undefined` → NULL, booleans → 0/1. Anything non-primitive is a programming error. */
 export function normalizeParams(params: readonly unknown[] | undefined): SqlParam[] {
   return (params ?? []).map((value, index) => {
@@ -117,7 +142,14 @@ export function createDbClient(driver: SqlDriver): DbClient {
 
     transaction: <T>(fn: (tx: DbExecutor) => Promise<T>) =>
       mutex.run(async () => {
-        await driver.execute('BEGIN IMMEDIATE', []);
+        try {
+          await driver.execute('BEGIN IMMEDIATE', []);
+        } catch (error) {
+          if (!isStuckTransactionError(error)) throw error;
+          // An orphaned transaction blocks us: clear it and try once more.
+          await clearOrphanedTransactions(driver);
+          await driver.execute('BEGIN IMMEDIATE', []);
+        }
         try {
           const result = await fn(direct);
           await driver.execute('COMMIT', []);

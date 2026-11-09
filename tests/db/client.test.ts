@@ -2,8 +2,10 @@ import Database from 'better-sqlite3';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  clearOrphanedTransactions,
   createDbClient,
   DbRowError,
+  isStuckTransactionError,
   normalizeParams,
   type ExecuteResult,
   type SqlDriver,
@@ -196,5 +198,70 @@ describe('verifyConnectionAffinity', () => {
 
     expect(report.ok).toBe(false);
     expect(report.error).toBeTruthy();
+  });
+});
+
+describe('recovering from a transaction a reloaded page left open', () => {
+  /** A driver whose connection already has a transaction open, as after a page reload. */
+  function orphaned(failure: string) {
+    const raw = new Database(':memory:');
+    raw.exec('CREATE TABLE items (id TEXT PRIMARY KEY, n INTEGER NOT NULL)');
+    const inner = createSqliteDriver(raw);
+    const calls: string[] = [];
+    let open = true;
+    const driver: SqlDriver = {
+      select: (sql, params) => inner.select(sql, params),
+      execute: (sql, params): Promise<ExecuteResult> => {
+        calls.push(sql);
+        if (sql === 'BEGIN IMMEDIATE' && open) return Promise.reject(new Error(failure));
+        if (sql === 'ROLLBACK') {
+          if (!open) return Promise.reject(new Error('cannot rollback - no transaction is active'));
+          open = false;
+          return Promise.resolve({ rowsAffected: 0, lastInsertId: null });
+        }
+        return inner.execute(sql, params);
+      },
+    };
+    return { driver, calls, raw };
+  }
+
+  it('rolls the orphan back and retries the BEGIN once', async () => {
+    const { driver, calls, raw } = orphaned('cannot start a transaction within a transaction');
+    const db = createDbClient(driver);
+    await db.transaction((tx) => tx.execute('INSERT INTO items (id, n) VALUES (?, ?)', ['a', 1]));
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM items').get()).toEqual({ n: 1 });
+    expect(calls.filter((sql) => sql === 'BEGIN IMMEDIATE')).toHaveLength(2);
+    expect(calls).toContain('ROLLBACK');
+  });
+
+  it('also recovers from "database is locked" caused by an orphan on another connection', async () => {
+    const { driver } = orphaned('error returned from database: (code: 5) database is locked');
+    const db = createDbClient(driver);
+    await expect(
+      db.transaction((tx) => tx.execute('INSERT INTO items (id, n) VALUES (?, ?)', ['a', 1])),
+    ).resolves.toMatchObject({ rowsAffected: 1 });
+  });
+
+  it('does not hide other failures of BEGIN', async () => {
+    const driver: SqlDriver = {
+      select: () => Promise.resolve([]),
+      execute: () => Promise.reject(new Error('disk I/O error')),
+    };
+    await expect(createDbClient(driver).transaction(() => Promise.resolve(1))).rejects.toThrow(
+      'disk I/O error',
+    );
+  });
+
+  it('knows which errors mean "stuck" and can sweep a clean connection without noise', async () => {
+    expect(
+      isStuckTransactionError(new Error('cannot start a transaction within a transaction')),
+    ).toBe(true);
+    expect(
+      isStuckTransactionError('error returned from database: (code: 5) database is locked'),
+    ).toBe(true);
+    expect(isStuckTransactionError(new Error('no such table: x'))).toBe(false);
+    const { driver } = orphaned('x');
+    await clearOrphanedTransactions(driver);
+    await expect(clearOrphanedTransactions(driver)).resolves.toBeUndefined();
   });
 });

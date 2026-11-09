@@ -34,7 +34,10 @@ The UI is a settings page with a left section list and a search box that filters
 - `tasks.default_difficulty` (`easy`), `tasks.show_completed_in_today` (true), `tasks.confirm_delete` (false: undo toast instead)
 
 ### Habits
-- `habits.backfill_days` (7), `habits.partial_keeps_streak` (false)
+- `habits.backfill_days` (7), `habits.partial_keeps_streak` (false), `streak.auto_freeze` (true; also listed under Gamification)
+
+### Calendar
+- `calendar.view` (`week` \| `month` \| `day` \| `agenda`, default `week`), `calendar.visible_start_hour` (7), `calendar.visible_end_hour` (24), `calendar.slot_minutes` (15 \| 30 \| 60, default 30), `calendar.show_weekends` (true), `calendar.show_completed` (true), `calendar.default_duration_minutes` (60), `calendar.show_habits` (false), `calendar.column_width` (0 = fit the window, else 90–800 px per day), `calendar.show_unscheduled` (true)
 
 ### Gamification
 - `gamification.penalty_mode` (`soft`), plus the custom sub-toggles and values: `penalty.overdue_enabled`, `penalty.overdue_first_pct` (50), `penalty.overdue_daily_pct` (10), `penalty.habit_miss_enabled`, `penalty.habit_miss_pct` (50), `skills.decay_enabled`, `skills.decay_after_days` (14), `skills.decay_daily_pct` (2)

@@ -43,5 +43,13 @@ export const daySummarySchema = z.object({
   rolledOver: z.number().int().min(0),
   /** XP removed by penalties (hard mode, M9). Always 0 until then. */
   penaltyXp: z.number().int().min(0).default(0),
+  /** Habit logs with status `done` on that day. */
+  habitsDone: z.number().int().min(0).default(0),
+  /** Habits whose streak a freeze token protected when the day closed. */
+  habitsFrozen: z.number().int().min(0).default(0),
+  /** The global streak was protected by a freeze token: the day counts as active. */
+  streakFrozen: z.boolean().default(false),
+  /** Freeze tokens earned when the day closed (global + habits). */
+  freezesEarned: z.number().int().min(0).default(0),
 });
 export type DaySummary = z.infer<typeof daySummarySchema>;

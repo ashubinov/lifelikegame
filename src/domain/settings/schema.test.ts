@@ -175,3 +175,13 @@ describe('assertSettingValue / isSettingKey', () => {
     expect(isSettingKey('nope')).toBe(false);
   });
 });
+
+describe('calendar column width', () => {
+  it('is 0 (fit the window) or between 90 and 800 px', () => {
+    expect(assertSettingValue('calendar.column_width', 0)).toBe(0);
+    expect(assertSettingValue('calendar.column_width', 240)).toBe(240);
+    expect(() => assertSettingValue('calendar.column_width', 50)).toThrow();
+    expect(() => assertSettingValue('calendar.column_width', 900)).toThrow();
+    expect(defaultSetting('calendar.column_width')).toBe(0);
+  });
+});

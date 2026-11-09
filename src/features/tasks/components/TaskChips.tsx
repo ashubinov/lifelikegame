@@ -1,4 +1,4 @@
-import { Clock, CornerDownRight, ListChecks, Repeat2 } from 'lucide-react';
+import { Clock, CornerDownRight, ListChecks, Repeat, Repeat2 } from 'lucide-react';
 import { memo, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DIFFICULTIES, subtaskProgress, type Difficulty, type Task } from '@/domain/tasks/types';
@@ -97,6 +97,17 @@ export const TaskChips = memo(function TaskChips({
         <Chip tone="accent" icon={<Clock size={11} strokeWidth={1.75} />}>
           {f.clock(task.scheduledTime)}
         </Chip>
+      ) : null}
+
+      {task.recurrenceParentId !== null ? (
+        <span
+          role="img"
+          aria-label={t('row.recurring')}
+          title={t('row.recurring')}
+          className="text-text-faint"
+        >
+          <Repeat size={12} strokeWidth={1.75} />
+        </span>
       ) : null}
 
       {task.dueDate ? (

@@ -8,9 +8,12 @@ import {
   formatDayHeader,
   formatLongDate,
   formatNumber,
+  formatShortDate,
   formatTimestampDate,
+  formatWeekdayShort,
   formatWithPattern,
   relativeDayLabel,
+  weekdayName,
 } from '@/lib/dateFormat';
 
 export interface Formatters {
@@ -20,6 +23,12 @@ export interface Formatters {
   /** "сегодня" / "завтра" / "пт, 13 нояб." */
   relativeDay: (date: LogicalDate, today: LogicalDate) => string;
   longDate: (date: LogicalDate) => string;
+  /** "пн" */
+  weekdayShort: (date: LogicalDate) => string;
+  /** "7 нояб." */
+  shortDate: (date: LogicalDate) => string;
+  /** Name of an ISO weekday (Monday = 1). */
+  weekday: (isoWeekday: number, style?: 'short' | 'long') => string;
   /** The date as the user wants to see it (`general.date_format`). */
   patternDate: (date: LogicalDate) => string;
   clock: (time: string) => string;
@@ -43,6 +52,9 @@ export function useFormatters(): Formatters {
       dayHeader: (date) => formatDayHeader(date, locale),
       relativeDay: (date, today) => relativeDayLabel(date, today, locale),
       longDate: (date) => formatLongDate(date, locale),
+      weekdayShort: (date) => formatWeekdayShort(date, locale),
+      shortDate: (date) => formatShortDate(date, locale),
+      weekday: (isoWeekday, style = 'short') => weekdayName(isoWeekday, locale, style),
       patternDate: (date) => formatWithPattern(date, datePattern),
       clock: (time) => formatClock(time, timeStyle, locale),
       duration: (minutes) => {

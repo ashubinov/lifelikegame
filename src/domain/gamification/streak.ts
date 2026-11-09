@@ -83,6 +83,15 @@ export function computeStreak(active: ReadonlySet<LogicalDate>, today: LogicalDa
 }
 
 /**
+ * Would closing `date` break a streak that is alive? True when `date` is not active and the day
+ * before it ended a run of at least one day (a streak of 0 has nothing to lose, so it never
+ * spends a freeze token).
+ */
+export function wouldBreak(active: ReadonlySet<LogicalDate>, date: LogicalDate): boolean {
+  return !active.has(date) && runEndingAt(active, addDays(date, -1)) >= 1;
+}
+
+/**
  * The streak that counts for the XP bonus of a completion on `date`: the run that ends the
  * day *before* it. Independent of what else is done on `date`, so un-checking and re-checking
  * a task yields the same bonus.

@@ -150,7 +150,8 @@
     "estimate": "Оценка: {{duration}}",
     "xp_earned": "Получено {{xp}} XP",
     "difficulty_level": "Сложность: {{name}}",
-    "goal": "Цель: {{title}}"
+    "goal": "Цель: {{title}}",
+    "recurring": "Повторяющаяся задача"
   },
   "detail": {
     "title": "Задача",
@@ -188,7 +189,8 @@
     "completed_at": "Завершена {{date}}",
     "xp_gained": "Награда: {{xp}} XP",
     "delete": "Удалить задачу",
-    "goal": "Цель и этап"
+    "goal": "Цель и этап",
+    "recurrence": "Повторение"
   },
   "undo": {
     "button": "Отменить",
@@ -222,7 +224,19 @@
     "kind_milestone_deleted": "удаление этапа",
     "kind_milestone_moved": "перемещение этапа",
     "kind_area_changed": "изменение сфер",
-    "kind_metric_logged": "запись значения"
+    "kind_metric_logged": "запись значения",
+    "kind_habit_created": "создание привычки",
+    "kind_habit_edited": "изменение привычки",
+    "kind_habit_logged": "отметку привычки",
+    "kind_habit_unlogged": "снятие отметки",
+    "kind_habit_archived": "архивирование привычки",
+    "kind_habit_unarchived": "возврат привычки из архива",
+    "kind_habit_deleted": "удаление привычки",
+    "kind_habit_restored": "восстановление привычки",
+    "kind_habit_moved": "перемещение привычки",
+    "kind_habit_note": "заметку к отметке",
+    "kind_task_recurrence": "повторение задачи",
+    "kind_task_series": "изменение серии повторений"
   },
   "confirm_delete": {
     "title": "Удалить задачу?",
@@ -254,6 +268,84 @@
     "redo": "Повторить отменённое действие"
   },
   "sidebar": {
-    "remaining": "Осталось задач: {{count}}"
+    "remaining": "Осталось задач: {{count}}",
+    "habits_remaining_one": "Осталась привычка: {{count}}",
+    "habits_remaining_few": "Осталось привычек: {{count}}",
+    "habits_remaining_many": "Осталось привычек: {{count}}",
+    "habits_remaining_other": "Осталось привычек: {{count}}"
+  },
+  "recurrence": {
+    "none": "Задача не повторяется",
+    "make": "Повторять…",
+    "edit": "Изменить повторение…",
+    "stop": "Остановить повторение",
+    "stop_hint": "Будущие нетронутые копии исчезнут, эта задача останется.",
+    "apply_future": "Применить ко всем будущим",
+    "apply_future_hint": "Название, описание, сложность, время, цель и теги этой задачи получат все будущие копии. Пока вы не нажали, правки касаются только её.",
+    "applied": "Изменения применены к будущим повторениям",
+    "dialog": {
+      "title": "Повторение задачи",
+      "freq": "Как часто",
+      "interval": "Каждые",
+      "weekdays": "В какие дни",
+      "month_day": "Число месяца",
+      "end": "Окончание",
+      "end_never": "Никогда",
+      "end_until": "До даты",
+      "end_count": "После числа повторений",
+      "count_label": "Число повторений",
+      "mode": "Когда появляется следующая",
+      "mode_fixed": "По календарю",
+      "mode_fixed_hint": "Копии создаются заранее на 30 дней вперёд, в одни и те же дни.",
+      "mode_after": "После выполнения",
+      "mode_after_hint": "Следующая появляется, когда вы завершите эту, через заданный срок.",
+      "save": "Сохранить"
+    },
+    "freq": {
+      "daily": "День",
+      "weekly": "Неделя",
+      "monthly": "Месяц",
+      "yearly": "Год"
+    },
+    "unit": {
+      "daily_one": "день",
+      "daily_few": "дня",
+      "daily_many": "дней",
+      "daily_other": "дня",
+      "weekly_one": "неделя",
+      "weekly_few": "недели",
+      "weekly_many": "недель",
+      "weekly_other": "недели",
+      "monthly_one": "месяц",
+      "monthly_few": "месяца",
+      "monthly_many": "месяцев",
+      "monthly_other": "месяца",
+      "yearly_one": "год",
+      "yearly_few": "года",
+      "yearly_many": "лет",
+      "yearly_other": "года"
+    },
+    "summary": {
+      "daily": "Каждый день",
+      "weekly": "Каждую неделю",
+      "monthly": "Каждый месяц",
+      "yearly": "Каждый год",
+      "every": "Каждые {{count}} {{unit}}",
+      "weekdays": "{{base}}: {{days}}",
+      "month_day": "{{base}}, {{day}}-го числа",
+      "until": "до {{date}}",
+      "total_one": "всего {{count}} раз",
+      "total_few": "всего {{count}} раза",
+      "total_many": "всего {{count}} раз",
+      "total_other": "всего {{count}} раза",
+      "after": "после выполнения"
+    },
+    "errors": {
+      "not_found": "Задача не найдена",
+      "not_series": "Задача не входит в серию повторений",
+      "already_series": "Задача уже повторяется",
+      "subtask": "Подзадача не может повторяться",
+      "invalid_rule": "Повторение настроено неверно"
+    }
   }
 }

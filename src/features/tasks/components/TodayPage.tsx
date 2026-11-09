@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TaskNode } from '@/domain/tasks/types';
 import { EmptyState } from '@/ui/EmptyState';
 import { useProgress } from '../../gamification/hooks';
+import { HabitsToday } from '../../habits/components/HabitsToday';
 import { useSetting } from '../../settings/hooks';
 import { useTaskXp, useTodayView } from '../hooks';
 import { useToday } from '../useToday';
@@ -77,6 +78,8 @@ export function TodayPage(): ReactElement {
           )}
         </TaskSection>
       )}
+
+      <HabitsToday />
 
       {showDone && finished.length > 0 ? (
         <TaskSection title={t('today.section_done')} count={finished.length} defaultCollapsed>

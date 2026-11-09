@@ -1,5 +1,6 @@
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, type ReactElement } from 'react';
+import { cn } from '@/lib/cn';
 import { LevelUpOverlay } from '@/features/gamification/components/LevelUpOverlay';
 import { XpEffects } from '@/features/gamification/components/XpEffects';
 import { GoalCompletedOverlay } from '@/features/goals/components/GoalCompletedOverlay';
@@ -89,6 +90,8 @@ function useShellHotkeys(): void {
 export function Shell(): ReactElement {
   useShellHotkeys();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // Pages made of a wide grid use the whole width; the rest keep a comfortable reading column.
+  const wide = pathname.startsWith('/calendar');
 
   return (
     <div className="flex h-full flex-col bg-bg text-text">
@@ -97,7 +100,10 @@ export function Shell(): ReactElement {
         <Sidebar />
         <main className="min-w-0 flex-1 overflow-y-auto">
           {/* Re-keyed per route so every page gets the short fade-in. */}
-          <div key={pathname} className="page-enter mx-auto h-full max-w-4xl px-8 py-8">
+          <div
+            key={pathname}
+            className={cn('page-enter mx-auto h-full', wide ? 'px-6 py-6' : 'max-w-4xl px-8 py-8')}
+          >
             <Outlet />
           </div>
         </main>

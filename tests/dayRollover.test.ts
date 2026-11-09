@@ -53,7 +53,16 @@ describe('DayRollover', () => {
     });
     const [closure] = await closures();
     expect(closure).toMatchObject({ date: '2026-11-07' });
-    expect(closure?.summary).toEqual({ tasksDone: 1, xpEarned: 20, rolledOver: 1, penaltyXp: 0 });
+    expect(closure?.summary).toEqual({
+      tasksDone: 1,
+      xpEarned: 20,
+      rolledOver: 1,
+      penaltyXp: 0,
+      habitsDone: 0,
+      habitsFrozen: 0,
+      streakFrozen: false,
+      freezesEarned: 0,
+    });
   });
 
   it('does not close the day before the day-start hour has passed', async () => {

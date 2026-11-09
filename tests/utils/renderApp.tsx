@@ -8,6 +8,9 @@ import { defaultSettings } from '@/domain/settings/schema';
 import { resetGoalServices } from '@/features/goals/actions';
 import { useCompletionStore } from '@/features/goals/completionStore';
 import { useGoalsUi } from '@/features/goals/store';
+import { resetHabitService } from '@/features/habits/actions';
+import { useHabitsUi } from '@/features/habits/store';
+import { useCalendarUi } from '@/features/calendar/store';
 import { resetTaskService } from '@/features/tasks/actions';
 import { useTasksUi } from '@/features/tasks/store';
 import { useSettingsStore } from '@/features/settings/store';
@@ -40,7 +43,10 @@ export async function setupAppEnv(): Promise<AppEnv> {
   setRepositories(repos);
   resetTaskService();
   resetGoalServices();
+  resetHabitService();
   useSettingsStore.getState().hydrate(defaultSettings());
+  useHabitsUi.setState({ form: null, showArchived: false, logDialog: null });
+  useCalendarUi.setState({ anchor: null, quickAdd: null });
   useGoalsUi.setState({ filter: DEFAULT_GOAL_FILTER, form: null, areasOpen: false });
   useCompletionStore.setState({ queue: [] });
   useTasksUi.setState({
@@ -67,6 +73,7 @@ export async function setupAppEnv(): Promise<AppEnv> {
       setRepositories(undefined);
       resetTaskService();
       resetGoalServices();
+      resetHabitService();
     },
   };
 }

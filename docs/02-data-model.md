@@ -46,6 +46,8 @@ A full typed settings schema lives in `src/domain/settings/schema.ts` (zod with 
 ### `day_closures`
 | date TEXT PK | closed_at | summary JSON (tasks done, xp, penalties applied) |
 
+`summary` = `{tasksDone, xpEarned, rolledOver, penaltyXp, habitsDone, habitsFrozen, streakFrozen, freezesEarned}`; a day with `streakFrozen = true` counts as an active day of the global streak.
+
 ---
 
 ## Life areas, goals, milestones
@@ -114,7 +116,7 @@ Migration `0002_goals` seeds six areas with fixed ids: Здоровье, Кар�
 | scheduled_time | TEXT NULL | `HH:mm` → shows in calendar time grid |
 | duration_minutes | INTEGER NULL | calendar block length |
 | due_date | TEXT NULL | hard deadline (may differ from scheduled_date) |
-| recurrence | JSON NULL | for repeating tasks (see recurrence rules in features/today-and-tasks.md) |
+| recurrence | JSON NULL | set on a series **template** only (hidden from every list): `{freq, interval, byWeekday?, byMonthDay?, until?, count?, mode, generatedThrough?}` — see features/today-and-tasks.md |
 | recurrence_parent_id | TEXT NULL | instance → template task |
 | completed_at | TEXT NULL | |
 | completed_date | TEXT NULL | logical date of completion |
@@ -151,12 +153,15 @@ The task's XP is split between its skills proportionally to `weight`.
 | reminder_time | TEXT NULL | `HH:mm` |
 | color, icon | | |
 | freeze_tokens | INTEGER DEFAULT 0 | per-habit streak freezes (see gamification) |
-| active | INTEGER 0/1 | |
+| start_date | TEXT NULL | first day the habit is expected (added by migration `0003_habits`; NULL = the day it was created) |
+| active | INTEGER 0/1 | mirrors archiving (0 while `archived_at` is set) |
 | source, proposal_id | | |
 | sort_order, created_at, updated_at, archived_at, deleted_at | | |
 
 ### `habit_logs`
 | id | habit_id FK CASCADE | date (logical) | value REAL | status `done` \| `partial` \| `skipped` \| `frozen` | note NULL | created_at | UNIQUE(habit_id, date) |
+
+`frozen` rows are written by the day-close routine (value 0) and cannot be edited by the user. The XP of a log is tied to it through `xp_events(source_type = 'habit_log', source_id = habit_logs.id)`.
 
 ---
 

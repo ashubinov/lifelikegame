@@ -1,0 +1,234 @@
+/*
+ * FullCalendar, restyled entirely with design tokens (docs/features/calendar.md "Styling").
+ * Events take the colour of their goal as a soft 18% fill with a solid 3 px left border; the
+ * now-line uses the accent. Everything follows the active theme, light or dark.
+ */
+.lg-calendar .fc {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--bg-sunken);
+  --fc-neutral-text-color: var(--text-faint);
+  --fc-today-bg-color: color-mix(in srgb, var(--accent) 7%, transparent);
+  --fc-now-indicator-color: var(--accent);
+  --fc-event-bg-color: transparent;
+  --fc-event-border-color: transparent;
+  --fc-event-text-color: var(--text);
+  --fc-highlight-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  --fc-non-business-color: var(--bg-sunken);
+  --fc-more-link-bg-color: transparent;
+  --fc-small-font-size: 11px;
+  --fc-list-event-hover-bg-color: var(--bg-hover);
+  --fc-event-resizer-thickness: 8px;
+  --fc-event-resizer-dot-total-width: 8px;
+  --fc-event-resizer-dot-border-width: 1px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.lg-calendar .fc-theme-standard td,
+.lg-calendar .fc-theme-standard th,
+.lg-calendar .fc-theme-standard .fc-scrollgrid {
+  border-color: var(--border);
+}
+
+.lg-calendar .fc-scrollgrid {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lg-calendar .fc-col-header-cell {
+  background: var(--bg-elevated);
+  padding: 6px 0;
+}
+
+.lg-calendar .fc-col-header-cell-cushion {
+  color: var(--text-muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.lg-calendar .fc-day-today .fc-col-header-cell-cushion {
+  color: var(--accent);
+}
+
+.lg-calendar .fc-timegrid-slot-label-cushion,
+.lg-calendar .fc-timegrid-axis-cushion {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.lg-calendar .fc-timegrid-slot {
+  height: 2.1em;
+}
+
+.lg-calendar .fc-timegrid-slot-minor {
+  border-top-style: dotted;
+}
+
+.lg-calendar .fc-daygrid-day-number {
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 4px 6px;
+}
+
+.lg-calendar .fc-day-today .fc-daygrid-day-number {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.lg-calendar .fc-day-other .fc-daygrid-day-number {
+  color: var(--text-faint);
+}
+
+.lg-calendar .fc-more-link {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.lg-calendar .fc-more-link:hover {
+  color: var(--accent);
+}
+
+.lg-calendar .fc-popover {
+  background: var(--bg-overlay);
+  border-color: var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg, 0 8px 24px rgb(0 0 0 / 0.3));
+}
+
+.lg-calendar .fc-popover-header {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.lg-calendar .fc-timegrid-now-indicator-line {
+  border-color: var(--accent);
+}
+
+.lg-calendar .fc-timegrid-now-indicator-arrow {
+  border-color: var(--accent);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.lg-calendar .fc-highlight {
+  background: var(--fc-highlight-color);
+}
+
+/* The border between two day headers can be dragged (see useColumnResize). */
+.lg-calendar .fc-col-header-cell {
+  position: relative;
+}
+
+.lg-calendar .fc-col-header-cell::after {
+  content: '';
+  position: absolute;
+  top: 22%;
+  right: 0;
+  bottom: 22%;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background-color var(--motion-fast, 120ms) ease;
+  pointer-events: none;
+}
+
+.lg-calendar .fc-col-header-cell:hover::after {
+  background: var(--border-strong);
+}
+
+.lg-calendar--resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.lg-calendar--resizing .fc-col-header-cell::after {
+  background: var(--accent);
+}
+
+/* ---- Events ---------------------------------------------------------------------------- */
+
+.lg-calendar .cal-event {
+  --ev: var(--accent);
+  background: color-mix(in srgb, var(--ev) 18%, transparent);
+  border: 0;
+  border-left: 3px solid var(--ev);
+  border-radius: 4px;
+  color: var(--text);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.lg-calendar .cal-event:hover {
+  background: color-mix(in srgb, var(--ev) 26%, transparent);
+}
+
+.lg-calendar .cal-event:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.lg-calendar .cal-event .fc-event-main {
+  color: inherit;
+  padding: 1px 4px;
+}
+
+.lg-calendar .cal-event--done {
+  opacity: 0.55;
+}
+
+.lg-calendar .cal-event--done .cal-event__title {
+  text-decoration: line-through;
+}
+
+/* A deadline is a thin red flag on its day, separate from scheduling. */
+.lg-calendar .cal-event--deadline {
+  --ev: var(--danger);
+  background: transparent;
+  border-left: 0;
+  border-top: 2px solid var(--danger);
+  border-radius: 0;
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.lg-calendar .cal-event--milestone,
+.lg-calendar .cal-event--goal {
+  background: transparent;
+  border-left-width: 2px;
+  color: var(--text-muted);
+}
+
+/* The habit overlay is a quiet layer under the tasks. */
+.lg-calendar .cal-event--habit {
+  background: transparent;
+  border-left: 2px dashed var(--ev);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.lg-calendar .cal-event--habit.cal-event--done .cal-event__title {
+  text-decoration: none;
+  color: var(--text-faint);
+}
+
+.lg-calendar .fc-event-mirror,
+.lg-calendar .fc-event-dragging {
+  box-shadow: var(--shadow-md, 0 4px 14px rgb(0 0 0 / 0.25));
+}
+
+.lg-calendar .fc-timegrid-event .fc-event-resizer {
+  background: var(--ev, var(--accent));
+  opacity: 0;
+}
+
+.lg-calendar .fc-timegrid-event:hover .fc-event-resizer {
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-calendar .fc * {
+    transition: none !important;
+  }
+}

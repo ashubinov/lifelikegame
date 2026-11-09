@@ -101,20 +101,31 @@ export function createXpRepo(db: DbExecutor, clock: Clock) {
 
     /**
      * Marks every live event of a source as reverted. Returns the profile XP that was taken
-     * back (the sum of `amount` over events that counted for the profile).
+     * back (the sum of `amount` over events that counted for the profile). With `reasons`, only
+     * events of those reasons are touched (a habit log keeps its streak bonus when only its own
+     * XP is recomputed).
      */
-    async revertBySource(sourceType: string, sourceId: string): Promise<number> {
+    async revertBySource(
+      sourceType: string,
+      sourceId: string,
+      reasons?: readonly XpReason[],
+    ): Promise<number> {
+      const filter =
+        reasons && reasons.length > 0
+          ? ` AND reason IN (${reasons.map(() => '?').join(', ')})`
+          : '';
+      const params = [sourceType, sourceId, ...(reasons ?? [])];
       const live = await db.select(
         `SELECT * FROM xp_events
-          WHERE source_type = ? AND source_id = ? AND reverted_at IS NULL`,
-        [sourceType, sourceId],
+          WHERE source_type = ? AND source_id = ? AND reverted_at IS NULL${filter}`,
+        params,
         xpRowSchema,
       );
       if (live.length === 0) return 0;
       await db.execute(
         `UPDATE xp_events SET reverted_at = ?
-          WHERE source_type = ? AND source_id = ? AND reverted_at IS NULL`,
-        [clock.now().toISOString(), sourceType, sourceId],
+          WHERE source_type = ? AND source_id = ? AND reverted_at IS NULL${filter}`,
+        [clock.now().toISOString(), ...params],
       );
       return live.filter((row) => row.counts_for_profile).reduce((sum, row) => sum + row.amount, 0);
     },

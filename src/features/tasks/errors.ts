@@ -2,6 +2,8 @@ import { getI18n } from '@/i18n';
 import { logger } from '@/services/logger';
 import { toast } from '@/ui/toast/toastStore';
 import { GoalError } from '../goals/service';
+import { HabitError } from '../habits/service';
+import { RecurrenceError } from './recurrenceService';
 import { TaskError, type TaskErrorCode } from './service';
 
 function taskMessage(code: TaskErrorCode): string {
@@ -35,6 +37,16 @@ export function reportActionError(error: unknown): void {
   if (error instanceof GoalError) {
     logger.warn('goal action rejected', { code: error.code });
     toast.error(t(`goals:errors.${error.code}`));
+    return;
+  }
+  if (error instanceof HabitError) {
+    logger.warn('habit action rejected', { code: error.code });
+    toast.error(t(`habits:errors.${error.code}`));
+    return;
+  }
+  if (error instanceof RecurrenceError) {
+    logger.warn('recurrence action rejected', { code: error.code });
+    toast.error(t(`tasks:recurrence.errors.${error.code}`));
     return;
   }
   logger.error('task action failed', error);

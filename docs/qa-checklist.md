@@ -153,3 +153,58 @@ Verified automatically on 2026-11-08: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 - The Skills / Habits / Notes / AI tabs and the AI buttons are placeholders (M4 / M3 / M6 / M8). Linked-skill icons on cards arrive with M4.
 - The vault mirror note of a goal arrives with M6; until then the completion retrospective lives in the goal's description.
 - Sub-goals and goals cannot be dragged between groups or columns; the order of areas is changed with the up/down buttons.
+
+
+---
+
+## M3 — Habits, Calendar, Recurring tasks
+
+Verified automatically on 2026-11-09: `pnpm lint`, `pnpm typecheck`, `pnpm test` (domain, repositories, services, component tests — the habits grid / detail / Today checklist, the calendar page on the real FullCalendar in jsdom, the recurrence dialog), `pnpm format:check`, `pnpm build`, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`. Day-close scenarios (freeze spent once, tokens earned and capped, catching up several days, idempotency, weekly targets) are covered by `tests/habits.dayclose.test.ts`; series scenarios by `tests/recurrence.service.test.ts`.
+
+**Migration 0003 adds `habits.start_date`.** It was applied to the real database by `pnpm tauri dev` on 2026-11-09 (backup `backups\pre-migration-3.db`, migrations 1–3 successful, `PRAGMA foreign_key_check` empty). The app started, the connection-affinity check passed and `DayRollover` closed the pending day with the new summary format; the first start-up also exposed — and the fix removed — a transaction bug (see `docs/decisions.md`, 2026-11-09). The calendar was then driven in a second copy of the real app (WebView2 over the DevTools protocol, on a copy of the real data): opening the calendar, switching Неделя / Месяц / Повестка, dragging a day border (95 → 183 px, the grid scrolls sideways, a double click fits it again) and saving settings all worked without a failure toast. The remaining screens were **not** looked at in the real window.
+
+**Not checked in the real Tauri window** — everything below needs a human at the keyboard and mouse. Drag and drop, resizing and the look of the calendar in each theme in particular cannot be exercised in jsdom.
+
+### Habits
+- [x] «Привычки» in the sidebar opens the page. With no habits you see «Привычек пока нет»; «ИИ: подобрать привычки» is greyed out.
+- [x] «Новая привычка»: the name field is focused; pick a type (Отметка / Количество / Минуты — a target field appears for the last two), a schedule («Каждый день», «По дням недели» with day buttons, «Раз в неделю» with a number, «Каждые N дней»), difficulty (the XP hint changes), a goal, a start date, a reminder time. «Создать» opens the habit's page.
+- [x] Week grid: eight columns, today highlighted at the right. Click today's circle on a boolean habit → filled, `+10 XP` floats to the sidebar, the streak shows `1 дн.`; click again → empty, the XP goes back; `Ctrl+Z` / `Ctrl+Shift+Z` do the same.
+- [x] Back-fill: click yesterday and two days ago on a daily habit — the streak becomes 3. A day more than 7 days back is not shown; off-schedule days are faint dashes and cannot be clicked.
+- [x] Count / minutes habit: clicking a cell opens the stepper; − / + change the amount, the circle becomes half-filled below the target and filled at the target; «Пропустить день» shows a dashed mark; «Сбросить» empties the day.
+- [x] «3 раза в неделю»: the row shows «0/3 на этой неделе» and the counter grows with each tick; the streak is counted in weeks (`нед.`).
+- [x] Drag a row by its grip (appears on hover) to reorder; the order survives a restart.
+- [x] A habit's page opens from the habit's name (no error screen): the four tiles, the year heatmap (hover a square for the tooltip), completion by weekday, the value chart (count / minutes habits only), the log with editable notes, «Отметить день» (pick a date in the window, an amount, a note), «Изменить», «В архив» (then it moves to the collapsed «В архиве» group on the list), «Удалить» (back to the list; `Ctrl+Z` brings it back).
+- [x] 7 in a row: the 7th tick shows `+60 XP` (10 + the +50 bonus). Un-ticking the 7th takes both back.
+- [x] Freezes (needs a day change): give a habit a streak, skip a day, set the PC date forward past 04:00 and reopen — with a token in «Привычки» the missed day shows a shield and the streak is intact; without one the streak resets. The chip «N заморозок» at the top of the page shows the global tokens.
+- [x] Settings → Привычки: back-fill days, «Частичное выполнение сохраняет серию», «Замораживать серию автоматически» — each takes effect and has a working ↺.
+- [x] Today: «Привычки на сегодня» lists what is due, with a checkbox (and −/+ for count habits); the sidebar «Привычки» shows how many are left; the goal page's «Привычки» tab lists the goal's habits and creates new ones linked to it.
+- [x] Palette (`Ctrl+K`): «Новая привычка» and «Привычка: …».
+- [x] Look at the grid, the detail page and the heatmap in a light theme and in «Высокий контраст».
+
+### Calendar
+- [x] «Календарь» opens the week; «Назад / Вперёд / Сегодня» move around, the title shows the range. Switch Неделя / Месяц / День / Повестка — the choice is remembered after a restart (and is in Настройки → Календарь).
+- [x] Tasks with a time sit in the grid with their length; tasks with only a date are in the all-day row; the now-line is the accent colour; weekends can be hidden in the settings.
+- [x] Drag a task to another day and time → it moves and stays moved after a reload; drag the bottom edge to change its length (5-minute steps); `Ctrl+Z` undoes it. Drag an all-day task onto the time grid → it gets a time and the default length; drag a timed task to the all-day row → the time disappears.
+- [x] Right panel «Без даты»: drag a task from it onto the grid → it is scheduled. In the day view the list also shows the day's tasks that have no time yet.
+- [x] Click an empty slot → «Новая задача» with that day and time; typing `Встреча !3` creates it there.
+- [x] Click an event → the task sheet opens on the right; the round checkbox on an event completes the task (XP floats), the event becomes dimmed and struck through.
+- [x] Deadlines appear as a thin red flag on their day; a goal's deadline and milestones are quiet markers (click → the goal); «Привычки» switches the dashed habit layer on and off.
+- [x] Day boundary: with the day starting at 04:00, give a task the time 01:00 on today's date — it is listed in «Сегодня» but drawn after midnight, at the top of tomorrow's column.
+- [x] Month: at most three events per day then «+N»; clicking a day number-area creates a task for that day.
+- [x] The calendar uses the whole window width; events show the task name (hover shows the time range); the all-day row grows instead of hiding events behind «+N» in the week view.
+- [x] Drag the border between two day headers (week and month): the cursor changes on the border, the columns follow the mouse, past the window width the grid scrolls sideways; the width survives a restart (Настройки → Календарь → «Ширина колонок дней»). Double-click a border → back to «по ширине окна». The panel button «Список «Без даты»» hides and shows the side list.
+- [x] The grid, events and now-line look native in a dark theme, a light theme and «Высокий контраст».
+
+### Recurring tasks
+- [x] Open a task with a date → «Повторение» → «Повторять…» → weekly, tick two weekdays → «Сохранить». The sheet says «Каждую неделю: пн, ср»; «Предстоящие» and the calendar show the next month of copies, each with a small repeat icon.
+- [x] Edit one copy's title — only that copy changes. «Применить ко всем будущим» changes every open copy from that day on.
+- [x] «Изменить повторение…» → «Каждый день»: untouched future copies are replaced; a copy you completed stays. `Ctrl+Z` brings the old ones back.
+- [x] «После выполнения», каждые 3 дня: only one copy exists; completing it creates the next one 3 days later (check «Предстоящие»); un-checking it removes that follow-up again.
+- [x] A missed copy of a «По календарю» series stays under «Просрочено» on its day; it is not added to today.
+- [x] «Остановить повторение» removes the future copies and leaves the current task.
+- [x] The series never shows up in «Входящие», «Все задачи», or a goal's progress as an extra task.
+
+### Known limitations of M3 (by design)
+- Habit reminders are stored but nothing fires them until M9; focus sessions on the calendar arrive with M9; «ИИ: подобрать привычки» with M8; skill XP of a habit with M4; the «Habits» dashboard widget with M7.
+- Subtasks are not copied into new copies of a recurring task.
+- A frozen day cannot be changed afterwards (the token is not refunded).

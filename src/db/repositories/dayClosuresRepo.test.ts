@@ -14,7 +14,16 @@ beforeEach(() => {
   repo = createDayClosuresRepo(t.db, clock);
 });
 
-const summary = { tasksDone: 3, xpEarned: 45, rolledOver: 2, penaltyXp: 0 };
+const summary = {
+  tasksDone: 3,
+  xpEarned: 45,
+  rolledOver: 2,
+  penaltyXp: 0,
+  habitsDone: 0,
+  habitsFrozen: 0,
+  streakFrozen: false,
+  freezesEarned: 0,
+};
 
 describe('day closures', () => {
   it('has no last closed date at first', async () => {
@@ -37,12 +46,27 @@ describe('day closures', () => {
     expect(t.raw.prepare('SELECT COUNT(*) AS n FROM day_closures').get()).toEqual({ n: 1 });
   });
 
-  it('round-trips the summary and fills the penalty default for older rows', async () => {
+  it('round-trips the summary and fills the defaults for older rows', async () => {
     t.raw
       .prepare("INSERT INTO day_closures (date, summary) VALUES ('2026-11-01', ?)")
       .run(JSON.stringify({ tasksDone: 1, xpEarned: 10, rolledOver: 0 }));
     const [closure] = await repo.list();
-    expect(closure?.summary).toEqual({ tasksDone: 1, xpEarned: 10, rolledOver: 0, penaltyXp: 0 });
+    expect(closure?.summary).toEqual({
+      tasksDone: 1,
+      xpEarned: 10,
+      rolledOver: 0,
+      penaltyXp: 0,
+      habitsDone: 0,
+      habitsFrozen: 0,
+      streakFrozen: false,
+      freezesEarned: 0,
+    });
+  });
+
+  it('lists the days a freeze token protected', async () => {
+    await repo.insert('2026-11-05', summary);
+    await repo.insert('2026-11-06', { ...summary, streakFrozen: true });
+    expect(await repo.frozenDates()).toEqual(['2026-11-06']);
   });
 });
 

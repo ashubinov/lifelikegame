@@ -18,6 +18,7 @@ import { useTaskNode, useTaskXp } from '../hooks';
 import { useTasksUi } from '../store';
 import { useToday } from '../useToday';
 import { DetailPlanning } from './DetailPlanning';
+import { RecurrenceSection } from './RecurrenceSection';
 import { SubtasksEditor } from './SubtasksEditor';
 import { TagsEditor } from './TagsEditor';
 import { useDeleteTask } from './useDeleteTask';
@@ -124,6 +125,12 @@ export function TaskDetail({ taskId }: { taskId: string }): ReactElement {
       <Section title={t('detail.planning')}>
         <DetailPlanning task={node} today={today} />
       </Section>
+
+      {node.parentTaskId === null && node.status !== 'cancelled' ? (
+        <Section title={t('detail.recurrence')}>
+          <RecurrenceSection task={node} />
+        </Section>
+      ) : null}
 
       {node.parentTaskId === null ? (
         <Section title={t('detail.goal')}>

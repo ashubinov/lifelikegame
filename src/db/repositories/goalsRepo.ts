@@ -429,7 +429,7 @@ export function createGoalsRepo(db: DbExecutor, clock: Clock) {
         `SELECT goal_id, milestone_id, (status = 'done') AS done, difficulty, COUNT(*) AS n
            FROM tasks
           WHERE goal_id IS NOT NULL AND parent_task_id IS NULL AND deleted_at IS NULL
-            AND status <> 'cancelled'
+            AND status <> 'cancelled' AND recurrence IS NULL
           GROUP BY goal_id, milestone_id, (status = 'done'), difficulty`,
         [],
         statRow,
@@ -449,7 +449,7 @@ export function createGoalsRepo(db: DbExecutor, clock: Clock) {
         `SELECT goal_id, SUM(scheduled_date = ?) AS today, COUNT(*) AS week
            FROM tasks
           WHERE goal_id IS NOT NULL AND parent_task_id IS NULL AND deleted_at IS NULL
-            AND status IN ('todo', 'in_progress')
+            AND status IN ('todo', 'in_progress') AND recurrence IS NULL
             AND scheduled_date >= ? AND scheduled_date <= ?
           GROUP BY goal_id`,
         [today, today, weekEnd],

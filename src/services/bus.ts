@@ -33,7 +33,19 @@ export type UndoKind =
   | 'milestone_deleted'
   | 'milestone_moved'
   | 'area_changed'
-  | 'metric_logged';
+  | 'metric_logged'
+  | 'habit_created'
+  | 'habit_edited'
+  | 'habit_logged'
+  | 'habit_unlogged'
+  | 'habit_archived'
+  | 'habit_unarchived'
+  | 'habit_deleted'
+  | 'habit_restored'
+  | 'habit_moved'
+  | 'habit_note'
+  | 'task_recurrence'
+  | 'task_series';
 
 /** Event name → payload. Add new events here; the union below is derived from it. */
 export interface DomainEventMap {
@@ -55,6 +67,8 @@ export interface DomainEventMap {
   'task.deleted': { taskId: string };
   'task.restored': { taskId: string };
   'tasks.reordered': { taskIds: string[] };
+  /** Instances of recurring series were created (lazily, or when a task became a series). */
+  'recurrence.materialized': { created: number };
 
   // Goals, milestones, areas
   'goal.created': { goalId: string };
@@ -86,6 +100,26 @@ export interface DomainEventMap {
   'milestone.restored': { goalId: string; milestoneId: string };
   'milestones.reordered': { goalId: string };
   'areas.changed': object;
+
+  // Habits
+  'habit.created': { habitId: string };
+  'habit.updated': { habitId: string };
+  'habit.deleted': { habitId: string };
+  'habit.restored': { habitId: string };
+  'habits.reordered': { habitIds: string[] };
+  'habit.logged': {
+    habitId: string;
+    date: LogicalDate;
+    status: 'done' | 'partial' | 'skipped';
+    value: number;
+    /** Profile XP this log earned (streak bonus included). */
+    xp: number;
+    /** The streak-milestone bonus inside `xp` (0 when none). */
+    bonusXp: number;
+    /** The streak length that earned the bonus, if any. */
+    milestone: number | null;
+  };
+  'habit.log_cleared': { habitId: string; date: LogicalDate; xpReverted: number };
 
   // XP & progress
   'xp.gained': {

@@ -6,6 +6,7 @@
 import { getRepos } from '@/db/instance';
 import type { QuickAddResult } from '@/domain/parse/quickAdd';
 import type { OrderedItem } from '@/domain/tasks/ordering';
+import type { RecurrenceInput } from '@/domain/recurrence';
 import type { NewTaskInput, Task, TaskPatch } from '@/domain/tasks/types';
 import type { LogicalDate } from '@/domain/time';
 import { bus } from '@/services/bus';
@@ -13,6 +14,7 @@ import { systemClock, systemTimeZone } from '@/services/clock';
 import { undoStack } from '@/services/undoStack';
 import { useSettingsStore } from '../settings/store';
 import { reportActionError } from './errors';
+import { createRecurrenceService, type RecurrenceService } from './recurrenceService';
 import { createTaskService, type SettableStatus, type TaskService } from './service';
 
 let service: TaskService | undefined;
@@ -29,9 +31,24 @@ export function getTaskService(): TaskService {
   return service;
 }
 
+let recurrence: RecurrenceService | undefined;
+
+export function getRecurrenceService(): RecurrenceService {
+  recurrence ??= createRecurrenceService({
+    repos: getRepos(),
+    clock: systemClock,
+    getSettings: () => useSettingsStore.getState().settings,
+    timeZone: systemTimeZone(),
+    bus,
+    undo: undoStack,
+  });
+  return recurrence;
+}
+
 /** Test seam. */
 export function resetTaskService(): void {
   service = undefined;
+  recurrence = undefined;
 }
 
 export interface QuickAddOptions {
@@ -77,6 +94,15 @@ async function safely<T>(action: () => Promise<T>): Promise<T | undefined> {
     return undefined;
   }
 }
+
+/** Recurring series: make a task repeat, change the rule or the future instances, stop it. */
+export const recurrenceActions = {
+  make: (taskId: string, rule: RecurrenceInput) =>
+    safely(() => getRecurrenceService().makeRecurring(taskId, rule)),
+  update: (taskId: string, change: Parameters<RecurrenceService['updateSeries']>[1]) =>
+    safely(() => getRecurrenceService().updateSeries(taskId, change)),
+  stop: (taskId: string) => safely(() => getRecurrenceService().stopSeries(taskId)),
+};
 
 export const taskActions = {
   create: (input: NewTaskInput) => safely(() => getTaskService().createTask(input)),

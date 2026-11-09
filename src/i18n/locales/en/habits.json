@@ -1,0 +1,169 @@
+{
+  "page": {
+    "title": "Habits",
+    "new": "New habit",
+    "ai": "AI: suggest habits",
+    "ai_soon": "Arrives with the AI agent",
+    "col_habit": "Habit",
+    "col_streak": "Streak",
+    "col_best": "Best",
+    "col_rate": "30 d",
+    "freezes_one": "{{count}} freeze",
+    "freezes_other": "{{count}} freezes",
+    "freezes_hint": "A freeze protects your overall day streak by itself when you miss a day. One is earned for every 7 active days in a row; you can hold up to three.",
+    "archived_one": "Archived: {{count}}",
+    "archived_other": "Archived: {{count}}",
+    "empty_title": "No habits yet",
+    "empty_hint": "A habit is something you repeat: water, exercise, reading. Tick it every day and grow the streak."
+  },
+  "row": {
+    "drag": "Drag to reorder",
+    "week_progress": "{{done}}/{{target}} this week"
+  },
+  "units": {
+    "days": "d",
+    "weeks": "wk"
+  },
+  "unit": {
+    "boolean": "times",
+    "count": "times",
+    "duration": "min"
+  },
+  "kind": {
+    "boolean": "Tick",
+    "count": "Count",
+    "duration": "Minutes",
+    "hint_boolean": "Done or not.",
+    "hint_count": "Reach a number, e.g. 8 glasses of water.",
+    "hint_duration": "Reach a number of minutes, e.g. 30 minutes of reading."
+  },
+  "schedule": {
+    "daily": "Every day",
+    "workdays": "Weekdays",
+    "weekend": "Weekends",
+    "times_per_week_one": "{{count}} time a week",
+    "times_per_week_other": "{{count}} times a week",
+    "every_n_days_one": "Every {{count}} day",
+    "every_n_days_other": "Every {{count}} days"
+  },
+  "cell": {
+    "label": "{{habit}}, {{date}}: {{state}}",
+    "state": {
+      "done": "done",
+      "partial": "partly done",
+      "frozen": "protected by a freeze",
+      "skipped": "skipped",
+      "empty": "not logged",
+      "unscheduled": "not scheduled"
+    }
+  },
+  "stepper": {
+    "title": "Log the habit “{{habit}}”",
+    "minus": "Less",
+    "plus": "More",
+    "fill": "Fully done",
+    "skip": "Skip the day",
+    "clear": "Clear"
+  },
+  "today": {
+    "title": "Habits for today",
+    "complete": "Tick “{{habit}}”",
+    "undo": "Untick “{{habit}}”",
+    "streak_hint": "Current streak"
+  },
+  "form": {
+    "title_create": "New habit",
+    "title_edit": "Edit habit",
+    "name": "Name",
+    "name_placeholder": "E.g. “Exercise”",
+    "icon": "Icon and colour",
+    "color": "Colour",
+    "kind": "What we track",
+    "target": "Daily target",
+    "schedule": "Schedule",
+    "schedule_daily": "Every day",
+    "schedule_weekdays": "Days of the week",
+    "schedule_times_per_week": "Times a week",
+    "schedule_every_n_days": "Every N days",
+    "per_week": "Times per week",
+    "per_week_suffix": "time(s) a week, on any days",
+    "every_prefix": "Every",
+    "every_n": "Number of days",
+    "every_suffix": "days",
+    "xp_hint": "For completing: {{xp}} XP",
+    "goal": "Goal",
+    "no_goal": "No goal",
+    "start_date": "Start",
+    "date_placeholder": "Date",
+    "reminder": "Reminder",
+    "reminder_hint": "The time is saved; reminders arrive together with notifications.",
+    "description": "Note about the habit",
+    "create": "Create",
+    "save": "Save"
+  },
+  "log_dialog": {
+    "title": "Log a day",
+    "date": "Day",
+    "amount": "How much ({{unit}})",
+    "note": "Note",
+    "note_placeholder": "How it went, what got in the way…",
+    "save": "Save",
+    "not_allowed_one": "This day is not available: you can log today and {{count}} day back, and only on scheduled days.",
+    "not_allowed_other": "This day is not available: you can log today and {{count}} days back, and only on scheduled days."
+  },
+  "detail": {
+    "back": "All habits",
+    "not_found_title": "No such habit",
+    "not_found_hint": "It may have been deleted. Go back to the list of habits.",
+    "log_day": "Log a day",
+    "edit": "Edit",
+    "archive": "Archive",
+    "unarchive": "Restore",
+    "delete": "Delete",
+    "archived": "Archived",
+    "xp_per_log": "{{xp}} XP per log",
+    "reminder": "Reminder at {{time}}",
+    "streak": "Current streak",
+    "best": "Best streak",
+    "rate30": "Completion, 30 days",
+    "total": "Times done",
+    "freezes": "Freezes",
+    "freezes_hint": "One per 14 in a row, up to two",
+    "heatmap": "The year at a glance",
+    "weekday_chart": "Completion by weekday",
+    "value_chart": "Values by day",
+    "target_line": "Target",
+    "logs": "Log",
+    "no_logs": "Nothing logged yet.",
+    "note": "Note",
+    "note_placeholder": "Add a note",
+    "edit_log": "Edit entry",
+    "cell_done": "Done",
+    "cell_frozen": "Protected by a freeze",
+    "cell_empty": "Not logged",
+    "no_data": "No data",
+    "chart_failed": "The chart could not be drawn. The rest of the page works."
+  },
+  "palette": {
+    "group": "Habits",
+    "new": "New habit",
+    "open": "Habit: {{title}}"
+  },
+  "goal_tab": {
+    "title": "Habits of this goal",
+    "add": "New habit for this goal",
+    "empty_title": "No habits are linked to this goal yet",
+    "empty_hint": "Habits move you towards a goal every day. Create one and link it to this goal.",
+    "done_today": "Done today",
+    "streak": "Streak"
+  },
+  "errors": {
+    "not_found": "Habit not found",
+    "goal_not_found": "No such goal",
+    "archived": "The habit is archived, nothing can be logged",
+    "out_of_range": "Only today and the last few days can be logged",
+    "before_start": "The habit had not started yet on that day",
+    "not_scheduled": "The habit is not scheduled for that day",
+    "frozen": "The day is protected by a freeze and cannot change"
+  }
+}

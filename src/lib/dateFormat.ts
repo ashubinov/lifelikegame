@@ -42,6 +42,29 @@ export function relativeDayLabel(date: LogicalDate, today: LogicalDate, locale: 
   }).format(utcDate(date));
 }
 
+/** "пн" / "Mon". */
+export function formatWeekdayShort(date: LogicalDate, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(
+    utcDate(date),
+  );
+}
+
+/** The name of an ISO weekday (Monday = 1), short ("пн") or long ("понедельник"). */
+export function weekdayName(isoWeekday: number, locale: string, style: 'short' | 'long'): string {
+  // 2 Nov 2026 is a Monday.
+  const date = new Date(Date.UTC(2026, 10, 1 + isoWeekday));
+  return new Intl.DateTimeFormat(locale, { weekday: style, timeZone: 'UTC' }).format(date);
+}
+
+/** "7 нояб." */
+export function formatShortDate(date: LogicalDate, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(utcDate(date));
+}
+
 /** "7 ноября 2026 г." — for places with room (activity, tooltips). */
 export function formatLongDate(date: LogicalDate, locale: string): string {
   return new Intl.DateTimeFormat(locale, {

@@ -4,6 +4,7 @@ import { useMemo, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveSidebarItems } from '@/domain/nav';
 import { SidebarXp } from '@/features/gamification/components/SidebarXp';
+import { useHabitsRemainingToday } from '@/features/habits/hooks';
 import { useRemainingToday } from '@/features/tasks/hooks';
 import { setSetting } from '@/features/settings/actions';
 import { useSetting } from '@/features/settings/hooks';
@@ -24,6 +25,7 @@ export function Sidebar(): ReactElement {
   const viewportWidth = useViewportWidth();
   const showCounters = useSetting('layout.sidebar_counters');
   const remaining = useRemainingToday();
+  const habitsRemaining = useHabitsRemainingToday();
 
   const items = useMemo(
     () => resolveSidebarItems(savedItems).filter((item) => item.visible),
@@ -70,6 +72,14 @@ export function Sidebar(): ReactElement {
                     className="tabular rounded-full bg-bg-hover px-1.5 text-[11px] text-text-muted"
                   >
                     {remaining}
+                  </span>
+                ) : null}
+                {id === 'habits' && showCounters && habitsRemaining > 0 ? (
+                  <span
+                    aria-label={t('tasks:sidebar.habits_remaining', { count: habitsRemaining })}
+                    className="tabular rounded-full bg-bg-hover px-1.5 text-[11px] text-text-muted"
+                  >
+                    {habitsRemaining}
                   </span>
                 ) : null}
               </Link>

@@ -1,7 +1,15 @@
-import { createRootRoute, createRoute, createRouter, type AnyRoute } from '@tanstack/react-router';
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  type AnyRoute,
+} from '@tanstack/react-router';
 import { NAV_ITEM_IDS, type NavItemId } from '@/domain/nav';
 import { GoalDetailPage } from '@/features/goals/components/GoalDetailPage';
 import { GoalsPage } from '@/features/goals/components/GoalsPage';
+import { HabitDetailPage } from '@/features/habits/components/HabitDetailPage';
+import { HabitsPage } from '@/features/habits/components/HabitsPage';
 import { SettingsPage } from '@/features/settings/components/SettingsPage';
 import { AllTasksPage } from '@/features/tasks/components/AllTasksPage';
 import { InboxPage } from '@/features/tasks/components/InboxPage';
@@ -18,10 +26,18 @@ function pageFor(id: NavItemId) {
   if (id === 'settings') return SettingsPage;
   if (id === 'today') return TodayPage;
   if (id === 'goals') return GoalsPage;
+  if (id === 'habits') return HabitsPage;
+  // FullCalendar is heavy: it is fetched the first time the calendar is opened.
+  if (id === 'calendar') {
+    return lazyRouteComponent(
+      () => import('@/features/calendar/components/CalendarPage'),
+      'CalendarPage',
+    );
+  }
   return () => <ComingSoonPage id={id} />;
 }
 
-/** One route per main screen. Settings, Today and Goals are real pages; the rest are placeholders. */
+/** One route per main screen. Settings, Today, Goals, Habits and Calendar are real pages; the rest are placeholders. */
 const routes: AnyRoute[] = NAV_ITEM_IDS.map((id) =>
   createRoute({ getParentRoute: () => rootRoute, path: NAV_PATHS[id], component: pageFor(id) }),
 );
@@ -46,7 +62,21 @@ const goalRoutes: AnyRoute[] = [
   }),
 ];
 
-const routeTree = rootRoute.addChildren([...routes, ...taskListRoutes, ...goalRoutes]);
+/** A habit's own page; it shares the "Привычки" sidebar item. */
+const habitRoutes: AnyRoute[] = [
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/habits/$habitId',
+    component: HabitDetailPage,
+  }),
+];
+
+const routeTree = rootRoute.addChildren([
+  ...routes,
+  ...taskListRoutes,
+  ...goalRoutes,
+  ...habitRoutes,
+]);
 
 export const router = createRouter({
   routeTree,

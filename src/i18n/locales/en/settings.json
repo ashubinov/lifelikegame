@@ -5,7 +5,9 @@
     "general": "General",
     "tasks": "Tasks",
     "gamification": "XP and levels",
-    "goals": "Goals"
+    "goals": "Goals",
+    "habits": "Habits",
+    "calendar": "Calendar"
   },
   "appearance": {
     "theme": {
@@ -138,6 +140,70 @@
     "suggest_completion": {
       "label": "Suggest completing a goal",
       "description": "A gentle hint appears when progress reaches 100%. You can always complete a goal by hand."
+    }
+  },
+  "habits": {
+    "backfill_days": {
+      "label": "How many days back can be logged",
+      "description": "A habit can be logged for today and a few past days. Older days cannot be logged.",
+      "unit": "d"
+    },
+    "partial_keeps_streak": {
+      "label": "A partial log keeps the streak",
+      "description": "For count or minutes habits: reaching at least half of the target does not break the streak. XP for such a day is still proportional to what was done."
+    },
+    "auto_freeze": {
+      "label": "Freeze streaks automatically",
+      "description": "When a streak is about to break and you hold a freeze, it is spent by itself as the day closes. Freezes are earned with long streaks."
+    }
+  },
+  "calendar": {
+    "view": {
+      "label": "Default calendar view",
+      "description": "The switch on the page itself is remembered too.",
+      "week": "Week",
+      "month": "Month",
+      "day": "Day",
+      "agenda": "Agenda"
+    },
+    "visible_start": {
+      "label": "First visible hour",
+      "description": "The hour the week and day grids start at."
+    },
+    "visible_end": {
+      "label": "Last visible hour",
+      "description": "The hour the grid ends at (24 = end of the day)."
+    },
+    "slot": {
+      "label": "Grid step",
+      "description": "The height of one time row.",
+      "option": "{{minutes}} min"
+    },
+    "default_duration": {
+      "label": "Default duration",
+      "description": "How long a task with a time takes when no duration is set.",
+      "unit": "min"
+    },
+    "show_weekends": {
+      "label": "Show weekends",
+      "description": "Hide Saturday and Sunday in the week and month views."
+    },
+    "show_completed": {
+      "label": "Show completed",
+      "description": "Finished tasks stay on the grid, dimmed and struck through."
+    },
+    "show_habits": {
+      "label": "Show habits",
+      "description": "A layer with habit days over the calendar. Off by default to keep the view clean."
+    },
+    "column_width": {
+      "label": "Day column width",
+      "description": "Minimum width of one day in the week and month views. 0 fits the window; larger values make the calendar scroll sideways so every task is visible. In the calendar itself you change it by dragging the border between days (double-click to fit the window).",
+      "unit": "px"
+    },
+    "show_unscheduled": {
+      "label": "Unscheduled list",
+      "description": "The side list of tasks without a date next to the week and day views. Hide it to give the grid more room."
     }
   }
 }

@@ -144,7 +144,8 @@
     "estimate": "Estimate: {{duration}}",
     "xp_earned": "Earned {{xp}} XP",
     "difficulty_level": "Difficulty: {{name}}",
-    "goal": "Goal: {{title}}"
+    "goal": "Goal: {{title}}",
+    "recurring": "Recurring task"
   },
   "detail": {
     "title": "Task",
@@ -182,7 +183,8 @@
     "completed_at": "Completed {{date}}",
     "xp_gained": "Reward: {{xp}} XP",
     "delete": "Delete task",
-    "goal": "Goal and milestone"
+    "goal": "Goal and milestone",
+    "recurrence": "Repeat"
   },
   "undo": {
     "button": "Undo",
@@ -216,7 +218,19 @@
     "kind_milestone_deleted": "milestone deletion",
     "kind_milestone_moved": "milestone move",
     "kind_area_changed": "area change",
-    "kind_metric_logged": "metric entry"
+    "kind_metric_logged": "metric entry",
+    "kind_habit_created": "habit creation",
+    "kind_habit_edited": "habit edit",
+    "kind_habit_logged": "habit log",
+    "kind_habit_unlogged": "habit log removal",
+    "kind_habit_archived": "habit archiving",
+    "kind_habit_unarchived": "habit restore from archive",
+    "kind_habit_deleted": "habit deletion",
+    "kind_habit_restored": "habit restore",
+    "kind_habit_moved": "habit move",
+    "kind_habit_note": "log note",
+    "kind_task_recurrence": "task repetition",
+    "kind_task_series": "series edit"
   },
   "confirm_delete": {
     "title": "Delete this task?",
@@ -248,6 +262,72 @@
     "redo": "Redo last undone action"
   },
   "sidebar": {
-    "remaining": "Tasks left: {{count}}"
+    "remaining": "Tasks left: {{count}}",
+    "habits_remaining_one": "{{count}} habit left",
+    "habits_remaining_other": "{{count}} habits left"
+  },
+  "recurrence": {
+    "none": "This task does not repeat",
+    "make": "Repeat…",
+    "edit": "Change repetition…",
+    "stop": "Stop repeating",
+    "stop_hint": "Future untouched copies disappear; this task stays.",
+    "apply_future": "Apply to all future ones",
+    "apply_future_hint": "All future copies get this task’s title, description, difficulty, time, goal and tags. Until you press it, edits affect this task only.",
+    "applied": "Changes applied to the future repetitions",
+    "dialog": {
+      "title": "Repeat task",
+      "freq": "How often",
+      "interval": "Every",
+      "weekdays": "On which days",
+      "month_day": "Day of the month",
+      "end": "Ends",
+      "end_never": "Never",
+      "end_until": "On a date",
+      "end_count": "After a number of times",
+      "count_label": "Number of times",
+      "mode": "When the next one appears",
+      "mode_fixed": "On the calendar",
+      "mode_fixed_hint": "Copies are created 30 days ahead, always on the same days.",
+      "mode_after": "After completion",
+      "mode_after_hint": "The next one appears when you finish this one, after the chosen interval.",
+      "save": "Save"
+    },
+    "freq": {
+      "daily": "Day",
+      "weekly": "Week",
+      "monthly": "Month",
+      "yearly": "Year"
+    },
+    "unit": {
+      "daily_one": "day",
+      "daily_other": "days",
+      "weekly_one": "week",
+      "weekly_other": "weeks",
+      "monthly_one": "month",
+      "monthly_other": "months",
+      "yearly_one": "year",
+      "yearly_other": "years"
+    },
+    "summary": {
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month",
+      "yearly": "Every year",
+      "every": "Every {{count}} {{unit}}",
+      "weekdays": "{{base}}: {{days}}",
+      "month_day": "{{base}}, on day {{day}}",
+      "until": "until {{date}}",
+      "total_one": "{{count}} time in total",
+      "total_other": "{{count}} times in total",
+      "after": "after completion"
+    },
+    "errors": {
+      "not_found": "Task not found",
+      "not_series": "The task is not part of a series",
+      "already_series": "The task already repeats",
+      "subtask": "A subtask cannot repeat",
+      "invalid_rule": "The repetition is set up incorrectly"
+    }
   }
 }

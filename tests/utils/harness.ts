@@ -1,6 +1,11 @@
 import { createRepositories, type Repositories } from '@/db/instance';
 import { createAreaService, type AreaService } from '@/features/goals/areaService';
 import { createGoalService, type GoalService } from '@/features/goals/service';
+import { createHabitService, type HabitService } from '@/features/habits/service';
+import {
+  createRecurrenceService,
+  type RecurrenceService,
+} from '@/features/tasks/recurrenceService';
 import { createTaskService, type TaskService } from '@/features/tasks/service';
 import { defaultSettings, type Settings } from '@/domain/settings/schema';
 import {
@@ -9,6 +14,7 @@ import {
   type DomainEventMap,
   type EventBus,
 } from '@/services/bus';
+import { createDayRollover, type DayRollover } from '@/services/dayRollover';
 import { createUndoStack, type UndoStack } from '@/services/undo';
 import { FakeClock } from './FakeClock';
 import { createTestDb, type TestDb } from './sqlite';
@@ -22,6 +28,9 @@ export interface Harness {
   service: TaskService;
   goals: GoalService;
   areas: AreaService;
+  habits: HabitService;
+  recurrence: RecurrenceService;
+  rollover: DayRollover;
   settings: Settings;
   /** Every event emitted so far, in order. */
   events: DomainEvent[];
@@ -37,8 +46,9 @@ export interface Harness {
 export function createHarness(
   start = '2026-11-07T12:00:00.000Z',
   overrides: Partial<Settings> = {},
+  dbOptions: Parameters<typeof createTestDb>[0] = {},
 ): Harness {
-  const t = createTestDb();
+  const t = createTestDb(dbOptions);
   const clock = new FakeClock(start);
   const bus = createEventBus<DomainEventMap>();
   const events: DomainEvent[] = [];
@@ -68,6 +78,16 @@ export function createHarness(
     undo,
   });
   const areas = createAreaService({ repos, bus, undo });
+  const serviceDeps = { repos, clock, getSettings: () => settings, timeZone: 'UTC', bus, undo };
+  const habits = createHabitService(serviceDeps);
+  const recurrence = createRecurrenceService(serviceDeps);
+  const rollover = createDayRollover({
+    repos,
+    clock,
+    getSettings: () => settings,
+    timeZone: 'UTC',
+    bus,
+  });
   return {
     t,
     clock,
@@ -77,6 +97,9 @@ export function createHarness(
     service,
     goals,
     areas,
+    habits,
+    recurrence,
+    rollover,
     settings,
     events,
     eventsOf: (type) => events.filter((event) => event.type === type) as never,

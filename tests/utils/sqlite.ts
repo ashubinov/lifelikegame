@@ -83,11 +83,13 @@ export interface TestDb {
 }
 
 /** A fresh in-memory database with every migration applied (unless `migrate: false`). */
-export function createTestDb(options: { migrate?: boolean } = {}): TestDb {
+export function createTestDb(
+  options: { migrate?: boolean; wrapDriver?: (driver: SqlDriver) => SqlDriver } = {},
+): TestDb {
   const raw = new Database(':memory:');
   raw.pragma('foreign_keys = ON');
   if (options.migrate !== false) applyMigrations(raw);
-  const driver = createSqliteDriver(raw);
+  const driver = options.wrapDriver?.(createSqliteDriver(raw)) ?? createSqliteDriver(raw);
   return { db: createDbClient(driver), raw, driver };
 }
 

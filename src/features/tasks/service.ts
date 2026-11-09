@@ -9,7 +9,7 @@
 import type { Repositories, TxRepositories } from '@/db/instance';
 import { detectLevelUp, type LevelUp } from '@/domain/gamification/levels';
 import { computeTaskXp, type TaskXpBreakdown } from '@/domain/gamification/xp';
-import { activeDaysFromCounts, computeStreak, streakBefore } from '@/domain/gamification/streak';
+import { computeStreak, streakBefore } from '@/domain/gamification/streak';
 import type { Settings } from '@/domain/settings/schema';
 import { computeReorder, orderAfter, type OrderedItem } from '@/domain/tasks/ordering';
 import {
@@ -27,6 +27,8 @@ import { getLogicalDate, type Clock, type LogicalDate } from '@/domain/time';
 import type { DomainEventMap, EventBus } from '@/services/bus';
 import type { UndoStack } from '@/services/undo';
 import { levelCurveFromSettings, xpRulesFromSettings } from '../gamification/rules';
+import { loadActiveDays, withExtraAction } from '../gamification/streakData';
+import { retractNextInstance, spawnNextInstance } from './recurrenceOps';
 
 export type TaskErrorCode =
   | 'not_found'
@@ -286,7 +288,9 @@ export function createTaskService(deps: TaskServiceDeps) {
     const logicalDate = getLogicalDate(now, settings['general.day_start_hour'], timeZone);
 
     const outcome = await repos.inTx(
-      async (r): Promise<CompleteResult & { allSubtasksDone: boolean }> => {
+      async (
+        r,
+      ): Promise<CompleteResult & { allSubtasksDone: boolean; spawnedId: string | null }> => {
         const task = await requireTask(r, id);
         if (!isOpen(task)) {
           const totalXp = await r.xp.totalProfileXp();
@@ -298,18 +302,18 @@ export function createTaskService(deps: TaskServiceDeps) {
             levelUp: null,
             totalXp,
             allSubtasksDone: false,
+            spawnedId: null,
           };
         }
 
-        const counts = await r.tasks.completedCountsByDate();
-        const active = activeDaysFromCounts(counts, settings['streak.min_actions']);
+        const days = await loadActiveDays(r, settings);
         const breakdown = computeTaskXp(
           {
             difficulty: task.difficulty,
             xpOverride: task.xpOverride,
             dueDate: task.dueDate,
             completedDate: logicalDate,
-            streakDays: streakBefore(active, logicalDate),
+            streakDays: streakBefore(days.active, logicalDate),
             sameDifficultyDoneToday: await r.tasks.countCompletedOn(
               logicalDate,
               task.difficulty,
@@ -324,6 +328,9 @@ export function createTaskService(deps: TaskServiceDeps) {
           completedAt: now.toISOString(),
           completedDate: logicalDate,
         });
+
+        // `after_completion` series: the next instance appears the moment this one is finished.
+        const spawnedId = await spawnNextInstance(r, task, logicalDate);
 
         const totalBefore = await r.xp.totalProfileXp();
         if (breakdown.amount > 0) {
@@ -346,12 +353,7 @@ export function createTaskService(deps: TaskServiceDeps) {
         if (levelUp) for (const level of levelUp.levels) await r.xp.recordLevelUp(level, totalXp);
 
         // Keep the cached best streak up to date (it is only ever raised).
-        const withToday = new Map(counts);
-        withToday.set(logicalDate, (counts.get(logicalDate) ?? 0) + 1);
-        const streak = computeStreak(
-          activeDaysFromCounts(withToday, settings['streak.min_actions']),
-          logicalDate,
-        );
+        const streak = computeStreak(withExtraAction(days, logicalDate, settings), logicalDate);
         const profile = await r.profile.get();
         if (streak.best > profile.bestStreak) await r.profile.update({ bestStreak: streak.best });
 
@@ -375,12 +377,16 @@ export function createTaskService(deps: TaskServiceDeps) {
           levelUp,
           totalXp,
           allSubtasksDone,
+          spawnedId,
         };
       },
     );
 
     if (outcome.changed) {
       const { task } = outcome;
+      if (outcome.spawnedId) {
+        bus.emit({ type: 'task.created', taskId: outcome.spawnedId, parentTaskId: null });
+      }
       bus.emit({
         type: 'task.completed',
         taskId: id,
@@ -410,7 +416,7 @@ export function createTaskService(deps: TaskServiceDeps) {
         });
       }
     }
-    const { allSubtasksDone: _ignored, ...result } = outcome;
+    const { allSubtasksDone: _done, spawnedId: _spawned, ...result } = outcome;
     return result;
   }
 
@@ -436,21 +442,35 @@ export function createTaskService(deps: TaskServiceDeps) {
     id: string,
     restoreStatus: SettableStatus,
   ): Promise<UncompleteResult> {
-    const outcome = await repos.inTx(async (r): Promise<UncompleteResult> => {
-      const task = await requireTask(r, id);
-      if (task.status !== 'done') {
-        return { changed: false, task, xpReverted: 0, totalXp: await r.xp.totalProfileXp() };
-      }
-      await r.tasks.update(id, { status: restoreStatus, completedAt: null, completedDate: null });
-      const xpReverted = await r.xp.revertBySource('task', id);
-      return {
-        changed: true,
-        task: await requireTask(r, id),
-        xpReverted,
-        totalXp: await r.xp.totalProfileXp(),
-      };
-    });
+    const outcome = await repos.inTx(
+      async (r): Promise<UncompleteResult & { removedIds: string[] }> => {
+        const task = await requireTask(r, id);
+        if (task.status !== 'done') {
+          return {
+            changed: false,
+            task,
+            xpReverted: 0,
+            totalXp: await r.xp.totalProfileXp(),
+            removedIds: [],
+          };
+        }
+        await r.tasks.update(id, { status: restoreStatus, completedAt: null, completedDate: null });
+        const xpReverted = await r.xp.revertBySource('task', id);
+        // Re-opening an `after_completion` instance withdraws the follow-up it created.
+        const removedIds = task.completedAt
+          ? await retractNextInstance(r, task, task.completedAt)
+          : [];
+        return {
+          changed: true,
+          task: await requireTask(r, id),
+          xpReverted,
+          totalXp: await r.xp.totalProfileXp(),
+          removedIds,
+        };
+      },
+    );
     if (outcome.changed) {
+      for (const removed of outcome.removedIds) bus.emit({ type: 'task.deleted', taskId: removed });
       bus.emit({ type: 'task.uncompleted', taskId: id, xpReverted: outcome.xpReverted });
       if (outcome.xpReverted !== 0) {
         bus.emit({
@@ -461,7 +481,8 @@ export function createTaskService(deps: TaskServiceDeps) {
         });
       }
     }
-    return outcome;
+    const { removedIds: _removed, ...result } = outcome;
+    return result;
   }
 
   async function uncompleteTask(

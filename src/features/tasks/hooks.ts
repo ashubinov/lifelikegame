@@ -18,6 +18,8 @@ import {
 } from '@/domain/tasks/views';
 import type { LogicalDate } from '@/domain/time';
 import { PROGRESS_ROOT, TASKS_ROOT } from '@/services/queryInvalidation';
+import { getRecurrenceService } from './actions';
+import type { SeriesInfo } from './recurrenceService';
 import { useToday } from './useToday';
 
 export const taskKeys = {
@@ -25,6 +27,7 @@ export const taskKeys = {
   all: (filter: TaskFilter) => [TASKS_ROOT, 'all', filter] as const,
   detail: (id: string) => [TASKS_ROOT, 'detail', id] as const,
   tags: [TASKS_ROOT, 'tags'] as const,
+  series: (id: string) => [TASKS_ROOT, 'series', id] as const,
   xpBySource: (ids: readonly string[]) => [PROGRESS_ROOT, 'task-xp', ...ids] as const,
 };
 
@@ -135,4 +138,12 @@ export function useTaskXp(ids: readonly string[]): ReadonlyMap<string, number> {
     placeholderData: keepPreviousData,
   }).data;
   return data ?? new Map<string, number>();
+}
+
+/** The recurring series a task belongs to (as an instance or the template); `null` if none. */
+export function useTaskSeries(id: string): SeriesInfo | null | undefined {
+  return useQuery({
+    queryKey: taskKeys.series(id),
+    queryFn: () => getRecurrenceService().getSeries(id),
+  }).data;
 }

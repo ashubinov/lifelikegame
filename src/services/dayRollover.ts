@@ -4,13 +4,17 @@
  * `day_closures` row with a summary. The routine is idempotent — each day is closed once, in its
  * own transaction — so after the app was off for several days it simply catches up.
  *
- * Penalties (hard mode) and habit/streak finalisation join this routine in M3 and M9.
+ * Closing a day also finalises the streaks (a habit or the global streak that would break spends a
+ * freeze token, tokens are earned — features/habits/dayClose.ts), and a new day tops up the
+ * lazily materialised instances of recurring series. Penalties (hard mode) join in M9.
  */
 import type { Repositories } from '@/db/instance';
 import type { DaySummary } from '@/domain/gamification/events';
 import type { Settings } from '@/domain/settings/schema';
 import { closableDates, planRollover } from '@/domain/tasks/rollover';
 import { getLogicalDate, type Clock, type LogicalDate } from '@/domain/time';
+import { closeHabitsForDay } from '@/features/habits/dayClose';
+import { materializeAll } from '@/features/tasks/recurrenceOps';
 import type { DomainEventMap, EventBus } from './bus';
 
 export interface DayRolloverDeps {
@@ -34,6 +38,8 @@ export const ROLLOVER_CHECK_INTERVAL_MS = 60_000;
 export function createDayRollover(deps: DayRolloverDeps) {
   const { repos, clock, getSettings, timeZone, bus } = deps;
   let inFlight: Promise<RolloverReport> | null = null;
+  /** The day for which recurring series were last topped up. */
+  let materializedFor: LogicalDate | null = null;
 
   async function closeDay(date: LogicalDate): Promise<{ summary: DaySummary } | null> {
     const settings = getSettings();
@@ -44,11 +50,17 @@ export function createDayRollover(deps: DayRolloverDeps) {
       const moves = planRollover(rollable, date, settings['tasks.rollover']);
       await r.tasks.applyRollover(moves);
 
+      const habitClose = await closeHabitsForDay(r, date, settings);
+
       const summary: DaySummary = {
         tasksDone: await r.tasks.countDoneOn(date),
         xpEarned: await r.xp.profileXpOn(date),
         rolledOver: moves.length,
         penaltyXp: 0,
+        habitsDone: habitClose.habitsDone,
+        habitsFrozen: habitClose.habitsFrozen,
+        streakFrozen: habitClose.streakFrozen,
+        freezesEarned: habitClose.freezesEarned,
       };
       await r.closures.insert(date, summary);
       return { summary };
@@ -74,6 +86,17 @@ export function createDayRollover(deps: DayRolloverDeps) {
       if (!result) continue;
       report.closed.push(date);
       report.movedTasks += result.summary.rolledOver;
+    }
+
+    if (materializedFor !== today) {
+      // Look before opening a write transaction: most installations have no recurring series, and
+      // a needless `BEGIN IMMEDIATE` on every start would only add a chance to collide.
+      const hasSeries = (await repos.tasks.listTemplates()).length > 0;
+      const created = hasSeries
+        ? await repos.inTx((r) => materializeAll(r, today, settings['general.week_start']))
+        : 0;
+      materializedFor = today;
+      if (created > 0) bus.emit({ type: 'recurrence.materialized', created });
     }
     return report;
   }

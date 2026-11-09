@@ -82,3 +82,13 @@ What M1 ships and where it differs from the sketch above. Decisions with reasons
 - **Task detail.** A "Goal and milestone" section (top-level tasks only) with two linked selects. A task row shows its goal as a chip.
 - **Inbox** is unchanged: open, top-level, no date and no goal. A task whose goal was deleted is un-linked and can land there again.
 - **All tasks** has a Goal filter (any goal / no goal / one goal). Saved views from before M2 read as "any goal".
+
+## Implementation notes (M3: habits and recurring tasks)
+
+- **Habits on Today.** «Привычки на сегодня» sits between today's tasks and «Выполнено сегодня»: a checkbox per habit due today, a −/+ stepper for count and duration habits, the streak, and «2/3 на этой неделе» for weekly targets. See `features/habits.md`.
+- **Model.** A *template* is a hidden task row whose `recurrence` column holds the rule (JSON, `src/domain/recurrence.ts`: `freq`, `interval`, `byWeekday`, `byMonthDay`, `until`, `count`, `mode`, plus the bookkeeping field `generatedThrough`). *Instances* are ordinary tasks with `recurrence_parent_id` set (`source = 'recurrence'`, except the first one). Templates never appear in lists, goal statistics, the inbox or rollover.
+- **Making a task repeat** (task sheet → «Повторение» → «Повторять…»): the task itself stays where it is and becomes the first instance; a template is created next to it. A task without a date gets today. Subtasks cannot repeat.
+- **`fixed`.** The next 30 days of instances are created up front and topped up by `DayRollover` once per day and at start-up. `generatedThrough` makes this idempotent: a deleted or moved instance is never re-created, and a long absence does not create overdue copies of the missed days. A missed instance **stays on its day** (it is not carried over) and shows under «Просрочено», so a daily chore never piles up on today.
+- **`after_completion`.** One instance is open at a time. Finishing it creates the next one `interval` units after the day it was finished (weekday / month-day lists are ignored in this mode); re-opening it (or `Ctrl+Z`) withdraws the follow-up if nobody has touched it. This mode's instances roll over like any task.
+- **Only this one / all future.** Editing an instance changes only that instance. «Применить ко всем будущим» copies its title, description, priority, difficulty, XP override, estimate, time, block length, goal / milestone and tags onto the template and every open instance from its date on. Changing the rule replaces the untouched future instances from the new rule (the edited, started or finished ones stay). «Остановить повторение» removes the template and the untouched future instances. All three are undoable.
+- **Not copied.** Subtasks of an instance are not repeated.

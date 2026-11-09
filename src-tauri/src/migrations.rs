@@ -15,6 +15,7 @@ pub const DB_FILE: &str = "lifelikegame.db";
 const MIGRATIONS: &[(i64, &str, &str)] = &[
     (1, "init", include_str!("../migrations/0001_init.sql")),
     (2, "goals", include_str!("../migrations/0002_goals.sql")),
+    (3, "habits", include_str!("../migrations/0003_habits.sql")),
 ];
 
 pub fn all() -> Vec<Migration> {

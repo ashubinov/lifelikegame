@@ -27,6 +27,8 @@ const COLUMNS = {
   rolloverCount: 'rollover_count',
   sortOrder: 'sort_order',
   notePath: 'note_path',
+  recurrence: 'recurrence',
+  recurrenceParentId: 'recurrence_parent_id',
 } as const;
 
 export type TaskColumnPatch = {
@@ -49,6 +51,10 @@ export interface InsertTask {
   scheduledTime?: string | null;
   durationMinutes?: number | null;
   dueDate?: LogicalDate | null;
+  /** Raw recurrence JSON: set on a series template only. */
+  recurrence?: string | null;
+  /** The template an instance belongs to. */
+  recurrenceParentId?: string | null;
   source?: Task['source'];
   proposalId?: string | null;
   sortOrder: number;
@@ -156,8 +162,9 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
         `INSERT INTO tasks (
            id, parent_task_id, goal_id, milestone_id, title, description, status, priority,
            difficulty, xp_override, estimate_minutes, scheduled_date, scheduled_time,
-           duration_minutes, due_date, source, proposal_id, sort_order, created_at, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           duration_minutes, due_date, recurrence, recurrence_parent_id, source, proposal_id,
+           sort_order, created_at, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id,
           input.parentTaskId ?? null,
@@ -174,6 +181,8 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
           input.scheduledTime ?? null,
           input.durationMinutes ?? null,
           input.dueDate ?? null,
+          input.recurrence ?? null,
+          input.recurrenceParentId ?? null,
           input.source ?? 'user',
           input.proposalId ?? null,
           input.sortOrder,
@@ -257,6 +266,7 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
       const parents = await hydrate(
         `SELECT * FROM tasks
           WHERE parent_task_id IS NULL AND deleted_at IS NULL AND status IN ${OPEN}
+            AND recurrence IS NULL
           ORDER BY sort_order, created_at`,
         [],
       );
@@ -287,7 +297,7 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
       const parents = await hydrate(
         `SELECT * FROM tasks
           WHERE goal_id = ? AND parent_task_id IS NULL AND deleted_at IS NULL
-            AND status <> 'cancelled'
+            AND status <> 'cancelled' AND recurrence IS NULL
           ORDER BY sort_order, created_at`,
         [goalId],
       );
@@ -296,7 +306,7 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
 
     /** Top-level tasks matching the structured part of the filter (text and sorting are in JS). */
     async search(filter: TaskFilter): Promise<TaskNode[]> {
-      const where = ['parent_task_id IS NULL', 'deleted_at IS NULL'];
+      const where = ['parent_task_id IS NULL', 'deleted_at IS NULL', 'recurrence IS NULL'];
       const params: SqlParam[] = [];
       if (filter.status === 'open') where.push(`status IN ${OPEN}`);
       else if (filter.status !== 'all') {
@@ -412,13 +422,95 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
       return new Map(rows.map((row) => [row.date, row.n]));
     },
 
-    /** Open tasks planned for `date` or earlier (rollover candidates). */
+    /**
+     * Open tasks planned for `date` or earlier (rollover candidates). Instances of a *fixed*
+     * recurring series are left where they are: the next occurrence is already on the calendar,
+     * so carrying the missed one forward would only duplicate it. They stay under "Просрочено".
+     */
     async listRollable(date: LogicalDate): Promise<Task[]> {
       return hydrate(
         `SELECT * FROM tasks
           WHERE status IN ${OPEN} AND deleted_at IS NULL AND recurrence IS NULL
-            AND scheduled_date IS NOT NULL AND scheduled_date <= ?`,
+            AND scheduled_date IS NOT NULL AND scheduled_date <= ?
+            AND NOT EXISTS (
+              SELECT 1 FROM tasks p
+               WHERE p.id = tasks.recurrence_parent_id
+                 AND CASE WHEN json_valid(p.recurrence)
+                          THEN json_extract(p.recurrence, '$.mode') ELSE NULL END = 'fixed'
+            )`,
         [date],
+      );
+    },
+
+    // ---- Recurring series ---------------------------------------------------------------
+
+    /** Live series templates (never shown in task lists). */
+    async listTemplates(): Promise<Task[]> {
+      return hydrate(
+        `SELECT * FROM tasks
+          WHERE recurrence IS NOT NULL AND deleted_at IS NULL
+          ORDER BY created_at`,
+        [],
+      );
+    },
+
+    /** Live instances of a series, oldest first. */
+    async listInstances(templateId: string): Promise<Task[]> {
+      return hydrate(
+        `SELECT * FROM tasks
+          WHERE recurrence_parent_id = ? AND deleted_at IS NULL
+          ORDER BY scheduled_date, created_at`,
+        [templateId],
+      );
+    },
+
+    /** Instances ever created for a series, deleted ones included (`count` limits the series). */
+    async countInstances(templateId: string): Promise<number> {
+      const row = await db.selectOne(
+        'SELECT COUNT(*) AS n FROM tasks WHERE recurrence_parent_id = ?',
+        [templateId],
+        z.object({ n: z.number().int() }),
+      );
+      return row?.n ?? 0;
+    },
+
+    /** Dates that already carry a live instance of the series. */
+    async instanceDates(templateId: string): Promise<LogicalDate[]> {
+      const rows = await db.select(
+        `SELECT DISTINCT scheduled_date AS date FROM tasks
+          WHERE recurrence_parent_id = ? AND deleted_at IS NULL AND scheduled_date IS NOT NULL`,
+        [templateId],
+        z.object({ date: z.string() }),
+      );
+      return rows.map((row) => row.date);
+    },
+
+    // ---- Calendar ---------------------------------------------------------------------------
+
+    /** Top-level tasks planned in `[from, to]` (cancelled ones left out), for the calendar. */
+    async listScheduledBetween(
+      from: LogicalDate,
+      to: LogicalDate,
+      options: { includeDone?: boolean } = {},
+    ): Promise<Task[]> {
+      const statuses = options.includeDone ? "('todo', 'in_progress', 'done')" : OPEN;
+      return hydrate(
+        `SELECT * FROM tasks
+          WHERE parent_task_id IS NULL AND deleted_at IS NULL AND recurrence IS NULL
+            AND status IN ${statuses} AND scheduled_date >= ? AND scheduled_date <= ?
+          ORDER BY scheduled_date, scheduled_time, sort_order`,
+        [from, to],
+      );
+    },
+
+    /** Open top-level tasks whose deadline falls in `[from, to]` (the red flags). */
+    async listDueBetween(from: LogicalDate, to: LogicalDate): Promise<Task[]> {
+      return hydrate(
+        `SELECT * FROM tasks
+          WHERE parent_task_id IS NULL AND deleted_at IS NULL AND recurrence IS NULL
+            AND status IN ${OPEN} AND due_date >= ? AND due_date <= ?
+          ORDER BY due_date`,
+        [from, to],
       );
     },
 
@@ -435,7 +527,8 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
     /** Number of open top-level tasks (cheap sanity/perf probe). */
     async countOpen(): Promise<number> {
       const row = await db.selectOne(
-        `SELECT COUNT(*) AS n FROM tasks WHERE status IN ${OPEN} AND deleted_at IS NULL`,
+        `SELECT COUNT(*) AS n FROM tasks
+          WHERE status IN ${OPEN} AND deleted_at IS NULL AND recurrence IS NULL`,
         [],
         z.object({ n: z.number().int() }),
       );

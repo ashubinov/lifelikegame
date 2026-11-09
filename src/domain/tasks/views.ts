@@ -80,17 +80,21 @@ export interface DayGroup {
   tasks: TaskNode[];
 }
 
-/** The next `days` days after today, grouped by day. Days without tasks are left out. */
+/**
+ * The next `days` days after today, grouped by day. Days without tasks are left out. With
+ * `includeToday` the groups start on today itself (the calendar's agenda).
+ */
 export function groupUpcoming(
   open: readonly TaskNode[],
   today: LogicalDate,
   days = 14,
+  includeToday = false,
 ): DayGroup[] {
   const last = addDays(today, days);
   const groups = new Map<LogicalDate, TaskNode[]>();
   for (const task of open) {
     const date = task.scheduledDate;
-    if (date === null || date <= today || date > last) continue;
+    if (date === null || date > last || (includeToday ? date < today : date <= today)) continue;
     const list = groups.get(date) ?? [];
     list.push(task);
     groups.set(date, list);
@@ -111,6 +115,26 @@ export function groupUpcoming(
 /** Open tasks with no date and no goal, newest first. */
 export function buildInbox(open: readonly TaskNode[]): TaskNode[] {
   return open.filter(isInbox).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/**
+ * The calendar's "Unscheduled" list: open top-level tasks without a date (inbox and goal tasks),
+ * oldest first so the longest-waiting ones are at the top.
+ */
+export function buildUnscheduled(open: readonly TaskNode[]): TaskNode[] {
+  return open
+    .filter(
+      (task) =>
+        task.scheduledDate === null && task.parentTaskId === null && task.recurrence === null,
+    )
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+/** Open tasks planned for one day that have no time yet (the day view's time-blocking backlog). */
+export function untimedOn(open: readonly TaskNode[], date: LogicalDate): TaskNode[] {
+  return open
+    .filter((task) => task.scheduledDate === date && task.scheduledTime === null)
+    .sort(bySortOrder);
 }
 
 /** Counts the sidebar badge shows: what is still to do today (overdue included). */

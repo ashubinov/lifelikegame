@@ -43,6 +43,16 @@ export function createDayClosuresRepo(db: DbExecutor, clock: Clock) {
       return result.rowsAffected > 0;
     },
 
+    /** Days whose global streak was protected by a freeze token (they count as active). */
+    async frozenDates(): Promise<LogicalDate[]> {
+      const rows = await db.select(
+        `SELECT date FROM day_closures WHERE json_extract(summary, '$.streakFrozen') = 1`,
+        [],
+        z.object({ date: z.string() }),
+      );
+      return rows.map((row) => row.date);
+    },
+
     async list(limit = 100): Promise<DayClosure[]> {
       const rows = await db.select(
         'SELECT * FROM day_closures ORDER BY date DESC LIMIT ?',

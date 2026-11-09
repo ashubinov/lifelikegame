@@ -1,0 +1,40 @@
+{
+  "title": "Calendar",
+  "toolbar": {
+    "prev": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "habits": "Habits",
+    "view": "Calendar view",
+    "unscheduled": "Unscheduled list"
+  },
+  "view": {
+    "week": "Week",
+    "month": "Month",
+    "day": "Day",
+    "agenda": "Agenda"
+  },
+  "event": {
+    "complete": "Complete “{{title}}”",
+    "reopen": "Reopen “{{title}}”"
+  },
+  "unscheduled": {
+    "title": "Unscheduled",
+    "hint": "Drag a task onto the grid to give it a day and a time.",
+    "undated": "No date",
+    "untimed": "Planned for the day, no time",
+    "empty": "Every task is already planned."
+  },
+  "agenda": {
+    "subtitle": "The next 30 days",
+    "empty_title": "The next 30 days are free",
+    "empty_hint": "Plan a task for Today or drag one onto the calendar."
+  },
+  "quick_add": {
+    "title": "New task",
+    "name": "Task name",
+    "placeholder": "What needs doing?",
+    "create": "Create"
+  },
+  "resize_hint": "Drag the right border of a day to change the column width. Double-click a border to fit the window."
+}

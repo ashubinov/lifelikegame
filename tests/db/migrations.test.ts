@@ -119,6 +119,7 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     'active',
     'source',
     'proposal_id',
+    'start_date', // added by 0003_habits
     'sort_order',
     'created_at',
     'updated_at',
@@ -507,6 +508,38 @@ describe('0002_goals migration', () => {
     raw.prepare("DELETE FROM goals WHERE id = 'g'").run();
     expect(raw.prepare('SELECT COUNT(*) AS n FROM milestones').get()).toEqual({ n: 0 });
     expect(raw.prepare('SELECT COUNT(*) AS n FROM goal_metric_logs').get()).toEqual({ n: 0 });
+  });
+});
+
+describe('0003_habits migration', () => {
+  it('adds a nullable habits.start_date and keeps existing habits valid', () => {
+    const { raw } = createTestDb({ migrate: false });
+    applyMigrations(raw, 2);
+    raw.prepare("INSERT INTO habits (id, title) VALUES ('old', 'Existing habit')").run();
+    const third = loadMigrationFiles().find((file) => file.version === 3);
+    raw.exec('BEGIN');
+    raw.exec(third?.sql ?? '');
+    raw.exec('COMMIT');
+    expect(raw.prepare("SELECT start_date FROM habits WHERE id = 'old'").get()).toEqual({
+      start_date: null,
+    });
+    raw.prepare("UPDATE habits SET start_date = '2026-11-01' WHERE id = 'old'").run();
+    expect(raw.prepare("SELECT start_date FROM habits WHERE id = 'old'").get()).toEqual({
+      start_date: '2026-11-01',
+    });
+  });
+
+  it('keeps one log per habit and day', () => {
+    const { raw } = createTestDb();
+    raw.prepare("INSERT INTO habits (id, title) VALUES ('h', 'x')").run();
+    raw
+      .prepare("INSERT INTO habit_logs (id, habit_id, date) VALUES ('a', 'h', '2026-11-07')")
+      .run();
+    expect(() =>
+      raw
+        .prepare("INSERT INTO habit_logs (id, habit_id, date) VALUES ('b', 'h', '2026-11-07')")
+        .run(),
+    ).toThrow(/UNIQUE/);
   });
 });
 

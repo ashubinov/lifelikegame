@@ -132,3 +132,41 @@ describe('settingsRepo.reset', () => {
     await repo.reset();
   });
 });
+
+describe('settings writes are single statements', () => {
+  it('never open a transaction (nothing depends on the pool keeping a connection)', async () => {
+    const statements: string[] = [];
+    const spyDb = createTestDb({
+      wrapDriver: (driver) => ({
+        select: (sql, params) => driver.select(sql, params),
+        execute: (sql, params) => {
+          statements.push(sql.trim().split(/\s+/)[0] ?? '');
+          return driver.execute(sql, params);
+        },
+      }),
+    });
+    const spied = createSettingsRepo(spyDb.db, clock);
+
+    await spied.setMany({ 'appearance.theme_id': 'paper', 'appearance.mode': 'light' });
+    await spied.set('general.day_start_hour', 6);
+    await spied.reset('general.day_start_hour', 'appearance.mode');
+
+    expect(statements).toEqual(['INSERT', 'INSERT', 'DELETE']);
+    const rows = spyDb.raw.prepare('SELECT key FROM settings ORDER BY key').all();
+    expect(rows).toEqual([{ key: 'appearance.theme_id' }]);
+  });
+
+  it('write several keys at once with one timestamp and replace existing values', async () => {
+    await repo.set('appearance.theme_id', 'graphite');
+    clock.advanceMinutes(5);
+    await repo.setMany({ 'appearance.theme_id': 'paper', 'general.day_start_hour': 5 });
+    expect(stored('appearance.theme_id')).toMatchObject({
+      value: '"paper"',
+      updated_at: '2026-11-07T10:05:00.000Z',
+    });
+    expect(stored('general.day_start_hour')).toMatchObject({
+      value: '5',
+      updated_at: '2026-11-07T10:05:00.000Z',
+    });
+  });
+});

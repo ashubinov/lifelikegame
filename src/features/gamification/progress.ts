@@ -4,17 +4,13 @@
  */
 import type { TxRepositories } from '@/db/instance';
 import { getLevelInfo, type LevelInfo } from '@/domain/gamification/levels';
-import {
-  activeDaysFromCounts,
-  computeStreak,
-  streakBefore,
-  type StreakInfo,
-} from '@/domain/gamification/streak';
+import { computeStreak, streakBefore, type StreakInfo } from '@/domain/gamification/streak';
 import { computeTaskXp } from '@/domain/gamification/xp';
 import type { Settings } from '@/domain/settings/schema';
 import type { Difficulty, Task } from '@/domain/tasks/types';
 import type { LogicalDate } from '@/domain/time';
 import { levelCurveFromSettings, xpRulesFromSettings } from './rules';
+import { loadActiveDays } from './streakData';
 
 export interface Progress {
   totalXp: number;
@@ -27,21 +23,21 @@ export interface Progress {
   doneTodayByDifficulty: Partial<Record<Difficulty, number>>;
 }
 
-type ProgressRepos = Pick<TxRepositories, 'xp' | 'tasks'>;
+type ProgressRepos = Pick<TxRepositories, 'xp' | 'tasks' | 'habits' | 'closures'>;
 
 export async function loadProgress(
   repos: ProgressRepos,
   settings: Settings,
   today: LogicalDate,
 ): Promise<Progress> {
-  const [totalXp, xpToday, highest, counts, byDifficulty] = await Promise.all([
+  const [totalXp, xpToday, highest, days, byDifficulty] = await Promise.all([
     repos.xp.totalProfileXp(),
     repos.xp.profileXpOn(today),
     repos.xp.highestLevelReached(),
-    repos.tasks.completedCountsByDate(),
+    loadActiveDays(repos, settings),
     repos.tasks.countDoneByDifficultyOn(today),
   ]);
-  const active = activeDaysFromCounts(counts, settings['streak.min_actions']);
+  const { active } = days;
   return {
     totalXp,
     xpToday,

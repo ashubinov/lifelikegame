@@ -57,17 +57,24 @@ export function createSettingsRepo(db: DbClient, clock: Clock) {
         .filter((key) => patch[key] !== undefined)
         .map((key) => [key, assertSettingValue(key, patch[key])] as const);
       if (entries.length === 0) return;
-      await db.transaction(async (tx) => {
-        for (const [key, value] of entries) await upsert(tx, key, value);
-      });
+      // ONE statement: SQLite applies it atomically, so no BEGIN … COMMIT (and no dependence on the
+      // SQL plugin's pool handing every statement of a transaction to the same connection).
+      const at = clock.now().toISOString();
+      const rows = entries.map(() => '(?, ?, ?)').join(', ');
+      await db.execute(
+        `INSERT INTO settings (key, value, updated_at) VALUES ${rows}
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        entries.flatMap(([key, value]) => [key, JSON.stringify(value), at]),
+      );
     },
 
     /** Removes the stored value so the key falls back to its default. */
     async reset(...keys: SettingKey[]): Promise<void> {
       if (keys.length === 0) return;
-      await db.transaction(async (tx) => {
-        for (const key of keys) await tx.execute('DELETE FROM settings WHERE key = ?', [key]);
-      });
+      await db.execute(
+        `DELETE FROM settings WHERE key IN (${keys.map(() => '?').join(', ')})`,
+        keys,
+      );
     },
   };
 }

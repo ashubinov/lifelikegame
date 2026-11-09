@@ -1,5 +1,5 @@
 import Database from '@tauri-apps/plugin-sql';
-import type { SqlDriver } from './client';
+import { clearOrphanedTransactions, type SqlDriver } from './client';
 
 /** Connection string registered with the Rust-side migrations (src-tauri/src/migrations.rs). */
 export const DB_URL = 'sqlite:lifelikegame.db';
@@ -11,7 +11,7 @@ export const DB_URL = 'sqlite:lifelikegame.db';
  */
 export async function openTauriDriver(url: string = DB_URL): Promise<SqlDriver> {
   const db = await Database.load(url);
-  return {
+  const driver: SqlDriver = {
     select: (sql, params) => db.select<unknown[]>(sql, [...params]),
     execute: async (sql, params) => {
       const result = await db.execute(sql, [...params]);
@@ -21,4 +21,7 @@ export async function openTauriDriver(url: string = DB_URL): Promise<SqlDriver> 
       await db.close();
     },
   };
+  // A reloaded page may have left a transaction open on a pooled connection; start clean.
+  await clearOrphanedTransactions(driver);
+  return driver;
 }
