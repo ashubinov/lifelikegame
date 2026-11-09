@@ -19,8 +19,9 @@ describe('profileRepo.get', () => {
     expect(profile).toMatchObject({
       displayName: '',
       avatarPath: null,
-      avatarFrameId: null,
-      titleId: null,
+      // Migration 0004 equips the thinnest frame and the first title for a new player.
+      avatarFrameId: 'frame.thin',
+      titleId: 'title.novice',
       bio: null,
       showcaseAchievementIds: [],
       freezeTokens: 0,
@@ -103,11 +104,9 @@ describe('profileRepo.update', () => {
   });
 
   it('accepts a real cosmetic as the frame', async () => {
-    t.raw
-      .prepare(
-        "INSERT INTO cosmetics (id, type, key, name) VALUES ('c1', 'frame', 'frame.thin', 'frame.thin')",
-      )
-      .run();
-    expect((await repo.update({ avatarFrameId: 'c1' })).avatarFrameId).toBe('c1');
+    // The catalogue is seeded by migration 0004.
+    expect((await repo.update({ avatarFrameId: 'frame.double' })).avatarFrameId).toBe(
+      'frame.double',
+    );
   });
 });

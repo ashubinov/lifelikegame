@@ -2,6 +2,7 @@ import { useEffect, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
+import { useCosmeticName } from '../../profile/hooks';
 import { useSetting } from '../../settings/hooks';
 import { useLevelUpStore } from '../levelUpStore';
 
@@ -15,6 +16,7 @@ export const LEVEL_UP_AUTO_DISMISS_MS = 4000;
  */
 export function LevelUpOverlay(): ReactElement {
   const { t } = useTranslation('gamification');
+  const cosmeticName = useCosmeticName();
   const celebration = useSetting('appearance.celebration');
   const current = useLevelUpStore((state) => state.queue[0]);
   const dismiss = useLevelUpStore((state) => state.dismiss);
@@ -65,7 +67,7 @@ export function LevelUpOverlay(): ReactElement {
               <p className="mb-1 text-text-faint">{t('level_up.unlocked')}</p>
               <ul>
                 {current.cosmeticIds.map((id) => (
-                  <li key={id}>{id}</li>
+                  <li key={id}>{cosmeticName(id)}</li>
                 ))}
               </ul>
             </div>

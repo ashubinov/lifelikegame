@@ -4,7 +4,8 @@
  *
  * Roots: `['tasks', …]` for task lists/details (and the calendar), `['goals', …]` for goals,
  * milestones and areas, `['habits', …]` for habits and their logs, `['skills', …]` for skill trees
- * and their XP, `['progress', …]` for XP, level and streak. A goal's progress is derived from its
+ * and their XP, `['progress', …]` for XP, level and streak, `['achievements', …]` for achievements and cosmetics,
+ * `['profile']` for the profile row. A goal's progress is derived from its
  * tasks, so every task event makes the goal queries stale too (and a skill lists its tasks).
  */
 import type { QueryClient } from '@tanstack/react-query';
@@ -15,6 +16,8 @@ export const GOALS_ROOT = 'goals';
 export const PROGRESS_ROOT = 'progress';
 export const HABITS_ROOT = 'habits';
 export const SKILLS_ROOT = 'skills';
+export const ACHIEVEMENTS_ROOT = 'achievements';
+export const PROFILE_ROOT = 'profile';
 
 /** Which query roots an event makes stale. */
 export function rootsFor(type: DomainEvent['type']): readonly string[] {
@@ -76,6 +79,14 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
     case 'xp.reverted':
     case 'level.up':
       return [PROGRESS_ROOT, SKILLS_ROOT];
+    case 'achievement.unlocked':
+    case 'achievements.changed':
+    case 'cosmetics.unlocked':
+    case 'cosmetics.changed':
+      // The profile shows the showcase, the equipped frame and the lifetime stats.
+      return [ACHIEVEMENTS_ROOT, PROFILE_ROOT, PROGRESS_ROOT];
+    case 'profile.changed':
+      return [PROFILE_ROOT, ACHIEVEMENTS_ROOT];
     default:
       return [];
   }

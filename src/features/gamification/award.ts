@@ -4,6 +4,7 @@
  * so every source of XP stays consistent with docs/04-gamification.md §2.
  */
 import type { TxRepositories } from '@/db/instance';
+import { cosmeticsUnlockedByLevels } from '@/domain/cosmetics/catalog';
 import { detectLevelUp, type LevelUp } from '@/domain/gamification/levels';
 import type { XpReason } from '@/domain/gamification/events';
 import type { Settings } from '@/domain/settings/schema';
@@ -80,7 +81,9 @@ export function announceAward(
       from: result.levelUp.from,
       to: result.levelUp.to,
       totalXp: result.totalXp,
-      cosmeticIds: [],
+      cosmeticIds: cosmeticsUnlockedByLevels(result.levelUp.from, result.levelUp.to).map(
+        (cosmetic) => cosmetic.id,
+      ),
     });
   }
 }

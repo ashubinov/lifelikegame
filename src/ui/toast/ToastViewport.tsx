@@ -39,6 +39,7 @@ function ToastCard({ item }: { item: ToastItem }): ReactElement {
         item.kind === 'error' ? 'border-danger' : 'border-border',
       )}
     >
+      {item.icon ? <span className="shrink-0">{item.icon}</span> : null}
       {item.kind === 'success' ? (
         <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-success" />
       ) : null}

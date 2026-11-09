@@ -4,9 +4,12 @@
  */
 import type { Clock } from '@/domain/time';
 import { createDbClient, type DbClient, type DbExecutor } from './client';
+import { createAchievementsRepo, type AchievementsRepo } from './repositories/achievementsRepo';
 import { createActivityRepo, type ActivityRepo } from './repositories/activityRepo';
 import { createAreasRepo, type AreasRepo } from './repositories/areasRepo';
+import { createCosmeticsRepo, type CosmeticsRepo } from './repositories/cosmeticsRepo';
 import { createDayClosuresRepo, type DayClosuresRepo } from './repositories/dayClosuresRepo';
+import { createFactsRepo, type FactsRepo } from './repositories/factsRepo';
 import { createGoalsRepo, type GoalsRepo } from './repositories/goalsRepo';
 import { createHabitsRepo, type HabitsRepo } from './repositories/habitsRepo';
 import { createProfileRepo, type ProfileRepo } from './repositories/profileRepo';
@@ -27,6 +30,9 @@ export interface TxRepositories {
   closures: DayClosuresRepo;
   activity: ActivityRepo;
   profile: ProfileRepo;
+  achievements: AchievementsRepo;
+  cosmetics: CosmeticsRepo;
+  facts: FactsRepo;
 }
 
 export interface Repositories extends TxRepositories {
@@ -50,6 +56,9 @@ function createTxRepositories(executor: DbExecutor, clock: Clock): TxRepositorie
     closures: createDayClosuresRepo(executor, clock),
     activity: createActivityRepo(executor, clock),
     profile: createProfileRepo(executor, clock),
+    achievements: createAchievementsRepo(executor, clock),
+    cosmetics: createCosmeticsRepo(executor, clock),
+    facts: createFactsRepo(executor),
   };
 }
 

@@ -1,0 +1,284 @@
+{
+  "title": "Достижения",
+  "header": {
+    "unlocked": "Открыто {{unlocked}} из {{total}}",
+    "completion": "Выполнено {{percent}} %",
+    "rarest": "Самое редкое: {{title}}",
+    "rarest_none": "Редких пока нет"
+  },
+  "tabs": {
+    "all": "Все",
+    "unlocked": "Открытые",
+    "in_progress": "В процессе",
+    "locked": "Закрытые"
+  },
+  "filters": {
+    "category": "Категория",
+    "rarity": "Редкость",
+    "source": "Источник",
+    "link": "Связь",
+    "all_categories": "Все категории",
+    "all_rarities": "Любая редкость",
+    "all_sources": "Все источники",
+    "any_link": "Любая цель или навык"
+  },
+  "source": {
+    "builtin": "Встроенные",
+    "user": "Мои",
+    "ai": "От ИИ"
+  },
+  "rarity": {
+    "common": "Обычное",
+    "uncommon": "Необычное",
+    "rare": "Редкое",
+    "epic": "Эпическое",
+    "legendary": "Легендарное"
+  },
+  "category": {
+    "tasks": "Задачи",
+    "habits": "Привычки",
+    "goals": "Цели",
+    "skills": "Навыки",
+    "streaks": "Серии",
+    "notes": "Заметки",
+    "focus": "Фокус",
+    "reviews": "Обзоры",
+    "meta": "Прогресс",
+    "custom": "Свои"
+  },
+  "card": {
+    "hidden_title": "???",
+    "hidden_description": "Скрытое достижение",
+    "unlocked_on": "Открыто {{date}}",
+    "progress": "{{current}} / {{target}}",
+    "progress_percent": "{{percent}} %",
+    "pin": "Закрепить в витрине",
+    "unpin": "Открепить",
+    "pinned": "В витрине",
+    "mark_achieved": "Отметить достигнутым",
+    "xp": "+{{xp}} XP",
+    "reward": "Награда: {{name}}",
+    "edit": "Изменить",
+    "delete": "Удалить",
+    "manual": "Отмечается вручную",
+    "menu": "Действия с достижением"
+  },
+  "new": "Новое достижение",
+  "ai_suggest": "ИИ: предложить достижения",
+  "ai_soon": "Появится вместе с ИИ-агентом",
+  "empty": {
+    "none": "Достижений пока нет.",
+    "filtered": "По этим фильтрам ничего не найдено."
+  },
+  "toast": {
+    "single": "Достижение получено",
+    "single_description": "{{title}} · {{xp}} XP",
+    "grouped_one": "Получено {{count}} достижение",
+    "grouped_few": "Получено {{count}} достижения",
+    "grouped_many": "Получено {{count}} достижений",
+    "grouped_other": "Получено {{count}} достижения",
+    "grouped_description": "Откройте галерею, чтобы посмотреть.",
+    "open": "Открыть"
+  },
+  "deleted": "Достижение «{{title}}» удалено",
+  "errors": {
+    "not_found": "Достижение не найдено.",
+    "builtin_locked": "Встроенные достижения нельзя менять или удалять.",
+    "showcase_full": "В витрине помещается не больше шести достижений.",
+    "not_unlocked": "Закрепить можно только открытое достижение.",
+    "not_manual": "Отметить вручную можно только закрытое достижение «вручную»."
+  },
+  "editor": {
+    "title_new": "Новое достижение",
+    "title_edit": "Изменить достижение",
+    "name": "Название",
+    "description": "Описание",
+    "icon": "Значок",
+    "rarity": "Редкость",
+    "category": "Категория",
+    "xp": "Награда, XP",
+    "xp_hint": "По умолчанию — как у этой редкости в настройках.",
+    "hidden": "Скрытое",
+    "hidden_hint": "Показывается как «???», пока не открыто.",
+    "goal": "Связанная цель",
+    "skill": "Связанный навык",
+    "no_link": "Нет",
+    "criteria": "Условие",
+    "preview": "Сейчас",
+    "preview_met": "Условие уже выполнено — достижение откроется сразу после сохранения.",
+    "preview_manual": "Вы отметите это достижение вручную.",
+    "preview_progress": "Прогресс: {{current}} / {{target}}",
+    "preview_percent": "Прогресс: {{percent}} %",
+    "preview_failed": "Не удалось посчитать прогресс.",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "invalid": "Заполните название и проверьте условие.",
+    "icon_picker": "Выбор значка"
+  },
+  "builder": {
+    "type": "Тип условия",
+    "add_condition": "Добавить условие",
+    "add_group": "Добавить группу",
+    "remove": "Убрать условие",
+    "nested_limit": "Глубже вкладывать нельзя.",
+    "group_all": "Должны выполниться все:",
+    "group_any": "Достаточно любого:",
+    "metric": "Показатель",
+    "threshold": "Не меньше",
+    "window": "Период",
+    "window_none": "За всё время",
+    "window_days": "Последние N дней",
+    "window_day": "Сегодня",
+    "window_week": "Эта неделя",
+    "window_month": "Этот месяц",
+    "days": "Дней",
+    "filter": "Уточнение",
+    "filter_goal": "Цель",
+    "filter_skill": "Навык",
+    "filter_tree": "Дерево навыков",
+    "filter_area": "Сфера",
+    "filter_tag": "Тег",
+    "filter_difficulty": "Сложность",
+    "filter_habit": "Привычка",
+    "filter_type": "Вид обзора",
+    "any_value": "Любой",
+    "streak_scope": "Чья серия",
+    "scope_global": "Общая серия дней",
+    "scope_any_habit": "Любая привычка",
+    "scope_habit": "Конкретная привычка",
+    "streak_which": "Какая серия",
+    "which_best": "Рекордная",
+    "which_current": "Текущая",
+    "skill": "Навык",
+    "tree": "Дерево навыков",
+    "mastered_target": "Что освоить",
+    "mastered_skill": "Один навык",
+    "mastered_tree_n": "Несколько навыков дерева",
+    "mastered_tree_all": "Все навыки дерева",
+    "count": "Сколько навыков",
+    "goal_any": "Любая цель",
+    "goal_specific": "Конкретная цель",
+    "goal_size": "Размер цели",
+    "milestone": "Этап",
+    "pick": "Выберите…",
+    "manual_note": "Достижение откроется, когда вы нажмёте «Отметить достигнутым»."
+  },
+  "criteria": {
+    "metric": "Показатель достиг порога",
+    "streak": "Серия",
+    "level": "Уровень профиля",
+    "skill_level": "Уровень навыка",
+    "skill_mastered": "Навык или дерево освоено",
+    "goal_completed": "Цель завершена",
+    "milestone_completed": "Этап завершён",
+    "all": "Все условия (И)",
+    "any": "Любое условие (ИЛИ)",
+    "manual": "Вручную"
+  },
+  "metric": {
+    "tasks_completed": "Выполнено задач",
+    "tasks_completed_on_time": "Выполнено задач в срок",
+    "tasks_completed_hard_plus": "Выполнено сложных задач (hard и epic)",
+    "habit_logs_done": "Отметок привычек",
+    "focus_minutes": "Минут в режиме фокуса",
+    "focus_sessions_completed": "Завершённых сессий фокуса",
+    "notes_created": "Создано заметок",
+    "note_words_written": "Слов в заметках",
+    "reviews_done": "Проведено обзоров",
+    "goals_completed": "Завершено целей",
+    "milestones_completed": "Завершено этапов",
+    "xp_total": "Всего XP",
+    "xp_in_window": "XP за период",
+    "active_days": "Активных дней",
+    "perfect_days": "Идеальных дней",
+    "early_tasks": "Задач, выполненных до 9:00",
+    "late_tasks": "Задач, выполненных с 23:00 до начала дня",
+    "skills_leveled": "Суммарный уровень навыков",
+    "ai_proposals_applied": "Принято предложений ИИ",
+    "skills_mastered": "Освоено навыков",
+    "trees_completed": "Полностью освоено деревьев",
+    "comebacks": "Возвращений после сорванной серии"
+  },
+  "ach": {
+    "first_task": { "title": "Первый шаг", "description": "Выполните первую задачу." },
+    "tasks_10": { "title": "Разгон", "description": "Выполните 10 задач." },
+    "tasks_100": { "title": "Сотня", "description": "Выполните 100 задач." },
+    "tasks_500": { "title": "Пятьсот", "description": "Выполните 500 задач." },
+    "tasks_1000": { "title": "Тысяча дел", "description": "Выполните 1000 задач." },
+    "hard_worker": {
+      "title": "Трудяга",
+      "description": "Выполните 50 сложных задач (hard и epic)."
+    },
+    "on_time_50": { "title": "Всегда вовремя", "description": "Закройте 50 задач в срок." },
+    "perfect_day": {
+      "title": "Идеальный день",
+      "description": "Выполните все запланированные на день задачи (их должно быть не меньше трёх)."
+    },
+    "perfect_week": {
+      "title": "Идеальная неделя",
+      "description": "Семь идеальных дней за одну неделю."
+    },
+    "marathon_week": {
+      "title": "Марафон недели",
+      "description": "Выполните 50 задач за одну неделю."
+    },
+    "early_bird": { "title": "Ранняя пташка", "description": "Выполните 20 задач до 9 утра." },
+    "night_owl": {
+      "title": "Сова",
+      "description": "Выполните 20 задач поздним вечером или ночью."
+    },
+    "streak_7": { "title": "Неделя без пропусков", "description": "Серия активных дней — 7." },
+    "streak_30": { "title": "Месяц в ритме", "description": "Серия активных дней — 30." },
+    "streak_100": { "title": "Сто дней", "description": "Серия активных дней — 100." },
+    "streak_365": { "title": "Целый год", "description": "Серия активных дней — 365." },
+    "comeback": {
+      "title": "Возвращение",
+      "description": "Соберите серию из 3 дней после потерянной серии в 7 дней и больше."
+    },
+    "habit_first": { "title": "Первая привычка", "description": "Отметьте привычку впервые." },
+    "habits_100": { "title": "Втягиваюсь", "description": "Сделайте 100 отметок привычек." },
+    "habits_500": { "title": "На автомате", "description": "Сделайте 500 отметок привычек." },
+    "habit_master": { "title": "Мастер привычки", "description": "Серия одной привычки — 66." },
+    "first_milestone": { "title": "Первая веха", "description": "Завершите этап цели." },
+    "milestones_10": { "title": "Десять вех", "description": "Завершите 10 этапов." },
+    "first_goal": { "title": "Цель достигнута", "description": "Завершите свою первую цель." },
+    "goals_5": { "title": "Пять целей", "description": "Завершите 5 целей." },
+    "goal_epic": {
+      "title": "Эпическое свершение",
+      "description": "Завершите цель размера «эпическая»."
+    },
+    "level_5": { "title": "Уровень 5", "description": "Достигните 5 уровня." },
+    "level_10": { "title": "Уровень 10", "description": "Достигните 10 уровня." },
+    "level_25": { "title": "Уровень 25", "description": "Достигните 25 уровня." },
+    "level_50": { "title": "Уровень 50", "description": "Достигните 50 уровня." },
+    "first_skill_level": {
+      "title": "Первый рост",
+      "description": "Поднимите любой навык на уровень."
+    },
+    "skill_master": {
+      "title": "Мастер навыка",
+      "description": "Освойте навык до максимального уровня."
+    },
+    "tree_complete": {
+      "title": "Древо познано",
+      "description": "Освойте все навыки одного дерева."
+    },
+    "writer_10": { "title": "Автор", "description": "Создайте 10 заметок." },
+    "writer_10k_words": {
+      "title": "Десять тысяч слов",
+      "description": "Напишите 10 000 слов в заметках."
+    },
+    "deep_focus": {
+      "title": "Глубокий фокус",
+      "description": "Проведите 600 минут в режиме фокуса."
+    },
+    "reflective": { "title": "Рефлексия", "description": "Проведите 4 недельных обзора." },
+    "ai_partner": { "title": "Союзник ИИ", "description": "Примите 5 предложений ИИ-агента." },
+    "xp_1000": { "title": "Тысяча опыта", "description": "Наберите 1000 XP." },
+    "xp_10000": { "title": "Десять тысяч опыта", "description": "Наберите 10 000 XP." },
+    "active_days_30": {
+      "title": "Тридцать активных дней",
+      "description": "Проведите 30 дней, в которые вы что-то сделали."
+    }
+  }
+}

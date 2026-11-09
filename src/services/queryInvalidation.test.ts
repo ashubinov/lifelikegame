@@ -7,9 +7,23 @@ import {
   rootsFor,
   SKILLS_ROOT,
   TASKS_ROOT,
+  ACHIEVEMENTS_ROOT,
+  PROFILE_ROOT,
 } from './queryInvalidation';
 
 describe('rootsFor', () => {
+  it('achievements, cosmetics and profile changes refresh the achievement and profile queries', () => {
+    for (const type of [
+      'achievement.unlocked',
+      'achievements.changed',
+      'cosmetics.unlocked',
+      'cosmetics.changed',
+    ] as const) {
+      expect(rootsFor(type)).toEqual([ACHIEVEMENTS_ROOT, PROFILE_ROOT, PROGRESS_ROOT]);
+    }
+    expect(rootsFor('profile.changed')).toEqual([PROFILE_ROOT, ACHIEVEMENTS_ROOT]);
+  });
+
   it('a task change makes goal progress stale too (it is derived from tasks)', () => {
     expect(rootsFor('task.created')).toEqual([TASKS_ROOT, GOALS_ROOT, SKILLS_ROOT]);
     expect(rootsFor('task.completed')).toEqual([

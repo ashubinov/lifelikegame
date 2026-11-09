@@ -254,7 +254,11 @@
     "kind_skill_edge_edited": "изменение зависимости",
     "kind_skill_edge_removed": "удаление зависимости",
     "kind_skill_resource": "отметку материала",
-    "kind_skill_links": "связь с навыками"
+    "kind_skill_links": "связь с навыками",
+    "kind_achievement_created": "создание достижения",
+    "kind_achievement_edited": "изменение достижения",
+    "kind_achievement_deleted": "удаление достижения",
+    "kind_achievement_restored": "восстановление достижения"
   },
   "confirm_delete": {
     "title": "Удалить задачу?",

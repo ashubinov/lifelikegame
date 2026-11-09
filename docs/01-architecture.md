@@ -25,6 +25,7 @@ The Rust side is a **thin native host**. Business logic lives in TypeScript so t
 - the plugin registration, tray, window behaviour, and single instance;
 - `secrets_*` commands (keyring);
 - `vault_*` commands that need a native file watcher (the `notify` crate), if `tauri-plugin-fs` watch is not enough;
+- `avatar_save` / `avatar_read` / `avatar_delete` (M5): store and return avatar bytes in `assets/avatars/` by bare, validated file name;
 - `backup_*` commands (copying the DB with the SQLite online backup API or `VACUUM INTO`, zipping);
 - the embedded SQL migrations.
 
@@ -50,7 +51,7 @@ UI effects (toasts, level-up overlay, sounds) **subscribe to the bus**. They are
 ## 3. Event bus
 - `src/services/bus.ts`: a small typed emitter (`mitt` or hand-written) with a discriminated union `DomainEvent`.
 - Events are also appended to an `activity_log` table (type, payload JSON, timestamp). That table feeds the Stats screen and the achievement engine.
-- The achievement engine (`src/services/achievements.ts`) listens to events, recomputes the affected metrics, and calls the pure evaluator `domain/achievements/evaluate.ts`.
+- The achievement engine (`src/services/achievements.ts`) listens to events, recomputes the affected metrics (`features/achievements/measure.ts`), and calls the pure evaluator `domain/achievements/evaluate.ts`. It emits `achievement.unlocked`, `cosmetics.unlocked`, `achievements.changed`; profile edits emit `profile.changed`.
 
 ## 4. Data storage
 

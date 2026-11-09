@@ -6,6 +6,8 @@ import {
   type AnyRoute,
 } from '@tanstack/react-router';
 import { NAV_ITEM_IDS, type NavItemId } from '@/domain/nav';
+import { AchievementsPage } from '@/features/achievements/components/AchievementsPage';
+import { ProfilePage } from '@/features/profile/components/ProfilePage';
 import { GoalDetailPage } from '@/features/goals/components/GoalDetailPage';
 import { GoalsPage } from '@/features/goals/components/GoalsPage';
 import { HabitDetailPage } from '@/features/habits/components/HabitDetailPage';
@@ -27,6 +29,8 @@ function pageFor(id: NavItemId) {
   if (id === 'today') return TodayPage;
   if (id === 'goals') return GoalsPage;
   if (id === 'habits') return HabitsPage;
+  if (id === 'achievements') return AchievementsPage;
+  if (id === 'profile') return ProfilePage;
   // FullCalendar is heavy: it is fetched the first time the calendar is opened.
   if (id === 'calendar') {
     return lazyRouteComponent(
@@ -44,7 +48,7 @@ function pageFor(id: NavItemId) {
   return () => <ComingSoonPage id={id} />;
 }
 
-/** One route per main screen. Settings, Today, Goals, Habits, Calendar and Skills are real pages; the rest are placeholders. */
+/** One route per main screen. Settings, Today, Goals, Habits, Calendar, Skills, Achievements and Profile are real pages; the rest are placeholders. */
 const routes: AnyRoute[] = NAV_ITEM_IDS.map((id) =>
   createRoute({ getParentRoute: () => rootRoute, path: NAV_PATHS[id], component: pageFor(id) }),
 );

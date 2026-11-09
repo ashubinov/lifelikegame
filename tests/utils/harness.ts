@@ -1,4 +1,5 @@
 import { createRepositories, type Repositories } from '@/db/instance';
+import { createAchievementService, type AchievementService } from '@/features/achievements/service';
 import { createAreaService, type AreaService } from '@/features/goals/areaService';
 import { createGoalService, type GoalService } from '@/features/goals/service';
 import { createHabitService, type HabitService } from '@/features/habits/service';
@@ -6,6 +7,7 @@ import {
   createRecurrenceService,
   type RecurrenceService,
 } from '@/features/tasks/recurrenceService';
+import { createProfileService, type ProfileService } from '@/features/profile/service';
 import { createSkillService, type SkillService } from '@/features/skills/service';
 import { createTaskService, type TaskService } from '@/features/tasks/service';
 import { defaultSettings, type Settings } from '@/domain/settings/schema';
@@ -15,6 +17,7 @@ import {
   type DomainEventMap,
   type EventBus,
 } from '@/services/bus';
+import { createAchievementEngine, type AchievementEngine } from '@/services/achievements';
 import { createDayRollover, type DayRollover } from '@/services/dayRollover';
 import { createUndoStack, type UndoStack } from '@/services/undo';
 import { FakeClock } from './FakeClock';
@@ -33,6 +36,10 @@ export interface Harness {
   skills: SkillService;
   recurrence: RecurrenceService;
   rollover: DayRollover;
+  /** The achievement engine; not started — call `achievements.start()` to subscribe it. */
+  achievements: AchievementEngine;
+  achievementService: AchievementService;
+  profile: ProfileService;
   settings: Settings;
   /** Every event emitted so far, in order. */
   events: DomainEvent[];
@@ -91,6 +98,25 @@ export function createHarness(
     timeZone: 'UTC',
     bus,
   });
+  const achievements = createAchievementEngine({
+    repos,
+    clock,
+    getSettings: () => settings,
+    timeZone: 'UTC',
+    bus,
+    debounceMs: 0,
+    onError: (error) => {
+      throw error instanceof Error ? error : new Error(String(error));
+    },
+  });
+  const achievementService = createAchievementService({ ...serviceDeps, engine: achievements });
+  const profile = createProfileService({
+    repos,
+    clock,
+    getSettings: () => settings,
+    timeZone: 'UTC',
+    bus,
+  });
   return {
     t,
     clock,
@@ -104,6 +130,9 @@ export function createHarness(
     skills,
     recurrence,
     rollover,
+    achievements,
+    achievementService,
+    profile,
     settings,
     events,
     eventsOf: (type) => events.filter((event) => event.type === type) as never,

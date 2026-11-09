@@ -29,6 +29,7 @@ import { useSkillsUi } from '@/features/skills/store';
 import { setSetting } from '@/features/settings/actions';
 import { useSetting } from '@/features/settings/hooks';
 import { useSettingsStore } from '@/features/settings/store';
+import { useCosmeticState, useCosmetics } from '@/features/profile/hooks';
 import { chooseTheme } from '@/features/settings/themeActions';
 import { taskActions } from '@/features/tasks/actions';
 import { useTasksUi } from '@/features/tasks/store';
@@ -60,6 +61,9 @@ function report(action: string): (error: unknown) => void {
 export function CommandPalette(): ReactElement {
   const { t } = useTranslation(['shell', 'nav', 'settings', 'tasks', 'goals', 'habits', 'skills']);
   const today = useToday();
+  const cosmetics = useCosmetics();
+  const cosmeticState = useCosmeticState();
+  const currentThemeId = useSetting('appearance.theme_id');
   const weekStart = useSetting('general.week_start');
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
@@ -339,7 +343,11 @@ export function CommandPalette(): ReactElement {
         </Command.Group>
 
         <Command.Group heading={t('shell:palette.group_theme')} className={groupClass}>
-          {BUILTIN_THEMES.map((theme) =>
+          {BUILTIN_THEMES.filter((theme) => {
+            // Themes still locked by level are not offered (the one in use stays).
+            const cosmetic = cosmetics.find((entry) => entry.id === `theme.${theme.id}`);
+            return theme.id === currentThemeId || !cosmetic || cosmeticState(cosmetic).unlocked;
+          }).map((theme) =>
             item(
               `theme-${theme.id}`,
               `${t('settings:appearance.theme.label')}: ${t(`settings:themes.${theme.id as 'graphite'}`)}`,

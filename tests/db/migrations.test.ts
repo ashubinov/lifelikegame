@@ -726,3 +726,48 @@ describe('schema invariants', () => {
     }).toThrow(/Migration 1/); // tables already exist
   });
 });
+
+describe('0004_achievements migration', () => {
+  it('seeds exactly the cosmetics catalogue of src/domain/cosmetics/catalog.ts', async () => {
+    const { COSMETICS } = await import('@/domain/cosmetics/catalog');
+    const { raw } = createTestDb();
+    const rows = raw.prepare('SELECT * FROM cosmetics ORDER BY id').all() as {
+      id: string;
+      type: string;
+      key: string;
+      name: string;
+      asset: string;
+      unlock: string;
+      unlocked_at: string | null;
+    }[];
+    expect(rows.map((row) => row.id).sort()).toEqual(COSMETICS.map((c) => c.id).sort());
+    for (const cosmetic of COSMETICS) {
+      const row = rows.find((candidate) => candidate.id === cosmetic.id);
+      expect(row, cosmetic.id).toBeDefined();
+      expect(row).toMatchObject({ type: cosmetic.type, key: cosmetic.key, name: cosmetic.name });
+      expect(JSON.parse(row?.asset ?? 'null'), cosmetic.id).toEqual(cosmetic.asset);
+      expect(JSON.parse(row?.unlock ?? 'null'), cosmetic.id).toEqual(cosmetic.unlock);
+      // Only what needs no unlocking starts unlocked.
+      expect(row?.unlocked_at !== null, cosmetic.id).toBe(cosmetic.unlock.type === 'default');
+    }
+  });
+
+  it('equips the first frame and title for the player and keeps the foreign keys valid', () => {
+    const { raw } = createTestDb();
+    expect(raw.prepare('SELECT avatar_frame_id, title_id FROM profile').get()).toEqual({
+      avatar_frame_id: 'frame.thin',
+      title_id: 'title.novice',
+    });
+    expect(raw.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+  });
+
+  it('applies on top of an existing installation (migrations 1–3) and seeds the catalogue', () => {
+    const { raw } = createTestDb({ migrate: false });
+    applyMigrations(raw, 3);
+    const fourth = loadMigrationFiles().find((file) => file.version === 4);
+    raw.exec('BEGIN');
+    raw.exec(fourth?.sql ?? '');
+    raw.exec('COMMIT');
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM cosmetics').get()).toEqual({ n: 30 });
+  });
+});

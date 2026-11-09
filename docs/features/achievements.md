@@ -15,7 +15,7 @@ Criteria node types:
 | type | fields | meaning |
 |---|---|---|
 | `metric` | `metric`, `gte`, `filter?`, `window?` | an aggregate metric reaches a threshold |
-| `streak` | `scope: 'global' \| {habitId}`, `gte` | current or best streak ≥ N (`which: 'current' \| 'best'`, default best) |
+| `streak` | `scope: 'global' \| 'any_habit' \| {habitId}`, `gte` | current or best streak ≥ N (`which: 'current' \| 'best'`, default best); `any_habit` = the streak of the best single habit |
 | `level` | `gte` | profile level |
 | `skill_level` | `skillId`, `gte` | a skill reaches a level |
 | `skill_mastered` | `skillId` \| `treeId` + `count?` | mastered one skill / N skills in a tree / all skills in a tree (`count: 'all'`) |
@@ -26,7 +26,9 @@ Criteria node types:
 | `manual` | — | the user clicks "Mark achieved" (for real-life events the app can't detect) |
 
 `metric` names (registry in `src/domain/achievements/metrics.ts`, each with a pure calculator over repositories/activity):
-`tasks_completed`, `tasks_completed_on_time`, `tasks_completed_hard_plus`, `habit_logs_done`, `focus_minutes`, `focus_sessions_completed`, `notes_created`, `note_words_written`, `reviews_done` (filter type), `goals_completed`, `milestones_completed`, `xp_total`, `xp_in_window`, `active_days`, `perfect_days` (all planned tasks for the day done, ≥3 tasks), `early_tasks` (completed before 09:00), `late_tasks` (after 23:00), `skills_leveled`, `ai_proposals_applied`.
+`tasks_completed`, `tasks_completed_on_time`, `tasks_completed_hard_plus`, `habit_logs_done`, `focus_minutes`, `focus_sessions_completed`, `notes_created`, `note_words_written`, `reviews_done` (filter type), `goals_completed`, `milestones_completed`, `xp_total`, `xp_in_window`, `active_days`, `perfect_days` (all planned tasks for the day done, ≥3 tasks), `early_tasks` (completed before 09:00), `late_tasks` (after 23:00), `skills_leveled`, `ai_proposals_applied`, plus three derived ones added in M5: `skills_mastered`, `trees_completed` (every skill of a tree mastered) and `comebacks`.
+
+Metric semantics (M5): tasks are top-level, live, finished tasks; `perfect_days` counts logical days with ≥ 3 top-level tasks planned for them, none cancelled, all done; `early_tasks` = finished from the day start until 09:00, `late_tasks` = from 23:00 until the day start (local time); `skills_leveled` is the sum of the skills' effective levels; `comebacks` counts runs of ≥ 3 active days that follow a broken run of ≥ 7. Validation: a filter must be one the metric accepts, a window only goes on metrics that allow one, `xp_in_window` requires one, `manual` is only valid as the whole criteria, and rules are limited to 4 nesting levels and 30 nodes.
 
 `filter` (optional, depends on metric): `goalId`, `skillId`, `treeId`, `areaId`, `tag`, `difficulty`, `habitId`.
 `window` (optional): `{ days: N }` (rolling) or `{ period: 'day'|'week'|'month' }` (current calendar period), for example "50 tasks in one week".
@@ -34,13 +36,14 @@ Criteria node types:
 Progress for the bar: for `metric`/`streak`/`level`/`skill_level`, `progress = current / gte`. For `all`, it is the average of the children. For `any`, it is the maximum of the children. For `manual`, there is no bar.
 
 ## Evaluation engine
+- Two halves: the pure `collectRequirements` + `evaluate` (`src/domain/achievements/evaluate.ts`) and the data layer `measureRequirements` (`src/features/achievements/measure.ts`), which builds an activity snapshot lazily, one section at a time. `src/services/achievements.ts` is the engine.
 - `src/services/achievements.ts` subscribes to domain events. Each metric declares which event types can change it (e.g. `tasks_completed` ← `task.completed`, `task.uncompleted`). On an event, it re-evaluates only the achievements whose criteria reference affected metrics. Debounce by 300 ms.
 - Unlocking is **permanent**. Unchecking a task does not re-lock an achievement, but its XP reward stays as is.
-- On unlock: set `unlocked_at`, grant the XP reward (an `xp_events` row with reason `achievement`), unlock the reward cosmetic, emit `achievement.unlocked`, and show the toast.
+- On unlock (one transaction): set `unlocked_at`, grant the XP reward (an `xp_events` row with reason `achievement`; built-ins pay `xp.achievement_by_rarity`, user and AI ones their own `xp_reward`) and unlock the reward cosmetic; after the commit emit `xp.gained` / `level.up` and `achievement.unlocked`, and show the toast. Unlocks within 500 ms share one toast.
 - On startup, run a full evaluation pass once (to catch rules created while data already existed). Achievements unlocked this way are toasted in a single grouped toast ("Получено 3 достижения").
 
-## Built-in achievements (seed ~40; i18n keys `ach.<key>.title/description`)
-Examples (implement at least these):
+## Built-in achievements (41, written at start-up from `builtin.ts`; i18n keys `ach.<key>.title/description`, ids `ach_<key>`)
+All the examples below are implemented; M5 adds `marathon_week` (50 tasks in one week), `habits_100/500`, `first_milestone`, `milestones_10`, `goals_5`, `xp_1000/10000` and `active_days_30`. `early_bird`, `night_owl` and `comeback` are hidden. Rewards: `streak_30` → frame `frame.rare`, `streak_100` → title `title.unstoppable`, `goal_epic` → frame `frame.legendary`, `tree_complete` → title `title.polymath`.
 | key | criteria | rarity |
 |---|---|---|
 | first_task | tasks_completed ≥ 1 | common |
@@ -69,6 +72,12 @@ Examples (implement at least these):
 
 ## Editor (user-made achievements)
 A form with: title, description, icon picker, rarity, category, XP reward, hidden flag, linked goal/skill, and a **criteria builder**. The builder is a visual rule editor: pick a type, then fill fields with dropdowns that list the user's goals, skills, and habits. Nested AND/OR groups are supported. The editor previews the current progress live.
+
+## Implementation notes (M5)
+- Gallery logic is pure (`domain/achievements/gallery.ts`): tabs (a locked achievement with progress > 0 that is not hidden is "in progress"), filters, sorting (unlocked newest first, then by progress, then by rarity) and the header stats.
+- The editor's criteria builder (`features/achievements/components/CriteriaBuilder.tsx`) lists the user's own goals, skills, trees, habits and milestones, nests AND/OR groups up to the DSL limit, and shows a live preview of the current progress; saving is disabled while a pick is empty.
+- "AI: suggest achievements" is present and disabled until M8. Built-ins cannot be edited or deleted; user achievements are soft-deleted (undoable) and leave the showcase when deleted.
+- Event names reserved for later milestones: `focus.session_ended`, `note.created`, `note.saved`, `review.saved`, `ai.proposal_applied`.
 
 ## Acceptance criteria
 - [ ] The DSL zod schema rejects invalid criteria. 100% unit-test coverage of the evaluator for every node type.

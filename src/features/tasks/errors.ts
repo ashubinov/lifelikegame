@@ -1,8 +1,10 @@
 import { getI18n } from '@/i18n';
 import { logger } from '@/services/logger';
 import { toast } from '@/ui/toast/toastStore';
+import { AchievementError } from '../achievements/service';
 import { GoalError } from '../goals/service';
 import { HabitError } from '../habits/service';
+import { ProfileError } from '../profile/service';
 import { SkillError } from '../skills/errors';
 import { RecurrenceError } from './recurrenceService';
 import { TaskError, type TaskErrorCode } from './service';
@@ -48,6 +50,16 @@ export function reportActionError(error: unknown): void {
   if (error instanceof SkillError) {
     logger.warn('skill action rejected', { code: error.code });
     toast.error(t(`skills:errors.${error.code}`));
+    return;
+  }
+  if (error instanceof AchievementError) {
+    logger.warn('achievement action rejected', { code: error.code });
+    toast.error(t(`achievements:errors.${error.code}`));
+    return;
+  }
+  if (error instanceof ProfileError) {
+    logger.warn('profile action rejected', { code: error.code });
+    toast.error(t(`profile:errors.${error.code}`));
     return;
   }
   if (error instanceof RecurrenceError) {

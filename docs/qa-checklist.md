@@ -255,3 +255,50 @@ Verified automatically on 2026-11-09: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 - Linking a skill to an already finished task does not pay it retroactively.
 - Dependents of a deleted skill are no longer locked by it (undo restores the lock).
 - Resource links are copied, not opened (opening in the browser arrives with M6).
+
+---
+
+## M5 — Achievements, Cosmetics & Profile
+
+Run `pnpm tauri dev`. Nothing here was driven in the real window by the implementing model: the automated suites cover the engine, the pages and the wizard in jsdom, and `cargo test` covers the avatar file-name check — but the native pieces (avatar upload through the Rust commands, real canvas encoding, WebView2 rendering of frames and the toast) need a human. The app that you already used in M0–M4 shows the first-run wizard once more, because `onboarding_completed` was never set.
+
+### First-run wizard
+- [ ] On the first launch after updating, a centered dialog «Добро пожаловать в LifeLikeGame» appears over a blurred background; dots show «Шаг 1 из 7».
+- [ ] `Enter` goes on step by step (welcome → имя → внешний вид → заметки → ИИ → цель → готово); the cursor is already in the name field and in the goal field. `Esc` or «Пропустить настройку» closes it at once; it does not come back after a restart.
+- [ ] Name: type a name, `Enter` → the sidebar footer shows it. Avatar: «Загрузить картинку» → a crop dialog (see below).
+- [ ] Look: clicking a theme card, an accent swatch or a density option changes the app live. Themes «Полночь», «Угли», «Лес», «Моно» are greyed with «Откроется на N уровне»; a theme you already used before stays selectable.
+- [ ] Notes: «Моё хранилище Obsidian» reveals a path field; the choice and the subfolder survive a restart (Настройки are not yet showing them — this is by design until M6).
+- [ ] AI step says «Доступно позже»; the goal step creates a goal on `Enter` (a toast, the goal is on «Цели»); the last step lists `Ctrl+K`, `N`, `Ctrl+J`, `Ctrl+Shift+Space` (two are marked «появится позже») and «Открыть «Сегодня»» finishes.
+- [ ] Настройки → Общие → «Запустить заново» opens the wizard again; skipping it changes nothing.
+
+### Achievements gallery
+- [ ] «Достижения» in the sidebar: header «Открыто N из 41», «Выполнено N %», the rarest unlocked one; a grid of cards with a thin ring in the rarity colour (legendary ones have a slow shimmer; none with «Уменьшить анимацию»).
+- [ ] Finish a task → within a second a toast «Достижение получено — Первый шаг · 10 XP» appears with the icon in its ring; «Открыть» goes to the gallery. The sidebar XP bar grew by the task XP **and** the achievement XP.
+- [ ] Un-check that task: the achievement stays unlocked and its XP stays.
+- [ ] Hidden ones («Ранняя пташка», «Сова», «Возвращение») show «???» / «Скрытое достижение» and no progress bar until unlocked.
+- [ ] Tabs «Все / Открытые / В процессе / Закрытые», the category / rarity / source filters; a combination with no result says so.
+- [ ] A card's menu (⋮): «Закрепить в витрине» on an unlocked one (a 7th pin is refused with a toast); built-ins have no «Изменить / Удалить».
+- [ ] With celebrations off (Настройки → Опыт и уровни) no unlock toast appears, but the gallery still updates.
+- [ ] «ИИ: предложить достижения» is greyed out.
+
+### Own achievements
+- [ ] «Новое достижение»: name, description, icon picker (click the big icon), rarity, category, XP (pre-filled from the rarity), «Скрытое», linked goal / skill.
+- [ ] The condition builder: switch the type (метрика, серия, уровень, уровень навыка, навык / дерево освоено, цель завершена, этап завершён, И, ИЛИ, вручную); pickers list **your** goals, skills, trees, habits and milestones; groups nest; «Убрать условие» works. The line under it shows the current progress («Прогресс: 3 / 10») and changes as you edit; «Сохранить» stays disabled while a pick is empty.
+- [ ] A rule that already holds (for example «Выполнено задач ≥ 1») unlocks right after saving. A «вручную» achievement gets «Отметить достигнутым» on its card.
+- [ ] Edit and delete your achievement; `Ctrl+Z` brings the deletion / edit back; a deleted one disappears from the profile showcase.
+
+### Profile
+- [ ] «Профиль» (also: click the avatar in the sidebar): avatar with frame, name, title selector (only unlocked titles), «В игре с …», level + XP bar, bio, showcase, the stats grid, the level-history chart (after a level-up), «Следующая награда — на N уровне».
+- [ ] «Изменить профиль»: name and bio save; the sidebar updates at once.
+- [ ] Avatar: «Загрузить картинку» with a PNG, JPG, WebP and a GIF → crop dialog with a round mask, drag and zoom → «Сохранить аватар». The picture appears in the sidebar and on the profile and survives a restart; the file in `%APPDATA%\com.lifelikegame.app\assets\avatars\` is a `.webp` ≤ 200 KB. A text file renamed to `.png` is refused with a message. «Убрать аватар» returns the initials.
+- [ ] An animated GIF: only its first frame is kept; with Настройки → Общие → «Сохранять анимацию GIF-аватара» on, the dialog says the animation is kept and the avatar moves.
+- [ ] Cosmetics tabs. «Рамки»: «Тонкое кольцо» is chosen from the start, the others show «Откроется на 5 / 10 / 20 / 30 / 50 уровне» or the achievement needed; clicking an unlocked frame changes the avatar **in the sidebar and on the page immediately**; «Без рамки» removes it. «Титулы», «Темы» (choosing one changes the app), «Фоны» (selection is saved; a note says drawing comes later).
+- [ ] Settings → Опыт и уровни → «Открыть всё оформление»: every cosmetic becomes selectable; turning it off locks them again (an equipped one stays).
+- [ ] Reaching a new level (for example 5): the level-up overlay lists what opened (Ученик, Двойное кольцо) by name; the cosmetics are selectable right away.
+- [ ] Look at the profile and the gallery in a light theme and in «Высокий контраст»; frames and rarity rings must stay readable.
+
+### Known limitations of M5 (by design)
+- Backgrounds are selectable but not drawn (M10). The wizard's vault step stores settings only: no folder picker or `.obsidian` check until M6.
+- Achievements that depend on notes, focus, reviews and AI proposals exist but cannot progress until those features arrive (M6, M8, M9); until then they stay at 0.
+- «ИИ: предложить достижения» and the AI wizard step wait for M8; the app-lock PIN is M10.
+- An achievement is evaluated after events and once at start-up; a rolling window («за последние 7 дней») is refreshed at day close.

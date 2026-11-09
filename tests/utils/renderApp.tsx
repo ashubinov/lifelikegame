@@ -5,7 +5,9 @@ import { I18nextProvider } from 'react-i18next';
 import { createRepositories, setRepositories, type Repositories } from '@/db/instance';
 import { DEFAULT_GOAL_FILTER } from '@/domain/goals/filter';
 import { defaultSettings } from '@/domain/settings/schema';
+import { resetAchievementServices } from '@/features/achievements/actions';
 import { resetGoalServices } from '@/features/goals/actions';
+import { resetProfileService } from '@/features/profile/actions';
 import { useCompletionStore } from '@/features/goals/completionStore';
 import { useGoalsUi } from '@/features/goals/store';
 import { resetHabitService } from '@/features/habits/actions';
@@ -45,6 +47,8 @@ export async function setupAppEnv(): Promise<AppEnv> {
   setRepositories(repos);
   resetTaskService();
   resetGoalServices();
+  resetAchievementServices();
+  resetProfileService();
   resetHabitService();
   useSettingsStore.getState().hydrate(defaultSettings());
   useHabitsUi.setState({ form: null, showArchived: false, logDialog: null });

@@ -2,6 +2,8 @@ import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, type ReactElement } from 'react';
 import { cn } from '@/lib/cn';
 import { LevelUpOverlay } from '@/features/gamification/components/LevelUpOverlay';
+import { AchievementEffects } from '@/features/achievements/AchievementEffects';
+import { OnboardingWizard } from '@/features/profile/components/OnboardingWizard';
 import { XpEffects } from '@/features/gamification/components/XpEffects';
 import { GoalCompletedOverlay } from '@/features/goals/components/GoalCompletedOverlay';
 import { GoalEffects } from '@/features/goals/GoalEffects';
@@ -118,6 +120,8 @@ export function Shell(): ReactElement {
       <UiEffects />
       <GoalEffects />
       <SkillEffects />
+      <AchievementEffects />
+      <OnboardingWizard />
       <ToastViewport />
     </div>
   );

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState, type ReactElement } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -21,18 +22,25 @@ function Harness({
   onSelect?: (id: string) => void;
 }): ReactElement {
   const [selected, setSelected] = useState(initial);
+  // The picker reads the cosmetics catalogue (level-locked themes); without a database the
+  // query fails quietly and every theme stays selectable.
+  const [client] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  );
   return (
-    <I18nextProvider i18n={i18n}>
-      <span id="label">Тема</span>
-      <ThemePicker
-        aria-labelledby="label"
-        selectedId={selected}
-        onSelect={(id) => {
-          setSelected(id);
-          onSelect?.(id);
-        }}
-      />
-    </I18nextProvider>
+    <QueryClientProvider client={client}>
+      <I18nextProvider i18n={i18n}>
+        <span id="label">Тема</span>
+        <ThemePicker
+          aria-labelledby="label"
+          selectedId={selected}
+          onSelect={(id) => {
+            setSelected(id);
+            onSelect?.(id);
+          }}
+        />
+      </I18nextProvider>
+    </QueryClientProvider>
   );
 }
 

@@ -161,6 +161,7 @@ const defs = {
   'skills.decay_daily_pct': def(z.number().min(0).max(100), 2),
   'gamification.allow_delevel': def(z.boolean(), false),
   'gamification.unlock_all_cosmetics': def(z.boolean(), false),
+  'profile.animated_avatar': def(z.boolean(), false),
   'xp.difficulty_base': def(
     z.object({
       trivial: nonNegativeInt,

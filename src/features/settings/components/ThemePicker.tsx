@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { BUILTIN_THEMES } from '@/domain/theme/builtin';
 import { resolveThemeTokens } from '@/domain/theme/resolve';
 import { cn } from '@/lib/cn';
+import { Lock } from 'lucide-react';
+import { useCosmeticState, useCosmetics } from '../../profile/hooks';
 
 interface ThemePickerProps {
   selectedId: string;
@@ -19,9 +21,20 @@ export function ThemePicker({
   onSelect,
   'aria-labelledby': labelledBy,
 }: ThemePickerProps): ReactElement {
-  const { t } = useTranslation('settings');
+  const { t } = useTranslation(['settings', 'profile']);
+  const cosmetics = useCosmetics();
+  const stateOf = useCosmeticState();
   const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const ids = BUILTIN_THEMES.map((theme) => theme.id);
+  // A theme is selectable unless its cosmetic is still locked; the one already in use stays
+  // selected even if it is locked (it was chosen before levels gated themes).
+  const lockedBy = (themeId: string): number | null => {
+    const cosmetic = cosmetics.find((item) => item.id === `theme.${themeId}`);
+    if (!cosmetic || stateOf(cosmetic).unlocked) return null;
+    return cosmetic.unlock.type === 'level' ? cosmetic.unlock.gte : 0;
+  };
+  const ids = BUILTIN_THEMES.filter(
+    (theme) => theme.id === selectedId || lockedBy(theme.id) === null,
+  ).map((theme) => theme.id);
   const hasSelection = ids.includes(selectedId);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -50,7 +63,9 @@ export function ThemePicker({
       {BUILTIN_THEMES.map((theme, index) => {
         const tokens = resolveThemeTokens(theme);
         const selected = theme.id === selectedId;
-        const name = t(`themes.${theme.id as 'graphite'}`);
+        const name = t(`settings:themes.${theme.id as 'graphite'}`);
+        const lockLevel = selected ? null : lockedBy(theme.id);
+        const locked = lockLevel !== null;
         return (
           <button
             key={theme.id}
@@ -62,6 +77,8 @@ export function ThemePicker({
             role="radio"
             aria-checked={selected}
             tabIndex={selected || (!hasSelection && index === 0) ? 0 : -1}
+            disabled={locked}
+            title={locked ? t('profile:cosmetics.unlock_level', { level: lockLevel }) : undefined}
             onClick={() => {
               onSelect(theme.id);
             }}
@@ -70,6 +87,7 @@ export function ThemePicker({
               selected
                 ? 'border-accent ring-1 ring-accent'
                 : 'border-border hover:border-border-strong',
+              locked && 'cursor-not-allowed opacity-50 hover:border-border',
             )}
           >
             <span
@@ -97,8 +115,11 @@ export function ThemePicker({
             </span>
             <span className="flex items-baseline justify-between gap-2 px-0.5">
               <span className="truncate text-[13px] text-text">{name}</span>
-              <span className="shrink-0 text-[11px] text-text-faint">
-                {t(`theme_mode.${theme.mode}`)}
+              <span className="flex shrink-0 items-center gap-1 text-[11px] text-text-faint">
+                {locked ? <Lock size={11} strokeWidth={1.75} aria-hidden="true" /> : null}
+                {locked
+                  ? t('profile:cosmetics.unlock_level', { level: lockLevel })
+                  : t(`settings:theme_mode.${theme.mode}`)}
               </span>
             </span>
           </button>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { create } from 'zustand';
 
 export type ToastKind = 'info' | 'success' | 'error';
@@ -12,6 +13,8 @@ export interface ToastInput {
   title: string;
   description?: string;
   action?: ToastAction;
+  /** A leading visual (an achievement's rarity ring) instead of the status dot. */
+  icon?: ReactNode;
   /** Milliseconds on screen; `0` keeps it until dismissed. Default 5000 (errors 8000). */
   duration?: number;
 }
@@ -21,6 +24,7 @@ export interface ToastItem extends Required<Pick<ToastInput, 'title' | 'duration
   kind: ToastKind;
   description?: string;
   action?: ToastAction;
+  icon?: ReactNode;
 }
 
 /** At most this many toasts are visible; the oldest is dropped first. */
@@ -47,6 +51,7 @@ export const useToastStore = create<ToastState>()((set) => ({
       title: input.title,
       description: input.description,
       action: input.action,
+      icon: input.icon,
       duration: input.duration ?? (kind === 'error' ? 8000 : 5000),
     };
     set((state) => ({ toasts: [...state.toasts, item].slice(-MAX_VISIBLE_TOASTS) }));

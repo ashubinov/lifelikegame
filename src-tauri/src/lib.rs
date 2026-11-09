@@ -47,6 +47,9 @@ pub fn run() {
             commands::system::set_minimize_to_tray,
             commands::system::app_ready,
             commands::system::set_tray_labels,
+            commands::avatar::avatar_save,
+            commands::avatar::avatar_read,
+            commands::avatar::avatar_delete,
         ])
         .setup(|app| {
             let handle = app.handle();

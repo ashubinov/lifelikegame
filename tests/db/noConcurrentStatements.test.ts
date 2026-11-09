@@ -84,4 +84,43 @@ describe('statements never overlap', () => {
     expect((await h.repos.closures.list()).length).toBeGreaterThan(0);
     expect(p.max()).toBe(1);
   });
+
+  it('through the achievement engine, its unlock transaction and the profile stats', async () => {
+    const p = probe();
+    const h = createHarness('2026-10-20T12:00:00.000Z', {}, { wrapDriver: p.wrap });
+    await h.achievements.seedBuiltins();
+    const tree = await h.skills.createTree({ name: 'Rust' });
+    const skill = await h.skills.createSkill(tree.id, { name: 'Syntax' });
+    const habit = await h.habits.createHabit({ title: 'Run', startDate: '2026-10-14' });
+    await h.habits.logHabit(habit.id, '2026-10-20');
+    const task = await h.service.createTask({
+      title: 'Task',
+      scheduledDate: '2026-10-20',
+      skills: [{ skillId: skill.id, weight: 1 }],
+    });
+    await h.service.completeTask(task.id);
+    const goal = await h.goals.createGoal({ title: 'Goal' });
+    await h.goals.completeGoal(goal.id);
+
+    // Every section the metrics can read, in one pass, and an unlock with a level-up behind it.
+    await h.repos.xp.insert({ amount: 1500, reason: 'manual', logicalDate: '2026-10-20' });
+    const report = await h.achievements.evaluateAll();
+    expect(report.unlocked.length).toBeGreaterThan(0);
+    await h.achievements.syncLevelCosmetics();
+    await h.achievementService.createAchievement(
+      { title: 'Mine' },
+      {
+        type: 'all',
+        of: [
+          { type: 'streak', scope: { habitId: habit.id }, gte: 1 },
+          { type: 'skill_level', skillId: skill.id, gte: 1 },
+          { type: 'skill_mastered', treeId: tree.id, count: 'all' },
+          { type: 'milestone_completed', milestoneId: 'none' },
+        ],
+      },
+    );
+    await h.profile.lifetimeStats();
+
+    expect(p.max()).toBe(1);
+  });
 });

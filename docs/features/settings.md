@@ -12,7 +12,8 @@ The UI is a settings page with a left section list and a search box that filters
 - `general.day_start_hour` (4)
 - `general.date_format` (`dd.MM.yyyy`), `general.time_format` (`24h`)
 - `general.minimize_to_tray` (true), `general.autostart` (false), `general.start_minimized` (true when autostart)
-- `general.rerun_onboarding` (action button)
+- `general.rerun_onboarding` (action button, M5)
+- `profile.animated_avatar` (false) — keep an animated GIF avatar animated (M5)
 
 ### Appearance (see design system)
 - `appearance.theme_id` (`graphite`), `appearance.mode` (`dark` | `light` | `system`, default `dark`)

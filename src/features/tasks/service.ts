@@ -7,6 +7,7 @@
  * database; `actions.ts` binds the real ones.
  */
 import type { Repositories, TxRepositories } from '@/db/instance';
+import { cosmeticsUnlockedByLevels } from '@/domain/cosmetics/catalog';
 import { detectLevelUp, type LevelUp } from '@/domain/gamification/levels';
 import { computeTaskXp, type TaskXpBreakdown } from '@/domain/gamification/xp';
 import { computeStreak, streakBefore } from '@/domain/gamification/streak';
@@ -462,7 +463,9 @@ export function createTaskService(deps: TaskServiceDeps) {
           from: outcome.levelUp.from,
           to: outcome.levelUp.to,
           totalXp: outcome.totalXp,
-          cosmeticIds: [],
+          cosmeticIds: cosmeticsUnlockedByLevels(outcome.levelUp.from, outcome.levelUp.to).map(
+            (cosmetic) => cosmetic.id,
+          ),
         });
       }
       announceSkillAward(bus, outcome.skillAward, {

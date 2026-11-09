@@ -224,7 +224,7 @@ Written when a level-up occurs. Used for the "level history" chart. If XP is rev
 ### `achievements`
 | column | type | notes |
 |---|---|---|
-| id | TEXT PK | |
+| id | TEXT PK | built-ins: `ach_<key>` |
 | key | TEXT UNIQUE NULL | stable key for built-ins, e.g. `first_task` |
 | title | TEXT | i18n key for built-ins (`ach.first_task.title`) or literal text for user/AI ones |
 | description | TEXT | |
@@ -233,7 +233,7 @@ Written when a level-up occurs. Used for the "level history" chart. If XP is rev
 | category | TEXT | `tasks` \| `habits` \| `goals` \| `skills` \| `streaks` \| `notes` \| `focus` \| `reviews` \| `meta` \| `custom` |
 | criteria | JSON | Achievement DSL (see features/achievements.md) |
 | hidden | INTEGER 0/1 | shows as "???" until unlocked |
-| xp_reward | INTEGER | |
+| xp_reward | INTEGER | reward of user and AI achievements; built-ins pay `xp.achievement_by_rarity` and ignore it |
 | reward_cosmetic_id | TEXT NULL FK → cosmetics | |
 | goal_id, skill_id, tree_id | TEXT NULL | context links (AI-made ones usually set these) |
 | source | TEXT | `builtin` \| `user` \| `ai` |
@@ -243,6 +243,8 @@ Written when a level-up occurs. Used for the "level history" chart. If XP is rev
 | created_at, updated_at, deleted_at | | |
 
 ### `cosmetics`
+Seeded by migration `0004_achievements` (30 rows, `id` = `key`; mirrored by `src/domain/cosmetics/catalog.ts`, a test keeps them identical). The built-in achievements are *not* in a migration: `builtin.ts` writes them at start-up.
+
 | id | type `frame` \| `title` \| `theme` \| `background` \| `accent` | key UNIQUE | name (i18n key) | asset JSON (CSS/gradient/svg params) | unlock JSON `{type:'level', gte:N}` \| `{type:'achievement', id}` \| `{type:'default'}` | unlocked_at NULL |
 
 ---

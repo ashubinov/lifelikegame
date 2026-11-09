@@ -12,6 +12,7 @@ export function GamificationSettings(): ReactElement {
   const { t } = useTranslation('settings');
   const allowDelevel = useSettingBinding('gamification.allow_delevel');
   const antiFarm = useSettingBinding('xp.anti_farm_enabled');
+  const unlockAll = useSettingBinding('gamification.unlock_all_cosmetics');
   const celebration = useSettingBinding('appearance.celebration');
   const particles = useSettingBinding('appearance.xp_particles');
 
@@ -50,6 +51,25 @@ export function GamificationSettings(): ReactElement {
             checked={antiFarm.value}
             onCheckedChange={(next) => {
               antiFarm.set(next).catch(reportFailure('anti_farm'));
+            }}
+          />
+        )}
+      </SettingRow>
+
+      <SettingRow
+        label={t('gamification.unlock_all_cosmetics.label')}
+        description={t('gamification.unlock_all_cosmetics.description')}
+        canReset={!unlockAll.isDefault}
+        onReset={() => {
+          unlockAll.reset().catch(reportFailure('unlock_all_cosmetics'));
+        }}
+      >
+        {(labelId) => (
+          <Switch
+            aria-labelledby={labelId}
+            checked={unlockAll.value}
+            onCheckedChange={(next) => {
+              unlockAll.set(next).catch(reportFailure('unlock_all_cosmetics'));
             }}
           />
         )}

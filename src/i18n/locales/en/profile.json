@@ -1,0 +1,190 @@
+{
+  "title": "Profile",
+  "player": "Player",
+  "member_since": "Playing since {{date}}",
+  "level": "Level {{level}}",
+  "xp_progress": "{{current}} / {{total}} XP",
+  "no_title": "No title",
+  "edit": {
+    "name": "Name",
+    "name_placeholder": "What should we call you?",
+    "bio": "About me",
+    "bio_placeholder": "A few words about you (optional)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "open": "Edit profile"
+  },
+  "avatar": {
+    "change": "Change avatar",
+    "upload": "Upload a picture",
+    "remove": "Remove avatar",
+    "crop_title": "Crop avatar",
+    "crop_hint": "Drag the picture and zoom — what is inside the circle is kept.",
+    "zoom": "Zoom",
+    "save": "Save avatar",
+    "cancel": "Cancel",
+    "animated_kept": "The GIF animation is kept as it is (turned on in settings).",
+    "animated_flat": "Only the first frame of an animated GIF is used. Keep the animation in settings.",
+    "errors": {
+      "too_large": "The file is too large (up to 20 MB).",
+      "unsupported": "PNG, JPG, WebP and GIF work.",
+      "failed": "Could not save the avatar."
+    }
+  },
+  "showcase": {
+    "title": "Showcase",
+    "empty": "Pin up to six achievements in the gallery — they show up here.",
+    "count": "{{count}} of {{max}}",
+    "open_gallery": "Open the gallery"
+  },
+  "stats": {
+    "title": "All time",
+    "total_xp": "Total XP",
+    "tasks_done": "Tasks done",
+    "goals_completed": "Goals completed",
+    "best_streak": "Best streak, days",
+    "focus_hours": "Focus hours",
+    "skills_mastered": "Skills mastered",
+    "notes_written": "Notes written",
+    "achievements": "Achievements"
+  },
+  "cosmetics": {
+    "title": "Look",
+    "tabs": {
+      "frames": "Frames",
+      "titles": "Titles",
+      "themes": "Themes",
+      "backgrounds": "Backgrounds"
+    },
+    "equipped": "Selected",
+    "equip": "Select",
+    "none_frame": "No frame",
+    "none_title": "No title",
+    "locked": "Locked",
+    "unlock_default": "Available from the start",
+    "unlock_level": "Unlocks at level {{level}}",
+    "unlock_achievement": "Unlocks with the achievement “{{title}}”",
+    "unlock_setting": "Open because of “Unlock all cosmetics”",
+    "unlocked_by_level": "Unlocked at level {{level}}",
+    "background_note": "Backgrounds are drawn once appearance settings arrive; your choice is already saved."
+  },
+  "next_unlock": "Next reward at level {{level}}: {{names}}",
+  "no_next_unlock": "Every level reward is already unlocked.",
+  "history": {
+    "title": "Level history",
+    "empty": "You are still on level one.",
+    "reached": "Level {{level}}"
+  },
+  "background_saved": "Background selected. It will be drawn once appearance settings arrive.",
+  "errors": {
+    "cosmetic_not_found": "There is no such cosmetic.",
+    "cosmetic_locked": "This cosmetic is still locked.",
+    "wrong_type": "This cosmetic cannot be chosen here."
+  },
+  "cosmetic": {
+    "frame": {
+      "thin": "Thin ring",
+      "double": "Double ring",
+      "orbit_dashed": "Dashed orbit",
+      "gradient": "Gradient ring",
+      "orbit_dot": "Orbit with a dot",
+      "aurora": "Aurora",
+      "rare": "Blue ring",
+      "legendary": "Golden ring"
+    },
+    "title": {
+      "novice": "Novice",
+      "apprentice": "Apprentice",
+      "adept": "Adept",
+      "specialist": "Specialist",
+      "expert": "Expert",
+      "master": "Master",
+      "grandmaster": "Grandmaster",
+      "legend": "Legend",
+      "unstoppable": "Unstoppable",
+      "polymath": "Polymath"
+    },
+    "theme": {
+      "graphite": "Graphite",
+      "paper": "Paper",
+      "daylight": "Daylight",
+      "high-contrast": "High contrast",
+      "midnight": "Midnight",
+      "ember": "Ember",
+      "forest": "Forest",
+      "mono": "Mono"
+    },
+    "bg": {
+      "solid": "Solid",
+      "dusk": "Dusk",
+      "aurora": "Aurora",
+      "stars": "Stars"
+    }
+  },
+  "onboarding": {
+    "label": "Getting started",
+    "step": "Step {{current}} of {{total}}",
+    "skip": "Skip setup",
+    "next": "Next",
+    "back": "Back",
+    "later": "Do it later",
+    "welcome": {
+      "title": "Welcome to LifeLikeGame",
+      "body": "A calm game for your life: goals, tasks, habits and skills with XP, levels and achievements. Everything stays on this computer.",
+      "start": "Get started"
+    },
+    "you": {
+      "title": "What is your name?",
+      "body": "Only you see it — in the sidebar and on the profile page.",
+      "avatar": "Avatar (optional)"
+    },
+    "look": {
+      "title": "Look and feel",
+      "body": "You can change all of this later in settings.",
+      "theme": "Theme",
+      "accent": "Accent colour",
+      "accent_default": "From the theme",
+      "density": "Density",
+      "density_compact": "Compact",
+      "density_default": "Default",
+      "density_comfortable": "Comfortable"
+    },
+    "vault": {
+      "title": "Notes and Obsidian",
+      "body": "Notes are plain Markdown files. Choose where they live.",
+      "builtin": "Built-in vault",
+      "builtin_hint": "A folder inside the app data. Fine if you do not use Obsidian.",
+      "obsidian": "My Obsidian vault",
+      "obsidian_hint": "The app keeps its own subfolder inside your vault.",
+      "path": "Obsidian vault folder",
+      "path_placeholder": "For example, D:\\Notes\\MyVault",
+      "folder": "App subfolder",
+      "note": "Notes arrive in a later step; your choice is saved now and the folder is checked when notes are connected."
+    },
+    "ai": {
+      "title": "AI assistant",
+      "body": "Coming later. It will study your goals and propose tasks, skills and achievements, but only you change your data — by applying each proposal.",
+      "available_later": "Available later",
+      "keys": "Keys for free providers are entered only in the app settings, never in a chat."
+    },
+    "goal": {
+      "title": "First goal",
+      "body": "One line is enough — add details later.",
+      "name": "Goal",
+      "name_placeholder": "For example, Reach English B2",
+      "create": "Create goal",
+      "created": "Goal created: {{title}}"
+    },
+    "done": {
+      "title": "All set",
+      "body": "A few keys worth knowing:",
+      "finish": "Open Today",
+      "hotkeys": {
+        "palette": "command palette",
+        "quick_add": "quick add a task (arrives later)",
+        "panel": "right panel",
+        "global": "quick add from any window (arrives later)"
+      }
+    }
+  }
+}

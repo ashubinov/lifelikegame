@@ -27,6 +27,13 @@ Steps (each skippable, with a progress dots indicator, and Esc → "Skip setup")
 
 Onboarding can be re-run from Settings → General.
 
+## Implementation notes (M5)
+- The avatar frame is a separate CSS layer (`src/ui/frames.css`) keyed by the cosmetic key; the avatar always reserves room for it, so equipping a frame never shifts the layout. The sidebar footer shows the avatar with its frame, name, `title · Lv N` and links to the profile.
+- Avatars: a file (png/jpg/webp/gif, ≤ 20 MB, type checked by magic bytes) → `react-easy-crop` dialog (circle mask, zoom, pan) → 512×512 webp, quality lowered until ≤ 200 KB → Rust `avatar_save` into `assets/avatars/`. An animated GIF keeps its animation only when `profile.animated_avatar` is on.
+- Cosmetics tabs show every item; a locked one is disabled and states its condition ("Откроется на 20 уровне", "Откроется за достижение «…»"). Themes equip through `appearance.theme_id`, backgrounds through `appearance.background` (drawn from M10 on). Level-locked themes are also greyed out in Settings → Appearance, the onboarding step and the command palette. Settings → Gamification → "Открыть всё оформление" lifts all locks.
+- Lifetime stats come from the same metrics the achievements use. The level-history chart needs at least two entries; "next reward" names what the next level-based unlock holds.
+- Onboarding: shown while `profile.onboarding_completed = 0`; every step moves the keyboard focus to its first field or its main button; Enter moves on (on the goal step the first Enter creates the goal), Esc skips and completes. The vault step stores settings only (the folder picker and the `.obsidian` check arrive with M6) and the AI step says "Доступно позже". The app lock PIN (Settings → Privacy) is M10.
+
 ## Acceptance criteria
 - [ ] The avatar crop pipeline works for png/jpg/webp/gif. The stored file is ≤ 200 KB (except animated GIFs).
 - [ ] Equipping cosmetics updates the sidebar immediately.

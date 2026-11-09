@@ -5,6 +5,7 @@
  * sounds) and services (activity log, query invalidation, achievements later) subscribe here
  * instead of being called from inside actions.
  */
+import type { Rarity } from '@/domain/achievements/types';
 import type { DaySummary, XpReason } from '@/domain/gamification/events';
 import type { LogicalDate } from '@/domain/time';
 
@@ -61,7 +62,11 @@ export type UndoKind =
   | 'skill_edge_edited'
   | 'skill_edge_removed'
   | 'skill_resource'
-  | 'skill_links';
+  | 'skill_links'
+  | 'achievement_created'
+  | 'achievement_edited'
+  | 'achievement_deleted'
+  | 'achievement_restored';
 
 /** Event name → payload. Add new events here; the union below is derived from it. */
 export interface DomainEventMap {
@@ -153,6 +158,22 @@ export interface DomainEventMap {
   'skill.mastered': { skillId: string };
   /** A skill's prerequisites are all met now. */
   'skill.unlocked': { skillId: string };
+
+  // Achievements, cosmetics, profile
+  'achievement.unlocked': {
+    achievementId: string;
+    key: string | null;
+    rarity: Rarity;
+    /** Profile XP the unlock paid. */
+    xp: number;
+    /** Cosmetics the unlock opened (its reward, and any level-based ones its XP reached). */
+    cosmeticIds: string[];
+  };
+  /** Definitions, progress or the showcase changed (create, edit, delete, manual unlock…). */
+  'achievements.changed': object;
+  'cosmetics.unlocked': { cosmeticIds: string[] };
+  'cosmetics.changed': object;
+  'profile.changed': object;
 
   // XP & progress
   'xp.gained': {

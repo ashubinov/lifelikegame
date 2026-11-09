@@ -1,0 +1,130 @@
+/*
+ * Avatar frames (docs/03-design-system.md §11): CSS rings drawn around the avatar by a separate
+ * layer. All of them stay thin and quiet; the animated ones stop when motion is reduced.
+ */
+.avatar-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.avatar-frame[data-frame='frame.thin'] {
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.avatar-frame[data-frame='frame.double'] {
+  border: 1px solid color-mix(in srgb, var(--accent) 80%, transparent);
+  box-shadow:
+    inset 0 0 0 2px var(--bg),
+    inset 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.avatar-frame[data-frame='frame.orbit_dashed'] {
+  border: 1px dashed var(--accent);
+  animation: frame-spin 24s linear infinite;
+}
+
+.avatar-frame[data-frame='frame.gradient'] {
+  padding: 1.5px;
+  background: conic-gradient(
+    from 200deg,
+    var(--accent),
+    var(--info),
+    var(--accent-hover),
+    var(--accent)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.avatar-frame[data-frame='frame.orbit_dot'] {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: frame-spin 14s linear infinite;
+}
+.avatar-frame[data-frame='frame.orbit_dot']::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+
+.avatar-frame[data-frame='frame.aurora'] {
+  padding: 2px;
+  background: conic-gradient(from 0deg, #6ee7b7, #7c8cff, #c084fc, #67e8f9, #6ee7b7);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: frame-spin 18s linear infinite;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, #7c8cff 55%, transparent));
+}
+
+.avatar-frame[data-frame='frame.rare'] {
+  border: 1.5px solid var(--rarity-rare);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--rarity-rare) 35%, transparent);
+}
+
+.avatar-frame[data-frame='frame.legendary'] {
+  border: 1.5px solid var(--rarity-legendary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-legendary) 40%, transparent);
+}
+
+@keyframes frame-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+html[data-motion='reduced'] .avatar-frame,
+html[data-motion='none'] .avatar-frame {
+  animation: none;
+}
+
+/* Rarity rings of achievement icons (design system §1): a thin border and a faint glow. */
+.rarity-ring {
+  border: 1.5px solid var(--rarity-color);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rarity-color) 22%, transparent);
+}
+.rarity-ring[data-rarity='legendary'] {
+  position: relative;
+  overflow: hidden;
+}
+.rarity-ring[data-rarity='legendary']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    color-mix(in srgb, var(--rarity-legendary) 30%, transparent) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: rarity-shimmer 4.5s ease-in-out infinite;
+}
+@keyframes rarity-shimmer {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+html[data-motion='reduced'] .rarity-ring::after,
+html[data-motion='none'] .rarity-ring::after {
+  animation: none;
+  display: none;
+}

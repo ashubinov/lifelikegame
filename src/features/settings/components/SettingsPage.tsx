@@ -1,8 +1,10 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES, type Language } from '@/i18n';
+import { Button } from '@/ui/Button';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Switch } from '@/ui/Switch';
+import { useOnboardingUi } from '../../profile/onboardingStore';
 import { resetSetting } from '../actions';
 import { useSettingBinding } from '../hooks';
 import { chooseTheme } from '../themeActions';
@@ -23,6 +25,8 @@ export function SettingsPage(): ReactElement {
   const mode = useSettingBinding('appearance.mode');
   const language = useSettingBinding('general.language');
   const tray = useSettingBinding('general.minimize_to_tray');
+  const animatedAvatar = useSettingBinding('profile.animated_avatar');
+  const rerunOnboarding = useOnboardingUi((state) => state.open);
 
   const resetAppearance = (): void => {
     Promise.all([resetSetting('appearance.theme_id'), resetSetting('appearance.mode')]).catch(
@@ -118,6 +122,38 @@ export function SettingsPage(): ReactElement {
                 tray.set(next).catch(reportFailure('minimize_to_tray'));
               }}
             />
+          )}
+        </SettingRow>
+
+        <SettingRow
+          label={t('settings:general.animated_avatar.label')}
+          description={t('settings:general.animated_avatar.description')}
+          canReset={!animatedAvatar.isDefault}
+          onReset={() => {
+            animatedAvatar.reset().catch(reportFailure('animated_avatar'));
+          }}
+        >
+          {(labelId) => (
+            <Switch
+              aria-labelledby={labelId}
+              checked={animatedAvatar.value}
+              onCheckedChange={(next) => {
+                animatedAvatar.set(next).catch(reportFailure('animated_avatar'));
+              }}
+            />
+          )}
+        </SettingRow>
+
+        <SettingRow
+          label={t('settings:general.rerun_onboarding.label')}
+          description={t('settings:general.rerun_onboarding.description')}
+          canReset={false}
+          onReset={() => undefined}
+        >
+          {() => (
+            <Button onClick={rerunOnboarding}>
+              {t('settings:general.rerun_onboarding.button')}
+            </Button>
           )}
         </SettingRow>
       </Section>

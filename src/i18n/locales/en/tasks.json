@@ -248,7 +248,11 @@
     "kind_skill_edge_edited": "prerequisite change",
     "kind_skill_edge_removed": "prerequisite removal",
     "kind_skill_resource": "resource tick",
-    "kind_skill_links": "skill links"
+    "kind_skill_links": "skill links",
+    "kind_achievement_created": "achievement creation",
+    "kind_achievement_edited": "achievement edit",
+    "kind_achievement_deleted": "achievement deletion",
+    "kind_achievement_restored": "achievement restore"
   },
   "confirm_delete": {
     "title": "Delete this task?",

@@ -31,6 +31,15 @@
     "minimize_to_tray": {
       "label": "Minimize to tray on close",
       "description": "The close button hides the window to the system tray and the app keeps running. Quit from the tray menu."
+    },
+    "animated_avatar": {
+      "label": "Keep GIF avatar animation",
+      "description": "When on, an animated GIF is stored as it is. Otherwise the first frame is used."
+    },
+    "rerun_onboarding": {
+      "label": "Getting started",
+      "description": "Go through the first-run setup again.",
+      "button": "Run again"
     }
   },
   "languages": {
@@ -101,6 +110,10 @@
     "xp_particles": {
       "label": "XP particles",
       "description": "A few dots fly to the XP bar when you finish a task."
+    },
+    "unlock_all_cosmetics": {
+      "label": "Unlock all cosmetics",
+      "description": "Frames, titles, themes and backgrounds are available at once, without levels or achievements."
     }
   },
   "difficulty": {

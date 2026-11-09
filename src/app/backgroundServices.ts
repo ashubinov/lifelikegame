@@ -5,6 +5,7 @@
  */
 import type { QueryClient } from '@tanstack/react-query';
 import type { Repositories } from '@/db/instance';
+import { getAchievementEngine } from '@/features/achievements/actions';
 import { useSettingsStore } from '@/features/settings/store';
 import { installActivityLog } from '@/services/activityLog';
 import { bus } from '@/services/bus';
@@ -35,7 +36,23 @@ export function startBackgroundServices(repos: Repositories, queryClient: QueryC
     logger.error('day rollover failed', error);
   });
 
+  // Seeds the built-in achievements, opens level-based cosmetics and catches up on rules that
+  // were already satisfied; after that the engine follows the bus.
+  let stopAchievements: (() => void) | undefined;
+  let stopped = false;
+  getAchievementEngine()
+    .start()
+    .then((stop) => {
+      if (stopped) stop();
+      else stopAchievements = stop;
+    })
+    .catch((error: unknown) => {
+      logger.error('achievement engine failed to start', error);
+    });
+
   return () => {
+    stopped = true;
+    stopAchievements?.();
     stopRollover();
     stopActivity();
     stopInvalidation();
