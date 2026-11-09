@@ -175,6 +175,24 @@ export interface DomainEventMap {
   'cosmetics.changed': object;
   'profile.changed': object;
 
+  // Notes & vault (M6)
+  /** The vault was opened (or switched) and indexing started. */
+  'vault.opened': { mode: 'builtin' | 'obsidian' };
+  /** A scan or watcher batch finished; something in the index changed. */
+  'notes.changed': { paths: string[] };
+  'note.created': { noteId: string; path: string };
+  /** A note was saved from the editor. `words` is its word count after the save. */
+  'note.saved': { noteId: string; path: string; words: number };
+  'note.deleted': { noteId: string; path: string };
+  /** A note (or the notes of a renamed folder) got a new path; open editors follow it. */
+  'note.renamed': { noteId: string; from: string; to: string };
+  /** Another program changed a note that the app has indexed (the editor may need to reload). */
+  'note.external_change': { path: string };
+  /** A mirror note was deleted or damaged outside the app and has been recreated. */
+  'mirror.recreated': { entityType: string; entityId: string };
+  /** The first time the user edits app-owned frontmatter of a mirror note outside the app. */
+  'mirror.notice': { path: string };
+
   // XP & progress
   'xp.gained': {
     amount: number;

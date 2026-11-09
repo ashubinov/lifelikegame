@@ -215,6 +215,7 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     'created_at',
     'updated_at',
     'deleted_at',
+    'origin', // added by 0005_notes
   ],
   note_links: ['id', 'from_note_id', 'target_raw', 'to_note_id', 'kind'],
   note_tags: ['note_id', 'tag'],

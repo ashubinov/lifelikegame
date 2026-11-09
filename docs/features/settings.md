@@ -52,9 +52,12 @@ The UI is a settings page with a left section list and a search box that filters
 ### Notes & Obsidian (see docs/obsidian.md)
 - `vault.mode` (`builtin` | `obsidian`), `vault.path`, `vault.app_folder` (`LifeLikeGame`)
 - `vault.mirror_goals` (true), `vault.mirror_skills` (true), `vault.mirror_tasks` (false), `vault.mirror_achievements` (false)
+- `vault.goals_folder` (`Goals`), `vault.skills_folder` (`Skills`), `vault.notes_folder` (`Notes`), `vault.templates_folder` (`Templates`) — all relative to the app folder
 - `vault.daily_folder` (`Journal`), `vault.daily_format` (`YYYY-MM-DD`), `vault.daily_template` (path)
 - `vault.graph_scope` (`app_folder` | `entire_vault`), `vault.attachments_folder` (`Attachments`)
 - `editor.vim_mode` (false), `editor.live_preview` (true), `editor.spellcheck` (true), `editor.font_family` (mono or sans)
+- `notes.mode` (`live`), `notes.sort`, `notes.tree_scope`, `notes.open_tabs`, `notes.active_tab`, `notes.mirror_notice_shown` (internal)
+- `graph.*`: `color_by`, `groups` (`{query,color}`), `show_orphans/tasks/tags/attachments/entities`, `repulsion`, `gravity`, `link_distance`, `node_size`, `label_threshold`, `animate`, `local_depth`
 - "Open vault in Obsidian" button (`obsidian://open?path=…`)
 
 ### Notifications (see notifications doc)

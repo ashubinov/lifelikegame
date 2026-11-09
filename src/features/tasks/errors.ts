@@ -1,5 +1,6 @@
 import { getI18n } from '@/i18n';
 import { logger } from '@/services/logger';
+import { VaultError } from '@/services/vault/vaultFs';
 import { toast } from '@/ui/toast/toastStore';
 import { AchievementError } from '../achievements/service';
 import { GoalError } from '../goals/service';
@@ -65,6 +66,11 @@ export function reportActionError(error: unknown): void {
   if (error instanceof RecurrenceError) {
     logger.warn('recurrence action rejected', { code: error.code });
     toast.error(t(`tasks:recurrence.errors.${error.code}`));
+    return;
+  }
+  if (error instanceof VaultError) {
+    logger.warn('vault action rejected', { code: error.code });
+    toast.error(t(`notes:errors.${error.code}`));
     return;
   }
   logger.error('task action failed', error);

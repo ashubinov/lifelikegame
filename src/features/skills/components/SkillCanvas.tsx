@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import { useTranslation } from 'react-i18next';
 import { NODE_HEIGHT, NODE_WIDTH, tierLayout, type Point } from '@/domain/skills/layout';
 import type { SkillStatus } from '@/domain/skills/state';
+import { useNotesUi } from '../../notes/store';
 import { useSetting } from '../../settings/hooks';
 import { skillActions } from '../actions';
 import { layoutSkills } from '../layout';
@@ -234,9 +235,11 @@ function Canvas({ view, statuses }: CanvasProps): ReactElement {
           key: 'note',
           label: t('menu.open_note'),
           icon: <StickyNote size={14} strokeWidth={1.75} />,
-          disabled: true,
-          hint: t('menu.later_notes'),
-          onSelect: () => undefined,
+          disabled: !menuSkill.notePath,
+          hint: menuSkill.notePath ? undefined : t('menu.no_note'),
+          onSelect: () => {
+            if (menuSkill.notePath) useNotesUi.getState().requestOpen(menuSkill.notePath);
+          },
         },
         {
           key: 'ai',

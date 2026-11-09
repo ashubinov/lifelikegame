@@ -1,11 +1,12 @@
 /**
- * Long-lived services that run for the whole session: the activity log, query invalidation and
- * the DayRollover loop. Started once from `bootstrap`; each piece talks to the rest only through
+ * Long-lived services that run for the whole session: the activity log, query invalidation, the
+ * DayRollover loop and the notes vault. Started once from `bootstrap`; each piece talks to the rest only through
  * the bus and the database.
  */
 import type { QueryClient } from '@tanstack/react-query';
 import type { Repositories } from '@/db/instance';
 import { getAchievementEngine } from '@/features/achievements/actions';
+import { followVaultSettings, startVault, stopVault } from '@/features/notes/runtime';
 import { useSettingsStore } from '@/features/settings/store';
 import { installActivityLog } from '@/services/activityLog';
 import { bus } from '@/services/bus';
@@ -50,7 +51,14 @@ export function startBackgroundServices(repos: Repositories, queryClient: QueryC
       logger.error('achievement engine failed to start', error);
     });
 
+  // The vault (notes index, watcher, mirror notes) opens in the background: the app is usable at
+  // once and the Notes page shows progress until the first scan is done.
+  const stopFollowingVault = followVaultSettings();
+  void startVault();
+
   return () => {
+    stopFollowingVault();
+    stopVault();
     stopped = true;
     stopAchievements?.();
     stopRollover();

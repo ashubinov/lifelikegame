@@ -236,10 +236,42 @@ const defs = {
   'vault.graph_scope': def(z.enum(['app_folder', 'entire_vault']), 'app_folder'),
   'vault.attachments_folder': def(z.string().min(1), 'Attachments'),
   'vault.ignore': def(z.array(z.string()), []),
+  // Folder names inside the app folder (docs/obsidian.md): never renamed silently.
+  'vault.goals_folder': def(z.string().min(1), 'Goals'),
+  'vault.skills_folder': def(z.string().min(1), 'Skills'),
+  'vault.notes_folder': def(z.string().min(1), 'Notes'),
+  'vault.templates_folder': def(z.string().min(1), 'Templates'),
   'editor.vim_mode': def(z.boolean(), false),
   'editor.live_preview': def(z.boolean(), true),
   'editor.spellcheck': def(z.boolean(), true),
   'editor.font_family': def(z.enum(['sans', 'mono']), 'sans'),
+
+  // Notes page (docs/features/notes-and-graph.md)
+  'notes.mode': def(z.enum(['live', 'source', 'reading']), 'live'),
+  'notes.sort': def(z.enum(['name', 'modified', 'created']), 'name'),
+  'notes.tree_scope': def(z.enum(['app', 'vault']), 'app'),
+  'notes.open_tabs': def(z.array(z.string().min(1)).max(30), []),
+  'notes.active_tab': def(z.string().min(1).nullable(), null),
+  'notes.mirror_notice_shown': def(z.boolean(), false),
+
+  // Graph page
+  'graph.color_by': def(z.enum(['type', 'groups']), 'type'),
+  'graph.groups': def(
+    z.array(z.object({ query: z.string().min(1).max(200), color: hexColor })).max(20),
+    [],
+  ),
+  'graph.show_orphans': def(z.boolean(), true),
+  'graph.show_tasks': def(z.boolean(), false),
+  'graph.show_tags': def(z.boolean(), false),
+  'graph.show_attachments': def(z.boolean(), false),
+  'graph.show_entities': def(z.boolean(), true),
+  'graph.repulsion': def(z.number().min(1).max(100), 10),
+  'graph.gravity': def(z.number().min(0).max(10), 1),
+  'graph.link_distance': def(z.number().min(1).max(50), 10),
+  'graph.node_size': def(z.number().min(0.5).max(3), 1),
+  'graph.label_threshold': def(z.number().min(0).max(40), 8),
+  'graph.animate': def(z.boolean(), true),
+  'graph.local_depth': def(z.number().int().min(1).max(3), 1),
 
   // Notifications
   'notifications.task_reminder': def(z.boolean(), true),

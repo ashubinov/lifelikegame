@@ -11,7 +11,10 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Density } from '@/domain/theme/resolve';
+import { parseDailyNotesConfig, type DailyNotesConfig } from '@/domain/notes/daily';
+import { getVaultRuntime } from '@/features/notes/runtime';
 import { cn } from '@/lib/cn';
+import { chooseFolder, isDesktopApp } from '@/services/platform';
 import { Button } from '@/ui/Button';
 import { Kbd } from '@/ui/Kbd';
 import { TextInput } from '@/ui/Input';
@@ -106,6 +109,8 @@ export function OnboardingWizard(): ReactElement | null {
   const [goalCreated, setGoalCreated] = useState(false);
   const [pathDraft, setPathDraft] = useState('');
   const [folderDraft, setFolderDraft] = useState('');
+  const [probeMessage, setProbeMessage] = useState<string | null>(null);
+  const [dailyConfig, setDailyConfig] = useState<DailyNotesConfig>({});
 
   const due = profile !== undefined && !profile.onboardingCompleted;
   const open = due || forced;
@@ -130,6 +135,38 @@ export function OnboardingWizard(): ReactElement | null {
     setFolderDraft(vaultFolder.value);
   }
 
+  /** Looks at the chosen folder: is it an Obsidian vault, and what are its Daily Notes settings? */
+  const probeVault = async (folder: string): Promise<void> => {
+    if (folder.trim() === '') {
+      setProbeMessage(null);
+      setDailyConfig({});
+      return;
+    }
+    try {
+      const info = await getVaultRuntime().fs.probe(folder.trim());
+      const config = info.dailyNotesConfig ? parseDailyNotesConfig(info.dailyNotesConfig) : {};
+      setDailyConfig(config);
+      setProbeMessage(
+        info.hasObsidian
+          ? Object.keys(config).length > 0
+            ? t('profile:onboarding.vault.found_daily')
+            : t('profile:onboarding.vault.found_obsidian')
+          : t('profile:onboarding.vault.found_folder'),
+      );
+    } catch {
+      setDailyConfig({});
+      setProbeMessage(t('profile:onboarding.vault.not_found'));
+    }
+  };
+
+  const choosePath = async (): Promise<void> => {
+    const picked = await chooseFolder();
+    if (picked !== null) {
+      setPathDraft(picked);
+      await probeVault(picked);
+    }
+  };
+
   const step: Step = STEPS[index] ?? 'welcome';
   const last = index === STEPS.length - 1;
 
@@ -149,6 +186,16 @@ export function OnboardingWizard(): ReactElement | null {
         'vault.path':
           vaultMode.value === 'obsidian' && pathDraft.trim() !== '' ? pathDraft.trim() : null,
         ...(folderDraft.trim() !== '' ? { 'vault.app_folder': folderDraft.trim() } : {}),
+        // The Daily Notes settings of the user's Obsidian, so both apps use the same files.
+        ...(vaultMode.value === 'obsidian' && dailyConfig.folder
+          ? { 'vault.daily_folder': dailyConfig.folder }
+          : {}),
+        ...(vaultMode.value === 'obsidian' && dailyConfig.format
+          ? { 'vault.daily_format': dailyConfig.format }
+          : {}),
+        ...(vaultMode.value === 'obsidian' && dailyConfig.template
+          ? { 'vault.daily_template': dailyConfig.template }
+          : {}),
       });
     }
   };
@@ -358,13 +405,32 @@ export function OnboardingWizard(): ReactElement | null {
                     <span className="text-[12px] text-text-muted">
                       {t('profile:onboarding.vault.path')}
                     </span>
-                    <TextInput
-                      value={pathDraft}
-                      placeholder={t('profile:onboarding.vault.path_placeholder')}
-                      onChange={(event) => {
-                        setPathDraft(event.target.value);
-                      }}
-                    />
+                    <span className="flex gap-2">
+                      <TextInput
+                        value={pathDraft}
+                        placeholder={t('profile:onboarding.vault.path_placeholder')}
+                        onChange={(event) => {
+                          setPathDraft(event.target.value);
+                        }}
+                        onBlur={() => {
+                          void probeVault(pathDraft);
+                        }}
+                      />
+                      {isDesktopApp() ? (
+                        <Button
+                          onClick={() => {
+                            choosePath().catch(() => undefined);
+                          }}
+                        >
+                          {t('profile:onboarding.vault.choose')}
+                        </Button>
+                      ) : null}
+                    </span>
+                    {probeMessage ? (
+                      <span className="text-[12px] text-text-muted" role="status">
+                        {probeMessage}
+                      </span>
+                    ) : null}
                   </label>
                 ) : null}
                 <label className="flex flex-col gap-1">

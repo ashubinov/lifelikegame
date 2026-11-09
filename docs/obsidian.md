@@ -63,8 +63,8 @@ Skill notes follow the same pattern (`llg_type: skill`, `tree`, `level`, `max_le
 Graph nodes and edges come from the index: `notes` + `note_links` (wikilinks) + entity relations (goal–skill, skill–prerequisite, task–goal, note–entity). With `entire_vault` scope, notes outside the app folder appear as regular note nodes.
 
 ## Acceptance criteria
-- [ ] Choosing an existing Obsidian vault never writes outside the app folder (integration test with a temp vault; snapshot the file tree before and after).
-- [ ] Mirror notes round-trip: app change → file updated; user-zone edits preserved; frontmatter status edit → entity updated; checkbox toggle → milestone done.
-- [ ] Rename and move detection via `llg_id`.
-- [ ] Indexing 5,000 notes takes < 10 s on first scan and is incremental afterwards.
+- [x] Choosing an existing Obsidian vault never writes outside the app folder (integration test with a temp vault; snapshot the file tree before and after).
+- [x] Mirror notes round-trip: app change → file updated; user-zone edits preserved; frontmatter status edit → entity updated; checkbox toggle → milestone done.
+- [x] Rename and move detection via `llg_id`.
+- [x] Indexing 5,000 notes takes < 10 s on first scan and is incremental afterwards.
 - [ ] Obsidian's own graph view shows goals ↔ skills ↔ notes connected (verified manually).

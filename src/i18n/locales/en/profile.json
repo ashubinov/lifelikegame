@@ -159,7 +159,12 @@
       "path": "Obsidian vault folder",
       "path_placeholder": "For example, D:\\Notes\\MyVault",
       "folder": "App subfolder",
-      "note": "Notes arrive in a later step; your choice is saved now and the folder is checked when notes are connected."
+      "note": "The app writes only inside its own subfolder and never changes the rest of your vault.",
+      "choose": "Choose…",
+      "found_obsidian": "This is an Obsidian vault.",
+      "found_daily": "This is an Obsidian vault; its Daily Notes settings were picked up.",
+      "found_folder": "Folder found (Obsidian has not opened it yet).",
+      "not_found": "Folder not found."
     },
     "ai": {
       "title": "AI assistant",

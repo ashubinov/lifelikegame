@@ -64,7 +64,7 @@
     "create_task": "Create task for this skill",
     "edit": "Edit",
     "open_note": "Open note",
-    "later_notes": "Skill notes arrive with the notes milestone.",
+    "no_note": "The note appears after the vault is first synced.",
     "ai_next": "AI: suggest next skills",
     "later_ai": "The AI agent arrives later.",
     "delete": "Delete skill"
@@ -261,7 +261,6 @@
     "history_label": "Skill XP per day over the last four weeks",
     "no_history": "No XP yet.",
     "note": "Note",
-    "note_later": "The skill's vault note arrives with the notes milestone.",
     "delete": "Delete skill"
   },
   "picker": {

@@ -22,6 +22,7 @@ import { OverviewTab } from './OverviewTab';
 import { PaceBadge } from './PaceBadge';
 import { GoalHabitsTab } from '../../habits/components/GoalHabitsTab';
 import { GoalSkillsTab } from '../../skills/components/GoalSkillsTab';
+import { EntityNotes } from '@/features/notes/components/EntityNotes';
 import { SoonTab } from './SoonTab';
 import { StatsTab } from './StatsTab';
 
@@ -137,6 +138,14 @@ function TabPanel({ tab, view }: { tab: TabId; view: GoalView }): ReactElement {
     case 'skills':
       return <GoalSkillsTab goalId={view.goal.id} />;
     case 'notes':
+      return (
+        <EntityNotes
+          type="goal"
+          id={view.goal.id}
+          title={view.goal.title}
+          notePath={view.goal.notePath}
+        />
+      );
     case 'ai':
       return <SoonTab kind={tab} />;
   }

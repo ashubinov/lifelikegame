@@ -1,12 +1,14 @@
 //! LifeLikeGame native host. Intentionally thin: windowing, tray, logging, the SQL
-//! plugin with embedded migrations, and (in later milestones) secrets, vault watching
-//! and backups. Business logic lives in TypeScript.
+//! plugin with embedded migrations, the vault (file access + watcher) and, in later
+//! milestones, secrets and backups. Business logic lives in TypeScript.
 
 mod backup;
 mod commands;
 mod migrations;
 mod state;
 mod tray;
+mod vault;
+mod vault_watch;
 mod window;
 
 use std::time::Duration;
@@ -42,7 +44,10 @@ pub fn run() {
                 .add_migrations(migrations::DB_URL, migrations::all())
                 .build(),
         )
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(AppState::new(started_minimized))
+        .manage(commands::vault::VaultState::default())
         .invoke_handler(tauri::generate_handler![
             commands::system::set_minimize_to_tray,
             commands::system::app_ready,
@@ -50,6 +55,25 @@ pub fn run() {
             commands::avatar::avatar_save,
             commands::avatar::avatar_read,
             commands::avatar::avatar_delete,
+            commands::vault::vault_configure,
+            commands::vault::vault_probe,
+            commands::vault::vault_info,
+            commands::vault::vault_scan,
+            commands::vault::vault_stat,
+            commands::vault::vault_read,
+            commands::vault::vault_read_many,
+            commands::vault::vault_read_bytes,
+            commands::vault::vault_write,
+            commands::vault::vault_rewrite_external,
+            commands::vault::vault_write_bytes,
+            commands::vault::vault_mkdir,
+            commands::vault::vault_rename,
+            commands::vault::vault_trash,
+            commands::vault::vault_list_trash,
+            commands::vault::vault_reveal,
+            commands::vault::vault_open_external,
+            commands::vault::vault_watch_start,
+            commands::vault::vault_watch_stop,
         ])
         .setup(|app| {
             let handle = app.handle();

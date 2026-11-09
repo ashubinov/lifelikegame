@@ -5,6 +5,7 @@ import enGamification from './locales/en/gamification.json';
 import enGoals from './locales/en/goals.json';
 import enHabits from './locales/en/habits.json';
 import enNav from './locales/en/nav.json';
+import enNotes from './locales/en/notes.json';
 import enProfile from './locales/en/profile.json';
 import enSettings from './locales/en/settings.json';
 import enShell from './locales/en/shell.json';
@@ -17,6 +18,7 @@ import ruGamification from './locales/ru/gamification.json';
 import ruGoals from './locales/ru/goals.json';
 import ruHabits from './locales/ru/habits.json';
 import ruNav from './locales/ru/nav.json';
+import ruNotes from './locales/ru/notes.json';
 import ruProfile from './locales/ru/profile.json';
 import ruSettings from './locales/ru/settings.json';
 import ruShell from './locales/ru/shell.json';
@@ -33,6 +35,7 @@ export const resources = {
     goals: ruGoals,
     habits: ruHabits,
     nav: ruNav,
+    notes: ruNotes,
     profile: ruProfile,
     settings: ruSettings,
     shell: ruShell,
@@ -47,6 +50,7 @@ export const resources = {
     goals: enGoals,
     habits: enHabits,
     nav: enNav,
+    notes: enNotes,
     profile: enProfile,
     settings: enSettings,
     shell: enShell,
@@ -67,6 +71,7 @@ export const NAMESPACES = [
   'goals',
   'habits',
   'nav',
+  'notes',
   'profile',
   'settings',
   'shell',

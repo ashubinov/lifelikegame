@@ -12,6 +12,7 @@ import { createDayClosuresRepo, type DayClosuresRepo } from './repositories/dayC
 import { createFactsRepo, type FactsRepo } from './repositories/factsRepo';
 import { createGoalsRepo, type GoalsRepo } from './repositories/goalsRepo';
 import { createHabitsRepo, type HabitsRepo } from './repositories/habitsRepo';
+import { createNotesRepo, type NotesRepo } from './repositories/notesRepo';
 import { createProfileRepo, type ProfileRepo } from './repositories/profileRepo';
 import { createSettingsRepo, type SettingsRepo } from './repositories/settingsRepo';
 import { createSkillsRepo, type SkillsRepo } from './repositories/skillsRepo';
@@ -33,6 +34,7 @@ export interface TxRepositories {
   achievements: AchievementsRepo;
   cosmetics: CosmeticsRepo;
   facts: FactsRepo;
+  notes: NotesRepo;
 }
 
 export interface Repositories extends TxRepositories {
@@ -59,6 +61,7 @@ function createTxRepositories(executor: DbExecutor, clock: Clock): TxRepositorie
     achievements: createAchievementsRepo(executor, clock),
     cosmetics: createCosmeticsRepo(executor, clock),
     facts: createFactsRepo(executor),
+    notes: createNotesRepo(executor, clock),
   };
 }
 

@@ -24,7 +24,7 @@
 The Rust side is a **thin native host**. Business logic lives in TypeScript so the implementing model works mostly in one language. Rust is used only for:
 - the plugin registration, tray, window behaviour, and single instance;
 - `secrets_*` commands (keyring);
-- `vault_*` commands that need a native file watcher (the `notify` crate), if `tauri-plugin-fs` watch is not enough;
+- `vault_*` commands (M6, `src-tauri/src/vault.rs`, `vault_watch.rs`, `commands/vault.rs`): all vault file access with relative, validated paths; writes only inside the app folder (one confirmed exception: rewriting links in existing `.md` files); atomic writes; `.trash` instead of deletion; a `notify` watcher that emits batched `vault://changed` events. No `fs` plugin is used;
 - `avatar_save` / `avatar_read` / `avatar_delete` (M5): store and return avatar bytes in `assets/avatars/` by bare, validated file name;
 - `backup_*` commands (copying the DB with the SQLite online backup API or `VACUUM INTO`, zipping);
 - the embedded SQL migrations.
@@ -89,7 +89,7 @@ All paths come from Tauri's `appDataDir()`, which on Windows is `%APPDATA%\com.l
 - `single-instance`: a second launch focuses the existing window.
 - The main window is created **hidden** (`visible: false`, dark `backgroundColor`) to avoid a white flash; the frontend calls the `app_ready` command after the first painted frame to reveal it. If it never does (broken frontend), Rust shows it after 8 s. With `--minimized` (autostart, M9) it stays hidden.
 - Close button: **hide to tray** if "minimize to tray" is enabled (default ON); otherwise quit. The close handler lives in Rust and reads an `AtomicBool` that the frontend keeps in sync with `general.minimize_to_tray` (`set_minimize_to_tray`), so closing works even before the webview has loaded. The tray menu has Open and Quit in M0 (Quick add task, Start focus and Pause notifications arrive in M9); its labels are set from the frontend (`set_tray_labels`) so they follow the UI language. Left click on the tray icon shows/hides the window.
-- Only the Tauri plugins needed by the current milestone are registered (M0: `sql`, `single-instance`, `window-state`, `log`); the capability file lists exactly the permissions those need.
+- Only the Tauri plugins needed by the current milestone are registered (M0: `sql`, `single-instance`, `window-state`, `log`; M6 adds `dialog` and `opener`); the capability file lists exactly the permissions those need.
 - `window-state` plugin: restore size and position.
 
 ## 8. Background work

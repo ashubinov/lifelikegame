@@ -12,6 +12,11 @@
     "core:window:allow-close",
     "sql:default",
     "sql:allow-execute",
-    "log:default"
+    "log:default",
+    "dialog:allow-open",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "obsidian://*" }, { "url": "https://*" }, { "url": "http://*" }]
+    }
   ]
 }

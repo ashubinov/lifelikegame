@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@tanstack/react-router';
 import type { SkillState } from '@/domain/skills/state';
+import { EntityNotes } from '@/features/notes/components/EntityNotes';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { IconButton } from '@/ui/IconButton';
@@ -373,7 +374,13 @@ export function SkillDetailPanel({ skillId }: { skillId: string }): ReactElement
       </Section>
 
       <Section title={t('detail.note')}>
-        <p className="text-[12px] text-text-faint">{t('detail.note_later')}</p>
+        <EntityNotes
+          type="skill"
+          id={skillId}
+          title={skill.name}
+          notePath={skill.notePath}
+          compact
+        />
       </Section>
 
       <div className="px-4 py-4">

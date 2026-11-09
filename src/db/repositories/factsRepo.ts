@@ -153,7 +153,7 @@ export function createFactsRepo(db: DbExecutor) {
 
     async notes(): Promise<NoteRow[]> {
       return db.select(
-        "SELECT created_at, word_count FROM notes WHERE deleted_at IS NULL AND kind = 'note'",
+        "SELECT created_at, word_count FROM notes WHERE deleted_at IS NULL AND kind = 'note' AND origin != 'import'",
         [],
         noteRow,
       );

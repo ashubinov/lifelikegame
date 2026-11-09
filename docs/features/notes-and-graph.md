@@ -39,9 +39,14 @@ Full-text search uses **SQLite FTS5**: a virtual table `notes_fts(path, title, b
 - **Interactions:** hover highlights the node and its neighbors and dims the rest. Click opens a preview popover. Double-click (or Enter) opens the note or entity. Drag pins a node. A "Local graph" mode centers on the current note with depth 1–3.
 - **Performance:** 2,000 nodes / 6,000 edges at 60 fps on a mid-range GPU. Graph data is built from the `notes`, `note_links`, and entity tables in one repository call.
 
+## Implementation notes (M6)
+- Code: `src/domain/notes/*` (pure: parse, links, mirror, graph, daily, tree), `src/features/notes/*` (index, service, mirror service, editor session, UI), `src/services/vault/*` (file-system contract + in-memory twin), `src-tauri/src/vault*.rs`.
+- Graph uses sigma.js 3; node types differ by colour and ring (goals), not by shape.
+- Not implemented: Convert line to task, one-click linking of unlinked mentions, task/achievement mirrors. See `docs/decisions.md`.
+
 ## Acceptance criteria
-- [ ] Creating, renaming (with link updates across all notes), moving, and deleting notes works and is reflected in the file system.
-- [ ] Wikilink autocomplete across notes and entities. Backlinks are correct after renames.
-- [ ] External edits (Obsidian open at the same time) appear in the app within 1 s without losing unsaved local edits (conflict prompt).
-- [ ] FTS search returns results in under 100 ms for 5,000 notes.
+- [x] Creating, renaming (with link updates across all notes), moving, and deleting notes works and is reflected in the file system.
+- [x] Wikilink autocomplete across notes and entities. Backlinks are correct after renames.
+- [x] External edits (Obsidian open at the same time) appear in the app within 1 s without losing unsaved local edits (conflict prompt).
+- [x] FTS search returns results in under 100 ms for 5,000 notes.
 - [ ] The graph meets the performance target, and filters and groups work.

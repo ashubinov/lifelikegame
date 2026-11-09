@@ -8,6 +8,8 @@ import { XpEffects } from '@/features/gamification/components/XpEffects';
 import { GoalCompletedOverlay } from '@/features/goals/components/GoalCompletedOverlay';
 import { GoalEffects } from '@/features/goals/GoalEffects';
 import { SkillEffects } from '@/features/skills/SkillEffects';
+import { NotesEffects } from '@/features/notes/NotesEffects';
+import { openDailyNote } from '@/features/notes/openDaily';
 import { taskActions } from '@/features/tasks/actions';
 import { DeleteConfirm } from '@/features/tasks/components/DeleteConfirm';
 import { UiEffects } from '@/features/tasks/components/UiEffects';
@@ -49,6 +51,14 @@ function useShellHotkeys(): void {
         combo: 'mod+j',
         handler: () => {
           useShellStore.getState().toggleRightPanel();
+        },
+      }),
+      // Today's daily note (Obsidian's Daily Notes habit), from anywhere in the app.
+      registerHotkey({
+        id: 'notes.daily',
+        combo: 'mod+d',
+        handler: () => {
+          void openDailyNote(navigate);
         },
       }),
       registerHotkey({ id: 'task.new', combo: 'n', handler: newTask }),
@@ -94,7 +104,11 @@ export function Shell(): ReactElement {
   useShellHotkeys();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   // Pages made of a wide grid use the whole width; the rest keep a comfortable reading column.
-  const wide = pathname.startsWith('/calendar') || pathname.startsWith('/skills');
+  const wide =
+    pathname.startsWith('/calendar') ||
+    pathname.startsWith('/skills') ||
+    pathname.startsWith('/notes') ||
+    pathname.startsWith('/graph');
 
   return (
     <div className="flex h-full flex-col bg-bg text-text">
@@ -120,6 +134,7 @@ export function Shell(): ReactElement {
       <UiEffects />
       <GoalEffects />
       <SkillEffects />
+      <NotesEffects />
       <AchievementEffects />
       <OnboardingWizard />
       <ToastViewport />

@@ -252,7 +252,9 @@ Seeded by migration `0004_achievements` (30 rows, `id` = `key`; mirrored by `src
 ## Notes index (files on disk are the source of truth for content)
 
 ### `notes`
-| id | path TEXT UNIQUE (relative to vault root, forward slashes) | title | kind `note` \| `daily` \| `entity_mirror` | entity_type NULL | entity_id NULL | frontmatter JSON | content_hash | word_count | file_mtime | created_at, updated_at, deleted_at |
+| id | path TEXT UNIQUE (relative to vault root, forward slashes) | title | kind `note` \| `daily` \| `entity_mirror` | entity_type NULL (`goal` \| `skill` \| `skill_tree` for mirrors) | entity_id NULL | frontmatter JSON | content_hash | word_count | file_mtime | created_at, updated_at, deleted_at | origin `app` \| `import` \| `external` (added by `0005_notes`) |
+
+`origin` says where the row came from: `app` = created in LifeLikeGame, `import` = found by the first scan of an existing vault (so a big Obsidian vault does not unlock "write 10 notes" at once), `external` = appeared on disk later. Only `kind = 'note'` rows with `origin != 'import'` count for the achievements metrics. The index is a mirror of the files: when a file disappears its row is deleted (`note_links`/`note_tags` cascade); `deleted_at` is unused by the vault indexer.
 
 ### `note_links`
 | id | from_note_id FK CASCADE | target_raw TEXT (as written: `Page#Heading|alias`) | to_note_id NULL FK SET NULL | kind `wikilink` \| `markdown` \| `embed` |

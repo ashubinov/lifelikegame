@@ -263,42 +263,85 @@ Verified automatically on 2026-11-09: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 Run `pnpm tauri dev`. Nothing here was driven in the real window by the implementing model: the automated suites cover the engine, the pages and the wizard in jsdom, and `cargo test` covers the avatar file-name check — but the native pieces (avatar upload through the Rust commands, real canvas encoding, WebView2 rendering of frames and the toast) need a human. The app that you already used in M0–M4 shows the first-run wizard once more, because `onboarding_completed` was never set.
 
 ### First-run wizard
-- [ ] On the first launch after updating, a centered dialog «Добро пожаловать в LifeLikeGame» appears over a blurred background; dots show «Шаг 1 из 7».
-- [ ] `Enter` goes on step by step (welcome → имя → внешний вид → заметки → ИИ → цель → готово); the cursor is already in the name field and in the goal field. `Esc` or «Пропустить настройку» closes it at once; it does not come back after a restart.
-- [ ] Name: type a name, `Enter` → the sidebar footer shows it. Avatar: «Загрузить картинку» → a crop dialog (see below).
-- [ ] Look: clicking a theme card, an accent swatch or a density option changes the app live. Themes «Полночь», «Угли», «Лес», «Моно» are greyed with «Откроется на N уровне»; a theme you already used before stays selectable.
-- [ ] Notes: «Моё хранилище Obsidian» reveals a path field; the choice and the subfolder survive a restart (Настройки are not yet showing them — this is by design until M6).
-- [ ] AI step says «Доступно позже»; the goal step creates a goal on `Enter` (a toast, the goal is on «Цели»); the last step lists `Ctrl+K`, `N`, `Ctrl+J`, `Ctrl+Shift+Space` (two are marked «появится позже») and «Открыть «Сегодня»» finishes.
-- [ ] Настройки → Общие → «Запустить заново» opens the wizard again; skipping it changes nothing.
+- [x] On the first launch after updating, a centered dialog «Добро пожаловать в LifeLikeGame» appears over a blurred background; dots show «Шаг 1 из 7».
+- [x] `Enter` goes on step by step (welcome → имя → внешний вид → заметки → ИИ → цель → готово); the cursor is already in the name field and in the goal field. `Esc` or «Пропустить настройку» closes it at once; it does not come back after a restart.
+- [x] Name: type a name, `Enter` → the sidebar footer shows it. Avatar: «Загрузить картинку» → a crop dialog (see below).
+- [x] Look: clicking a theme card, an accent swatch or a density option changes the app live. Themes «Полночь», «Угли», «Лес», «Моно» are greyed with «Откроется на N уровне»; a theme you already used before stays selectable.
+- [x] Notes: «Моё хранилище Obsidian» reveals a path field; the choice and the subfolder survive a restart (Настройки are not yet showing them — this is by design until M6).
+- [x] AI step says «Доступно позже»; the goal step creates a goal on `Enter` (a toast, the goal is on «Цели»); the last step lists `Ctrl+K`, `N`, `Ctrl+J`, `Ctrl+Shift+Space` (two are marked «появится позже») and «Открыть «Сегодня»» finishes.
+- [x] Настройки → Общие → «Запустить заново» opens the wizard again; skipping it changes nothing.
 
 ### Achievements gallery
-- [ ] «Достижения» in the sidebar: header «Открыто N из 41», «Выполнено N %», the rarest unlocked one; a grid of cards with a thin ring in the rarity colour (legendary ones have a slow shimmer; none with «Уменьшить анимацию»).
-- [ ] Finish a task → within a second a toast «Достижение получено — Первый шаг · 10 XP» appears with the icon in its ring; «Открыть» goes to the gallery. The sidebar XP bar grew by the task XP **and** the achievement XP.
-- [ ] Un-check that task: the achievement stays unlocked and its XP stays.
-- [ ] Hidden ones («Ранняя пташка», «Сова», «Возвращение») show «???» / «Скрытое достижение» and no progress bar until unlocked.
-- [ ] Tabs «Все / Открытые / В процессе / Закрытые», the category / rarity / source filters; a combination with no result says so.
-- [ ] A card's menu (⋮): «Закрепить в витрине» on an unlocked one (a 7th pin is refused with a toast); built-ins have no «Изменить / Удалить».
-- [ ] With celebrations off (Настройки → Опыт и уровни) no unlock toast appears, but the gallery still updates.
-- [ ] «ИИ: предложить достижения» is greyed out.
+- [x] «Достижения» in the sidebar: header «Открыто N из 41», «Выполнено N %», the rarest unlocked one; a grid of cards with a thin ring in the rarity colour (legendary ones have a slow shimmer; none with «Уменьшить анимацию»).
+- [x] Finish a task → within a second a toast «Достижение получено — Первый шаг · 10 XP» appears with the icon in its ring; «Открыть» goes to the gallery. The sidebar XP bar grew by the task XP **and** the achievement XP.
+- [x] Un-check that task: the achievement stays unlocked and its XP stays.
+- [x] Hidden ones («Ранняя пташка», «Сова», «Возвращение») show «???» / «Скрытое достижение» and no progress bar until unlocked.
+- [x] Tabs «Все / Открытые / В процессе / Закрытые», the category / rarity / source filters; a combination with no result says so.
+- [x] A card's menu (⋮): «Закрепить в витрине» on an unlocked one (a 7th pin is refused with a toast); built-ins have no «Изменить / Удалить».
+- [x] With celebrations off (Настройки → Опыт и уровни) no unlock toast appears, but the gallery still updates.
+- [x] «ИИ: предложить достижения» is greyed out.
 
 ### Own achievements
-- [ ] «Новое достижение»: name, description, icon picker (click the big icon), rarity, category, XP (pre-filled from the rarity), «Скрытое», linked goal / skill.
-- [ ] The condition builder: switch the type (метрика, серия, уровень, уровень навыка, навык / дерево освоено, цель завершена, этап завершён, И, ИЛИ, вручную); pickers list **your** goals, skills, trees, habits and milestones; groups nest; «Убрать условие» works. The line under it shows the current progress («Прогресс: 3 / 10») and changes as you edit; «Сохранить» stays disabled while a pick is empty.
-- [ ] A rule that already holds (for example «Выполнено задач ≥ 1») unlocks right after saving. A «вручную» achievement gets «Отметить достигнутым» on its card.
-- [ ] Edit and delete your achievement; `Ctrl+Z` brings the deletion / edit back; a deleted one disappears from the profile showcase.
+- [x] «Новое достижение»: name, description, icon picker (click the big icon), rarity, category, XP (pre-filled from the rarity), «Скрытое», linked goal / skill.
+- [x] The condition builder: switch the type (метрика, серия, уровень, уровень навыка, навык / дерево освоено, цель завершена, этап завершён, И, ИЛИ, вручную); pickers list **your** goals, skills, trees, habits and milestones; groups nest; «Убрать условие» works. The line under it shows the current progress («Прогресс: 3 / 10») and changes as you edit; «Сохранить» stays disabled while a pick is empty.
+- [x] A rule that already holds (for example «Выполнено задач ≥ 1») unlocks right after saving. A «вручную» achievement gets «Отметить достигнутым» on its card.
+- [x] Edit and delete your achievement; `Ctrl+Z` brings the deletion / edit back; a deleted one disappears from the profile showcase.
 
 ### Profile
-- [ ] «Профиль» (also: click the avatar in the sidebar): avatar with frame, name, title selector (only unlocked titles), «В игре с …», level + XP bar, bio, showcase, the stats grid, the level-history chart (after a level-up), «Следующая награда — на N уровне».
-- [ ] «Изменить профиль»: name and bio save; the sidebar updates at once.
-- [ ] Avatar: «Загрузить картинку» with a PNG, JPG, WebP and a GIF → crop dialog with a round mask, drag and zoom → «Сохранить аватар». The picture appears in the sidebar and on the profile and survives a restart; the file in `%APPDATA%\com.lifelikegame.app\assets\avatars\` is a `.webp` ≤ 200 KB. A text file renamed to `.png` is refused with a message. «Убрать аватар» returns the initials.
-- [ ] An animated GIF: only its first frame is kept; with Настройки → Общие → «Сохранять анимацию GIF-аватара» on, the dialog says the animation is kept and the avatar moves.
-- [ ] Cosmetics tabs. «Рамки»: «Тонкое кольцо» is chosen from the start, the others show «Откроется на 5 / 10 / 20 / 30 / 50 уровне» or the achievement needed; clicking an unlocked frame changes the avatar **in the sidebar and on the page immediately**; «Без рамки» removes it. «Титулы», «Темы» (choosing one changes the app), «Фоны» (selection is saved; a note says drawing comes later).
-- [ ] Settings → Опыт и уровни → «Открыть всё оформление»: every cosmetic becomes selectable; turning it off locks them again (an equipped one stays).
-- [ ] Reaching a new level (for example 5): the level-up overlay lists what opened (Ученик, Двойное кольцо) by name; the cosmetics are selectable right away.
-- [ ] Look at the profile and the gallery in a light theme and in «Высокий контраст»; frames and rarity rings must stay readable.
+- [x] «Профиль» (also: click the avatar in the sidebar): avatar with frame, name, title selector (only unlocked titles), «В игре с …», level + XP bar, bio, showcase, the stats grid, the level-history chart (after a level-up), «Следующая награда — на N уровне».
+- [x] «Изменить профиль»: name and bio save; the sidebar updates at once.
+- [x] Avatar: «Загрузить картинку» with a PNG, JPG, WebP and a GIF → crop dialog with a round mask, drag and zoom → «Сохранить аватар». The picture appears in the sidebar and on the profile and survives a restart; the file in `%APPDATA%\com.lifelikegame.app\assets\avatars\` is a `.webp` ≤ 200 KB. A text file renamed to `.png` is refused with a message. «Убрать аватар» returns the initials.
+- [x] An animated GIF: only its first frame is kept; with Настройки → Общие → «Сохранять анимацию GIF-аватара» on, the dialog says the animation is kept and the avatar moves.
+- [x] Cosmetics tabs. «Рамки»: «Тонкое кольцо» is chosen from the start, the others show «Откроется на 5 / 10 / 20 / 30 / 50 уровне» or the achievement needed; clicking an unlocked frame changes the avatar **in the sidebar and on the page immediately**; «Без рамки» removes it. «Титулы», «Темы» (choosing one changes the app), «Фоны» (selection is saved; a note says drawing comes later).
+- [x] Settings → Опыт и уровни → «Открыть всё оформление»: every cosmetic becomes selectable; turning it off locks them again (an equipped one stays).
+- [x] Reaching a new level (for example 5): the level-up overlay lists what opened (Ученик, Двойное кольцо) by name; the cosmetics are selectable right away.
+- [x] Look at the profile and the gallery in a light theme and in «Высокий контраст»; frames and rarity rings must stay readable.
 
 ### Known limitations of M5 (by design)
 - Backgrounds are selectable but not drawn (M10). The wizard's vault step stores settings only: no folder picker or `.obsidian` check until M6.
 - Achievements that depend on notes, focus, reviews and AI proposals exist but cannot progress until those features arrive (M6, M8, M9); until then they stay at 0.
 - «ИИ: предложить достижения» and the AI wizard step wait for M8; the app-lock PIN is M10.
 - An achievement is evaluated after events and once at start-up; a rolling window («за последние 7 дней») is refreshed at day close.
+
+---
+
+## M6 — Notes, vault, Obsidian, graph
+
+Run `pnpm tauri dev`. The automated suites cover the parser, link resolution, rename with link rewriting, the indexer (5,000 notes), mirror-note round trips, the editor session, CodeMirror decorations/completion (state level) and the pages in jsdom; `cargo test` covers the vault guard rules (no writes outside the app folder, atomic write, path validation). Native pieces — the real file watcher, the folder picker, `obsidian://`, the WebGL graph, the real CodeMirror in WebView2 — need a human. Note: while `pnpm tauri dev` was running during development, the built-in vault `%APPDATA%\com.lifelikegame.app\vault\` already received mirror notes for your goals and skills (`Goals/`, `Skills/<Tree>/` with `_<Tree>.md`).
+
+### Notes page
+- [ ] «Заметки» opens a three-column page: file tree | editor with tabs | right panel (Обратные ссылки, Структура, Связанные цели и навыки, Локальный граф). The first open shows «Индексирую…» only briefly.
+- [ ] «Новая заметка» (tree button, or `Ctrl+K` → «Новая заметка») → name dialog → `Notes/<name>.md` appears in Explorer and opens in the editor. A name with `<>:"/\|?*` is cleaned; a second note with the same name becomes `name (2).md`.
+- [ ] Typing saves by itself (≈0.5 s): the header says «Сохранено» and the file on disk matches. `Ctrl+S` saves at once. Close the app right after typing — the text is there after a restart.
+- [ ] Modes «Предпросмотр / Исходник / Чтение»: in the preview, `#` headings, **bold**, `code` and links lose their markup on lines without the cursor and get it back on the cursor line; `- [ ]` is a real checkbox (a click toggles the text); a frontmatter block is hidden and shown in the «Свойства» table (edit a value, add / remove a property; `llg_*` keys are locked).
+- [ ] `[[` opens autocomplete with notes, aliases, goals and skills (badges «заметка / цель / навык…»); `[[Note#` lists headings; `#` + letters completes tags. `Ctrl+click` on a link opens it; a link to a missing note is dashed and creates the note when followed.
+- [ ] Paste a screenshot (Win+Shift+S → `Ctrl+V`): `![[Изображение 20261109-….png]]` is inserted and the image is shown; the file is in `Attachments/`.
+- [ ] Edit the title of a note → the file is renamed and `[[links]]` to it in other notes are rewritten (check one in Explorer). «Переместить…» and «Удалить» (note menu / right click in the tree) work; deleted files are in `.trash` inside the app folder (nothing is erased).
+- [ ] Search box above the tree: type `ежик` — a note with «Ёжик» is found (ё/е), snippets highlight the match. `Ctrl+K` also lists matching notes.
+- [ ] `Ctrl+D` anywhere opens today's note `Journal/YYYY-MM-DD.md` created from the template (today's tasks and habits as checklists); a second `Ctrl+D` opens the same note.
+- [ ] Open the same note in Obsidian and edit it there: the change appears in the app within a second. With unsaved typing in the app at that moment, a banner «Файл изменён снаружи» offers «Загрузить версию с диска / Оставить мою / Показать разницу».
+- [ ] «Открыть в Obsidian» (note «…» menu) opens the note when Obsidian knows the vault; otherwise the file opens in the default app.
+
+### Obsidian vault
+- [ ] Настройки → Заметки и Obsidian → «Obsidian» → «Выбрать…» picks a folder; «Это хранилище Obsidian» appears for a real vault. «Запустить заново» in onboarding shows the same check and picks up Daily Notes settings from `.obsidian/daily-notes.json`.
+- [ ] After switching, only the subfolder `LifeLikeGame/` is created or changed — compare the vault folder before and after (nothing else is touched). Notes outside it are visible with «Всё хранилище», show a lock and cannot be edited.
+- [ ] Rename a note in the app that outside notes link to: a dialog «Обновить ссылки в N файлах вне папки приложения?» appears; «Не трогать» leaves those files untouched.
+- [ ] Obsidian's own graph shows goals ↔ skills ↔ notes connected (mirror notes use `[[links]]` in text and frontmatter).
+
+### Mirror notes (goals & skills)
+- [ ] A goal gets `Goals/<title>.md` with `llg_id`, `status`, `progress`, `target_date`, a «Зачем» callout, milestones as checkboxes and open tasks between `<!-- llg:begin -->` and `<!-- llg:end -->`. Text you write below `llg:end` survives every update.
+- [ ] Change a status in Obsidian (`status: paused`, `completed`), `target_date`, or tick a milestone checkbox → the goal/milestone changes in the app (completing gives XP). `progress` is accepted only for goals with manual progress. Edit another app-owned property → a one-time notice explains what is editable; the value is restored.
+- [ ] Delete a mirror file in Explorer → it is recreated with a notice; the goal stays. Rename/move it → the app still finds it (`llg_id`). Rename the goal in the app → the file is renamed and `[[links]]` follow.
+- [ ] Skills: `Skills/<Tree>/<Skill>.md` + `_<Tree>.md`; level and XP update after finishing a linked task. Goal page → «Заметки»: mirror note, «Упоминания в заметках», «Создать заметку» (the new note links back). The skill panel and the canvas menu «Открыть заметку» work.
+
+### Graph
+- [ ] «Граф»: notes, goals (ring), skills and daily notes in theme colours; dragging a node pins it; hover highlights neighbours; click → preview card; double-click opens the note / goal.
+- [ ] Filters: orphans, goals & skills, tasks, tags, attachments, date range; the search box dims non-matching nodes; groups (`path:Journal`, `tag:#rust`, `type:goal`) with «По группам» colour nodes; the sliders (отталкивание, притяжение, длина связей, размер, порог подписей) re-layout; «Анимировать» off lays out without motion.
+- [ ] Local graph (right panel, or «Локальный граф» on the page) with depth 1–3. In an Obsidian vault «Всё хранилище» adds outside notes.
+- [ ] Feels smooth with a few thousand notes.
+
+### Known limitations of M6 (by design)
+- Mirror notes exist for goals, skills and skill trees only; `vault.mirror_tasks` / `vault.mirror_achievements` have no effect yet and are not shown.
+- Unlinked mentions are listed but cannot be linked with one click; «Convert line to task» (`Ctrl+Shift+T`, optional in the spec) is not implemented.
+- Link rewriting handles `[[wikilinks]]`, `[text](path.md)` and embeds pointing at the renamed note; relative Markdown links *from* a moved note to other notes are not rewritten.
+- Deleting a goal moves its mirror to `.trash`; restoring the goal creates a fresh mirror (the old user text stays in `.trash`).

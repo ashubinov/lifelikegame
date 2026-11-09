@@ -12,8 +12,12 @@ import {
   Repeat,
   Undo2,
   CalendarRange,
+  CalendarDays,
+  FileText,
   Network,
+  NotebookPen,
   Target,
+  Waypoints,
 } from 'lucide-react';
 import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +25,9 @@ import { resolveSidebarItems } from '@/domain/nav';
 import { parseQuickAdd } from '@/domain/parse/quickAdd';
 import { BUILTIN_THEMES } from '@/domain/theme/builtin';
 import { useGoalViews } from '@/features/goals/hooks';
+import { notesActions } from '@/features/notes/actions';
+import { useNoteDialogs } from '@/features/notes/components/dialogsStore';
+import { useNoteSearch } from '@/features/notes/hooks';
 import { useHabitsSnapshot } from '@/features/habits/hooks';
 import { useHabitsUi } from '@/features/habits/store';
 import { useGoalsUi } from '@/features/goals/store';
@@ -59,7 +66,16 @@ function report(action: string): (error: unknown) => void {
  * start focus, ask the AI).
  */
 export function CommandPalette(): ReactElement {
-  const { t } = useTranslation(['shell', 'nav', 'settings', 'tasks', 'goals', 'habits', 'skills']);
+  const { t } = useTranslation([
+    'shell',
+    'nav',
+    'settings',
+    'tasks',
+    'goals',
+    'habits',
+    'skills',
+    'notes',
+  ]);
   const today = useToday();
   const cosmetics = useCosmetics();
   const cosmeticState = useCosmeticState();
@@ -78,6 +94,7 @@ export function CommandPalette(): ReactElement {
   const openHabitForm = useHabitsUi((state) => state.openCreate);
   const skillsSnapshot = useSkillsSnapshot();
   const setNewTreeOpen = useSkillsUi((state) => state.setNewTreeOpen);
+  const noteHits = useNoteSearch(open && search.trim().length >= 2 ? search : '').slice(0, 8);
 
   // Every screen is reachable from the palette, even if hidden in the sidebar.
   const screens = useMemo(() => resolveSidebarItems(savedItems), [savedItems]);
@@ -324,6 +341,61 @@ export function CommandPalette(): ReactElement {
               ),
             ),
           )}
+        </Command.Group>
+
+        <Command.Group heading={t('notes:palette.group')} className={groupClass}>
+          {item(
+            'note-new',
+            t('notes:palette.new_note'),
+            <NotebookPen size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              navigate({ to: '/notes' })
+                .then(() => {
+                  useNoteDialogs.getState().open({ kind: 'new-note' });
+                })
+                .catch(report('new note'));
+            },
+          )}
+          {item(
+            'note-daily',
+            t('notes:palette.daily'),
+            <CalendarDays size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              navigate({ to: '/notes' })
+                .then(() => notesActions.openDaily())
+                .catch(report('daily note'));
+            },
+          )}
+          {item(
+            'note-graph',
+            t('notes:palette.open_graph'),
+            <Waypoints size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              navigate({ to: '/graph' }).catch(report('open graph'));
+            },
+          )}
+          {noteHits.map((hit) => (
+            <Command.Item
+              key={hit.id}
+              forceMount
+              value={`note-hit ${hit.id} ${search}`}
+              onSelect={() => {
+                close();
+                navigate({ to: '/notes' })
+                  .then(() => notesActions.open(hit.path))
+                  .catch(report('open note'));
+              }}
+              className={itemClass}
+            >
+              <span className="shrink-0 text-text-faint">
+                <FileText size={16} strokeWidth={ICON_STROKE} />
+              </span>
+              <span className="truncate">{t('notes:palette.open_note', { title: hit.title })}</span>
+            </Command.Item>
+          ))}
         </Command.Group>
 
         <Command.Group heading={t('shell:palette.group_navigate')} className={groupClass}>

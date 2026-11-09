@@ -5,7 +5,7 @@
  * Roots: `['tasks', …]` for task lists/details (and the calendar), `['goals', …]` for goals,
  * milestones and areas, `['habits', …]` for habits and their logs, `['skills', …]` for skill trees
  * and their XP, `['progress', …]` for XP, level and streak, `['achievements', …]` for achievements and cosmetics,
- * `['profile']` for the profile row. A goal's progress is derived from its
+ * `['profile']` for the profile row, `['notes', …]` for the notes index (tree, backlinks, search, graph). A goal's progress is derived from its
  * tasks, so every task event makes the goal queries stale too (and a skill lists its tasks).
  */
 import type { QueryClient } from '@tanstack/react-query';
@@ -18,6 +18,7 @@ export const HABITS_ROOT = 'habits';
 export const SKILLS_ROOT = 'skills';
 export const ACHIEVEMENTS_ROOT = 'achievements';
 export const PROFILE_ROOT = 'profile';
+export const NOTES_ROOT = 'notes';
 
 /** Which query roots an event makes stale. */
 export function rootsFor(type: DomainEvent['type']): readonly string[] {
@@ -87,6 +88,13 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
       return [ACHIEVEMENTS_ROOT, PROFILE_ROOT, PROGRESS_ROOT];
     case 'profile.changed':
       return [PROFILE_ROOT, ACHIEVEMENTS_ROOT];
+    case 'vault.opened':
+    case 'notes.changed':
+    case 'note.created':
+    case 'note.saved':
+    case 'note.deleted':
+      // Backlinks, search, the graph and an entity's mentions all come from the index.
+      return [NOTES_ROOT];
     default:
       return [];
   }

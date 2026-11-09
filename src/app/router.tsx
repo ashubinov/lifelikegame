@@ -38,6 +38,13 @@ function pageFor(id: NavItemId) {
       'CalendarPage',
     );
   }
+  // CodeMirror, react-markdown and sigma are heavy: the notes screens load on first use.
+  if (id === 'notes') {
+    return lazyRouteComponent(() => import('@/features/notes/components/NotesPage'), 'NotesPage');
+  }
+  if (id === 'graph') {
+    return lazyRouteComponent(() => import('@/features/notes/components/GraphPage'), 'GraphPage');
+  }
   // React Flow and elkjs are heavy: they are fetched the first time the skills page is opened.
   if (id === 'skills') {
     return lazyRouteComponent(
@@ -48,7 +55,7 @@ function pageFor(id: NavItemId) {
   return () => <ComingSoonPage id={id} />;
 }
 
-/** One route per main screen. Settings, Today, Goals, Habits, Calendar, Skills, Achievements and Profile are real pages; the rest are placeholders. */
+/** One route per main screen. Settings, Today, Goals, Habits, Calendar, Skills, Achievements, Notes, Graph and Profile are real pages; the rest are placeholders. */
 const routes: AnyRoute[] = NAV_ITEM_IDS.map((id) =>
   createRoute({ getParentRoute: () => rootRoute, path: NAV_PATHS[id], component: pageFor(id) }),
 );

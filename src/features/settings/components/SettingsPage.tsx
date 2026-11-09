@@ -12,6 +12,7 @@ import { GamificationSettings } from './GamificationSettings';
 import { CalendarSettings } from './CalendarSettings';
 import { GoalsSettings } from './GoalsSettings';
 import { HabitsSettings } from './HabitsSettings';
+import { NotesSettings } from './NotesSettings';
 import { SkillsSettings } from './SkillsSettings';
 import { Section } from './Section';
 import { reportFailure } from './reportFailure';
@@ -163,6 +164,7 @@ export function SettingsPage(): ReactElement {
       <HabitsSettings />
       <SkillsSettings />
       <CalendarSettings />
+      <NotesSettings />
       <GamificationSettings />
     </div>
   );

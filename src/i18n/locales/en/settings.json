@@ -8,7 +8,10 @@
     "goals": "Goals",
     "habits": "Habits",
     "skills": "Skills",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "notes": "Notes & Obsidian",
+    "notes_folders": "Vault folders and daily notes",
+    "editor": "Notes editor"
   },
   "appearance": {
     "theme": {
@@ -250,6 +253,114 @@
     "show_unscheduled": {
       "label": "Unscheduled list",
       "description": "The side list of tasks without a date next to the week and day views. Hide it to give the grid more room."
+    }
+  },
+  "notes": {
+    "mode": {
+      "label": "Vault",
+      "description": "The built-in vault lives in the app data; an Obsidian vault is your folder where the app keeps only its own subfolder.",
+      "builtin": "Built-in",
+      "obsidian": "Obsidian"
+    },
+    "path": {
+      "label": "Obsidian vault folder",
+      "description": "The app only reads the rest of the vault.",
+      "choose": "Choose…",
+      "found_obsidian": "This is an Obsidian vault.",
+      "found_folder": "Folder found (Obsidian has not opened it yet).",
+      "not_found": "Folder not found."
+    },
+    "app_folder": {
+      "label": "App subfolder",
+      "description": "The app writes only here. It is never renamed silently."
+    },
+    "status": {
+      "label": "Vault status",
+      "none": "Not connected",
+      "idle": "Idle",
+      "opening": "Opening…",
+      "scanning": "Indexing…",
+      "error": "Error",
+      "ready_one": "{{count}} note",
+      "ready_few": "{{count}} notes",
+      "ready_many": "{{count}} notes",
+      "ready_other": "{{count}} notes",
+      "rescan": "Rescan files",
+      "show_folder": "Show folder",
+      "reindex": "Rebuild the index"
+    },
+    "graph_scope": {
+      "label": "The graph shows",
+      "description": "Only the app folder or the whole Obsidian vault.",
+      "app_folder": "App folder",
+      "entire_vault": "Whole vault"
+    },
+    "ignore": {
+      "label": "Ignore folders",
+      "description": "One pattern per line, for example Archive/** or *.tmp. These files are not indexed."
+    },
+    "mirror_goals": {
+      "label": "Goal notes",
+      "description": "Every goal gets a Markdown note with milestones and progress."
+    },
+    "mirror_skills": {
+      "label": "Skill notes",
+      "description": "Skills and skill trees become notes too, so they show up in the Obsidian graph."
+    },
+    "goals_folder": {
+      "label": "Goals folder",
+      "description": "Inside the app folder."
+    },
+    "skills_folder": {
+      "label": "Skills folder",
+      "description": "Inside the app folder; every tree gets its own subfolder."
+    },
+    "notes_folder": {
+      "label": "New notes folder",
+      "description": "Notes created in the app land here."
+    },
+    "templates_folder": {
+      "label": "Templates folder",
+      "description": "Markdown files from here are offered in “New note from template”."
+    },
+    "attachments_folder": {
+      "label": "Attachments folder",
+      "description": "Pasted images are saved here."
+    },
+    "daily_folder": {
+      "label": "Daily notes folder",
+      "description": "Inside the app folder."
+    },
+    "daily_format": {
+      "label": "Daily note name format",
+      "description": "Like the Daily Notes plugin: YYYY-MM-DD, YYYY/MM/YYYY-MM-DD…"
+    },
+    "daily_template": {
+      "label": "Daily note template",
+      "description": "Path to a template file. {{date}}, {{tasks_today}} and {{habits_today}} work. Empty — the built-in template."
+    },
+    "daily_import": {
+      "button": "Import from Obsidian",
+      "done": "Daily notes settings imported from Obsidian.",
+      "none": "The vault has no Obsidian daily notes settings."
+    },
+    "live_preview": {
+      "label": "Live preview",
+      "description": "Hide Markdown markup on lines without the cursor."
+    },
+    "spellcheck": {
+      "label": "Spell check",
+      "description": "Underline misspelled words using the system's spell checker."
+    },
+    "vim_mode": {
+      "label": "Vim mode",
+      "description": "Vim key bindings in the notes editor."
+    },
+    "font": {
+      "label": "Editor font",
+      "description": "For the note text.",
+      "sans": "Sans",
+      "mono": "Monospace"
     }
   }
 }
