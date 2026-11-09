@@ -23,12 +23,20 @@ export function HabitsToday(): ReactElement | null {
 
   return (
     <TaskSection title={t('today.title')} count={habits.length - done}>
-      <ul aria-label={t('today.title')} className="flex flex-col">
-        {habits.map((view) => (
-          <HabitCheckRow key={view.habit.id} view={view} />
-        ))}
-      </ul>
+      <HabitsChecklist habits={habits} />
     </TaskSection>
+  );
+}
+
+/** The checkable rows themselves; the dashboard's habits widget shows the same list. */
+export function HabitsChecklist({ habits }: { habits: readonly HabitView[] }): ReactElement {
+  const { t } = useTranslation('habits');
+  return (
+    <ul aria-label={t('today.title')} className="flex flex-col">
+      {habits.map((view) => (
+        <HabitCheckRow key={view.habit.id} view={view} />
+      ))}
+    </ul>
   );
 }
 

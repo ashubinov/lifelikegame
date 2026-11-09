@@ -345,3 +345,50 @@ Run `pnpm tauri dev`. The automated suites cover the parser, link resolution, re
 - Unlinked mentions are listed but cannot be linked with one click; «Convert line to task» (`Ctrl+Shift+T`, optional in the spec) is not implemented.
 - Link rewriting handles `[[wikilinks]]`, `[text](path.md)` and embeds pointing at the renamed note; relative Markdown links *from* a moved note to other notes are not rewritten.
 - Deleting a goal moves its mirror to `.trash`; restoring the goal creates a fresh mirror (the old user text stays in `.trash`).
+
+---
+
+## M7 — Stats & dashboard
+
+The automated suites cover the stats domain (ranges, buckets, KPI deltas, quartile shades, CSV, hour grid, shares, Pearson), the repository and the whole loader on two years of demo data (< 500 ms, same number of statements for a month and for two years), the dashboard layout rules, the `Stats` and `Home` screens in jsdom, the real ECharts drawing every chart (SVG), the focus engine, the daily-note append, goal snapshots at day close, and the Rust `export_text_file` / `LLG_DB` rules. The model also drove the screens in a browser against the demo data (Tauri calls shimmed) and looked at Home, Stats, edit mode and the widget library. Still needs a human: the real WebView2 window, the native save dialog, drag and resize with a mouse, other themes, a few weeks of real use.
+
+For a lot of data: `pnpm seed:demo --install`, then close the app and start it with the demo database (your own data stays untouched):
+
+```powershell
+$env:LLG_DB = 'demo.db'; pnpm tauri dev
+```
+
+Start normally (without `LLG_DB`) to get back to your own data. If `demo.db` already exists (the app makes an empty one when it is started with `LLG_DB` before the data exists), run `pnpm seed:demo --install --force`.
+
+### Home (dashboard)
+- [ ] «Главная» opens first. With an empty or a real database it shows: «Уровень», «Серия», «Задачи на сегодня», «Привычки сегодня», «Активные цели», «Ближайшее», «Опыт по дням». Every widget has a calm empty text, none shows an error.
+- [ ] Tick a task in «Задачи на сегодня» and a habit in «Привычки сегодня»: XP floats, the level card and the streak update at once.
+- [ ] «Настроить»: widget headers get a grip, a «×» and a corner to resize; drag a widget by its header to another place and resize it. Press «Готово», restart the app — the arrangement is the same.
+- [ ] «Виджеты» opens the library beside the grid (the grid stays usable): add «Цитата», «Быстрая заметка», «Фокус», «Фокус навыков», «Достижения», «Активность за год»; the new one goes into the first free spot (remove a widget in the middle and add another one — it fills the gap). «Убрать» in the library and «×» on the card both remove.
+- [ ] Remove every widget: the page says «На главной пока пусто» with a «Виджеты» button; restart — it is still empty (not reset to the default). «Сбросить» (and Настройки → «Главная и статистика» → «Сбросить раскладку») restores the default.
+- [ ] Make the window narrow (or open the right panel with `Ctrl+J`): below ≈ 720 px of grid width the widgets stack in one column; widening brings the two-column layout back. Edit the narrow layout — the wide one is not changed.
+- [ ] Widget settings (the gear in a header, only widgets with options): «Задачи на сегодня» (how many, show overdue), «Активные цели», «Ближайшее» (7 / 14 / 30), «Опыт по дням» (14 / 30 / 60 / 90), «Фокус навыков», «Цитата». Each choice applies at once and survives a restart.
+- [ ] «Цитата»: open its settings, type three quotes (one per line), «Сохранить» — one shows; the refresh button picks another; with «При каждом входе» a different quote can appear after leaving and coming back. With one quote there is no refresh button. Nothing is fetched from the network.
+- [ ] «Быстрая заметка»: type a line, `Ctrl+Enter` (or the button) → «Добавлено в заметку дня»; open «Заметки» → today's `Journal/…md` ends with `- HH:mm …`. A second line is appended below it. If the note is open in Obsidian with unsaved edits, the app reports a conflict instead of overwriting.
+- [ ] «Фокус»: pick a task or none, minutes, «Начать фокус» — the ring counts down (set 1 minute to see the end). At the end a toast «Фокус-сессия завершена» with the XP appears even when you are on another screen; «Завершить» earlier gives the whole minutes and 1 XP per 5 minutes, no bonus. Start a session, close the app (tray → Выход) and start it after the time is up: the session is finished as completed on start-up. The tray / title bar timer is M9.
+- [ ] «Фокус навыков»: with a skill tree, «Прокачать дальше» lists skills that unlock others soonest («До «X» ещё 62 XP»), «Недавние повышения» shows level-ups of the last two weeks. «Достижения»: the last three unlocked and the closest one with «37 / 100»; a hidden achievement never appears as «closest».
+- [ ] «Активность за год»: a year of squares, the shade follows how many things were done (the busiest quarter of days is the darkest); hover shows «N дел».
+- [ ] Look at Home in a light theme and in «Высокий контраст»: cards, charts and the edit-mode dashed borders stay readable.
+
+### Stats
+- [ ] «Статистика» on a fresh installation: the eight tiles show zeros and a calm «Пока считать нечего»; no chart is drawn.
+- [ ] With data: period buttons 7 / 30 / 90 дней / Год / Всё время / Свой. «Свой» shows two date inputs (reversing the dates or choosing a future date is repaired). The choice survives a restart. «Сравнить с прошлым периодом» adds the green / red change to each tile («+12 %», «−9 п. п.» for the completion rate, none for «Серия сейчас») and is disabled for «Всё время».
+- [ ] Every chart renders: «Опыт по времени» (stacked by source, penalties below the axis), «Рост уровня» (guide lines «Ур. N» and a ring per level-up), «Выполненные задачи» (bars + completion % line), «Тепловая карта опыта», «Куда ушло время» (switch Цели / Сферы / Навыки), «Продуктивность по часам», «Постоянство привычек» (bars + weekday grid), «Радар навыков» (tree selector appears with 2+ trees), «Прогресс целей», «Настроение и энергия». Hover tooltips read well; names with `<`, `&` or quotes are shown as text.
+- [ ] Empty states: a chart without data says why («Данные появятся после вечерних итогов дня» for mood; «Снимки прогресса пишутся в конце каждого дня» for goals) instead of drawing nothing.
+- [ ] «⋮» → «Экспорт в CSV» opens the system «Сохранить как» dialog with a name like `xp-over-time_2026-10-11_2026-11-09.csv`; cancel → nothing happens, no error. Open the file in Excel (Russian settings): columns split on `;`, numbers with a decimal comma, Cyrillic is intact. Settings → «Главная и статистика» → «Разделитель в CSV» = «Запятая» gives `,` and dots.
+- [ ] Switch the theme (Настройки → Внешний вид) while Stats is open: the charts repaint in the new colours at once. Try at least «Графит», «Бумага», «Высокий контраст», «Лес».
+- [ ] With `pnpm seed:demo --install` data (two years): the page appears in well under a second for 30 days and for a year; switching periods feels instant; scrolling is smooth.
+- [ ] The goal-progress chart: the first day after updating from M6 it has only today's point; after the next day closes (change the system date or wait) a second point appears. Leave the app closed for several days: only the newest closed day gets a snapshot.
+- [ ] Complete a task on another screen and come back: the tiles and charts include it (the page refreshes itself).
+
+### Known limitations of M7 (by design)
+- `ai_tip` joins in M8. The mood & energy chart stays empty until the daily reviews of M9 exist (the table and the query are ready).
+- Focus: only the session engine and the dashboard widget — the full-screen mode, breaks, ambient sounds, «strict», skill shares and the tray timer are M9.
+- The comparison is shown in the tiles and in the XP / tasks subtitles, not as an overlay line on the charts.
+- Goal progress history starts with the first day closed after the update; earlier days cannot be reconstructed.
+- Time by goal / area / skill is only as good as the estimates and focus sessions you record; tasks without either count as 0 minutes.

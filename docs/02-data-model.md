@@ -280,6 +280,8 @@ Known limitation (verified in `tests/db/migrations.test.ts`): `unicode61` folds 
 ### `focus_sessions`
 | id | task_id NULL FK SET NULL | skill_id NULL | planned_minutes | started_at | ended_at NULL | actual_minutes | completed 0/1 | interrupted_reason NULL |
 
+A row with `ended_at IS NULL` is the session that is running right now (at most one). Both ends are timestamps, so the timer never drifts. `actual_minutes` is whole minutes and never exceeds `planned_minutes`; `completed = 1` means the planned time ran out, `interrupted_reason = 'stopped'` that the user stopped early. Written by `features/focus` (M7); read by the Stats page (focus hours, time by goal / area / skill) and the focus achievements.
+
 ---
 
 ## Reminders & activity
@@ -290,6 +292,8 @@ Known limitation (verified in `tests/db/migrations.test.ts`): `unicode61` folds 
 ### `activity_log`
 | id | type (DomainEvent type) | payload JSON | logical_date | created_at |
 Used for stats and the achievement engine. Retain forever: it is small.
+
+Besides the bus events (`installActivityLog`), DayRollover writes one `goal.progress_snapshot` row per closed day (since M7): `payload = {"goals": {"<goalId>": 0.375, …}}` — the progress (0..1) of every open goal, `logical_date` = the closed day. When several days are closed at once (after a long absence) only the newest gets one. The Stats chart "Goal progress over time" reads these rows.
 
 ---
 

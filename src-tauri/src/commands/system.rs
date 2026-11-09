@@ -31,3 +31,10 @@ pub fn set_tray_labels(
 ) -> Result<(), String> {
     tray::set_labels(&app, &open, &quit, &tooltip).map_err(|error| error.to_string())
 }
+
+/// The connection string of the database this run uses: the real one, or the file named by the
+/// `LLG_DB` environment variable (`pnpm seed:demo` demo data).
+#[tauri::command]
+pub fn db_url() -> String {
+    crate::migrations::db_url()
+}

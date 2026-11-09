@@ -28,6 +28,9 @@ A chronological feed of reviews and daily notes. A calendar strip on top shows m
 - UI: a compact floating timer in the title bar plus an optional **focus overlay** that dims everything except the current task and timer. It has an optional ambient sound player that loops bundled sounds (rain, café, white noise, forest), off by default with volume control. The user can add their own audio files.
 - Records `focus_sessions` and grants focus XP (gamification §1.5). The tray icon shows the remaining minutes as a tooltip.
 
+### What already exists (M7)
+The dashboard's `focus_timer` widget needed real sessions, so the engine is in place (`src/features/focus/`, see `stats-and-dashboard.md`): start / stop / finish at the planned end / restore after a restart, timestamps instead of ticks, `focus_sessions` rows and the profile XP of gamification §1.5, the `focus.session_started` / `focus.session_ended` events. M9 adds what is described above on top of it: the floating timer in the title bar, the overlay, breaks and the long-break cycle, ambient sounds, "strict", skill shares, the tray tooltip and the Today / palette entry points.
+
 ## Acceptance criteria
 - [ ] Each review type can be completed once per period. Editing later is allowed and does not grant XP again.
 - [ ] Reviews are written to Markdown correctly (round-trip: editing in Obsidian does not break the app).

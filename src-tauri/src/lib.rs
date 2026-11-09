@@ -41,7 +41,7 @@ pub fn run() {
         )
         .plugin(
             tauri_plugin_sql::Builder::default()
-                .add_migrations(migrations::DB_URL, migrations::all())
+                .add_migrations(&migrations::db_url(), migrations::all())
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
@@ -52,9 +52,11 @@ pub fn run() {
             commands::system::set_minimize_to_tray,
             commands::system::app_ready,
             commands::system::set_tray_labels,
+            commands::system::db_url,
             commands::avatar::avatar_save,
             commands::avatar::avatar_read,
             commands::avatar::avatar_delete,
+            commands::export::export_text_file,
             commands::vault::vault_configure,
             commands::vault::vault_probe,
             commands::vault::vault_info,
@@ -109,7 +111,7 @@ pub fn run() {
 
             match backup::backup_before_migration(
                 &config_dir,
-                migrations::DB_FILE,
+                &migrations::db_file(),
                 migrations::latest_version(),
             ) {
                 Ok(Some(path)) => log::info!("pre-migration backup written to {}", path.display()),

@@ -11,7 +11,8 @@
     "calendar": "Calendar",
     "notes": "Notes & Obsidian",
     "notes_folders": "Vault folders and daily notes",
-    "editor": "Notes editor"
+    "editor": "Notes editor",
+    "dashboard": "Home and stats"
   },
   "appearance": {
     "theme": {
@@ -361,6 +362,23 @@
       "description": "For the note text.",
       "sans": "Sans",
       "mono": "Monospace"
+    }
+  },
+  "dashboard": {
+    "compare": {
+      "label": "Compare with the previous period",
+      "description": "On the Stats page, show how the numbers changed against the previous period of the same length."
+    },
+    "csv_delimiter": {
+      "label": "CSV delimiter",
+      "description": "Excel with Russian regional settings needs a semicolon (and a decimal comma); other programs expect a comma.",
+      "semicolon": "Semicolon",
+      "comma": "Comma"
+    },
+    "layout": {
+      "label": "Home layout",
+      "description": "Put the widgets on the home screen back where they started. The options of the widgets themselves are kept.",
+      "reset": "Reset the layout"
     }
   }
 }

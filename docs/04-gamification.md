@@ -158,6 +158,10 @@ Extra built-in themes and backgrounds unlock at levels 3, 8, 12, and 25 (for exa
 - **Shares.** `awardSkillShares` (`features/gamification/skillAward.ts`) splits the XP a source earned by `weight` (`splitSkillShares`), writes one event per skill (`counts_for_profile = 0`, same reason/source as the profile event), and diffs statuses before/after to report level-ups, mastery and unlocks. Tasks use their own links (a subtask without any uses its parent's); a habit log uses `habits.skill_id` for both its XP and its streak bonus; a ticked resource pays `skills.resource_xp` (reason `skill_resource`). Reverting a source reverts the shares.
 - **Not in M4.** Focus-session shares (M9) and skill decay (M9).
 
+## Implementation notes (M7: §1.5 focus)
+
+- **Focus XP.** `focusXp(actualMinutes, completed, xp.focus_per_5min)` (`src/domain/focus/rules.ts`) = `per5min` for every five *full* minutes + 5 when the planned time ran out; a session stopped early earns the chunks but no bonus; a session of 0 minutes earns nothing. `actualMinutes` is whole minutes between the stored timestamps, capped at the plan (a timer forgotten overnight is still the planned 25 minutes). One `focus` ledger event per session (`source_type = 'focus_session'`); it goes through the shared `awardProfileXp`, so a focus session can level the player up. Profile XP only: the linked task's skill shares and the "strict" setting arrive with the focus mode in M9.
+
 ## Implementation notes (M5: §1.5 achievements, §6)
 
 - **Catalogue.** `src/domain/cosmetics/catalog.ts` lists the 30 cosmetics (8 frames, 10 titles, 8 themes, 4 backgrounds) and how they unlock; migration `0004` seeds the same rows. Levels follow the table above; themes `midnight`/`ember`/`forest`/`mono` unlock at 3/8/12/25, backgrounds `dusk`/`aurora`/`stars` at 3/12/25; `frame.rare` (streak_30), `title.unstoppable` (streak_100), `frame.legendary` (goal_epic) and `title.polymath` (tree_complete) come from achievements.

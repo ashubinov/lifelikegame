@@ -5,6 +5,7 @@
  * the same `SqlDriver` contract the Tauri plugin implements, so repositories are tested
  * against production SQL without any Tauri runtime.
  */
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import Database from 'better-sqlite3';
@@ -51,6 +52,35 @@ export function applyMigrations(raw: Database.Database, upTo = Number.POSITIVE_I
         cause: error,
       });
     }
+  }
+}
+
+/**
+ * Writes the bookkeeping table of `tauri-plugin-sql` (sqlx) for every migration file, exactly as
+ * the plugin would after applying them. A database built outside the app (`pnpm seed:demo`) needs
+ * it: without it the plugin finds no applied migrations when the app opens the file and tries to
+ * run `0001_init` again on tables that already exist. The checksum is SHA-384 of the file text,
+ * which is what the Rust side compiles in with `include_str!`.
+ */
+export function recordSqlxMigrations(raw: Database.Database): void {
+  raw.exec(`
+    CREATE TABLE IF NOT EXISTS _sqlx_migrations (
+      version BIGINT PRIMARY KEY,
+      description TEXT NOT NULL,
+      installed_on TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      success BOOLEAN NOT NULL,
+      checksum BLOB NOT NULL,
+      execution_time BIGINT NOT NULL
+    )`);
+  const insert = raw.prepare(
+    'INSERT OR REPLACE INTO _sqlx_migrations (version, description, success, checksum, execution_time) VALUES (?, ?, 1, ?, 0)',
+  );
+  for (const migration of loadMigrationFiles()) {
+    insert.run(
+      migration.version,
+      migration.name,
+      createHash('sha384').update(migration.sql).digest(),
+    );
   }
 }
 

@@ -438,6 +438,27 @@ export function createNotesService(deps: NotesServiceDeps) {
     return { path, created: true };
   }
 
+  /**
+   * Adds a line to a day's note (creating the note from the template first), e.g. the dashboard's
+   * quick-note widget. The text goes at the end as a time-stamped list item; the write passes the
+   * mtime that was read, so a concurrent edit in Obsidian is reported instead of overwritten.
+   */
+  async function appendToDaily(
+    text: string,
+    date: LogicalDate = today(),
+  ): Promise<{ path: string } | undefined> {
+    const clean = text.trim();
+    if (!clean) return undefined;
+    const { path } = await openDaily(date);
+    const note = await readNote(path);
+    const time = clock.now().toTimeString().slice(0, 5);
+    // A multi-line note stays one list item: continuation lines are indented under it.
+    const line = `- ${time} ${clean.replace(/\r?\n/g, '\n  ')}`;
+    const base = note.content.endsWith('\n') ? note.content : `${note.content}\n`;
+    await saveNote(path, `${base}${line}\n`, note.mtime);
+    return { path };
+  }
+
   function listTemplates(): NoteRecord[] {
     const dir = folders().templates;
     return index
@@ -638,6 +659,7 @@ export function createNotesService(deps: NotesServiceDeps) {
     deleteNote,
     deleteFolder,
     openDaily,
+    appendToDaily,
     listTemplates,
     createFromTemplate,
     saveAttachment,

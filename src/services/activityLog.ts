@@ -26,6 +26,7 @@ const LOGGED: ReadonlySet<DomainEvent['type']> = new Set([
   'xp.reverted',
   'level.up',
   'day.closed',
+  'focus.session_ended',
 ]);
 
 export interface ActivityLogDeps {

@@ -11,11 +11,14 @@
 import type { Repositories } from '@/db/instance';
 import type { DaySummary } from '@/domain/gamification/events';
 import type { Settings } from '@/domain/settings/schema';
+import { isOpenGoal } from '@/domain/goals/types';
 import { closableDates, planRollover } from '@/domain/tasks/rollover';
 import { getLogicalDate, type Clock, type LogicalDate } from '@/domain/time';
+import { loadGoalsSnapshot } from '@/features/goals/load';
 import { closeHabitsForDay } from '@/features/habits/dayClose';
 import { materializeAll } from '@/features/tasks/recurrenceOps';
 import type { DomainEventMap, EventBus } from './bus';
+import { logger } from './logger';
 
 export interface DayRolloverDeps {
   repos: Repositories;
@@ -69,6 +72,29 @@ export function createDayRollover(deps: DayRolloverDeps) {
     return outcome;
   }
 
+  /**
+   * One `goal.progress_snapshot` per closed day (docs/features/stats-and-dashboard.md, chart 9):
+   * the progress of every open goal, so the Stats page can draw it over time. After a long
+   * absence only the newest closed day gets one — the past progress cannot be reconstructed, and
+   * several identical snapshots would draw a flat line that never happened. Failing to write it
+   * never undoes the closing.
+   */
+  async function snapshotGoals(date: LogicalDate, today: LogicalDate): Promise<void> {
+    try {
+      const snapshot = await loadGoalsSnapshot(repos, { settings: getSettings(), today, timeZone });
+      const goals: Record<string, number> = {};
+      for (const goal of snapshot.goals) {
+        const view = snapshot.views.get(goal.id);
+        if (view && isOpenGoal(goal)) goals[goal.id] = Math.round(view.progress * 1000) / 1000;
+      }
+      if (Object.keys(goals).length > 0) {
+        await repos.activity.append('goal.progress_snapshot', { goals }, date);
+      }
+    } catch (error) {
+      logger.warn('could not write the goal progress snapshot', error);
+    }
+  }
+
   async function run(): Promise<RolloverReport> {
     const settings = getSettings();
     const dayStart = settings['general.day_start_hour'];
@@ -87,6 +113,9 @@ export function createDayRollover(deps: DayRolloverDeps) {
       report.closed.push(date);
       report.movedTasks += result.summary.rolledOver;
     }
+
+    const newest = report.closed.at(-1);
+    if (newest !== undefined) await snapshotGoals(newest, today);
 
     if (materializedFor !== today) {
       // Look before opening a write transaction: most installations have no recurring series, and

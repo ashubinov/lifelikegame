@@ -8,6 +8,7 @@ import { useOnboardingUi } from '../../profile/onboardingStore';
 import { resetSetting } from '../actions';
 import { useSettingBinding } from '../hooks';
 import { chooseTheme } from '../themeActions';
+import { DashboardSettings } from './DashboardSettings';
 import { GamificationSettings } from './GamificationSettings';
 import { CalendarSettings } from './CalendarSettings';
 import { GoalsSettings } from './GoalsSettings';
@@ -164,6 +165,7 @@ export function SettingsPage(): ReactElement {
       <HabitsSettings />
       <SkillsSettings />
       <CalendarSettings />
+      <DashboardSettings />
       <NotesSettings />
       <GamificationSettings />
     </div>

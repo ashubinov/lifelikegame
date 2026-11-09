@@ -208,6 +208,19 @@ export interface DomainEventMap {
   // Time
   'day.closed': { date: LogicalDate; summary: DaySummary };
 
+  // Focus
+  'focus.session_started': { sessionId: string; taskId: string | null; plannedMinutes: number };
+  'focus.session_ended': {
+    sessionId: string;
+    taskId: string | null;
+    /** Whole minutes that counted. */
+    minutes: number;
+    /** The planned time ran out (as opposed to stopping early). */
+    completed: boolean;
+    xp: number;
+    logicalDate: LogicalDate;
+  };
+
   // Undo
   'undo.pushed': { kind: UndoKind; params: Record<string, string | number> };
   'undo.performed': {

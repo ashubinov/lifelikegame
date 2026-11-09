@@ -6,10 +6,41 @@
 
 use tauri_plugin_sql::{Migration, MigrationKind};
 
-/// Connection string the frontend passes to `Database.load`.
-pub const DB_URL: &str = "sqlite:lifelikegame.db";
-/// File name of the database inside the app data directory.
+/// File name of the real database inside the app data directory.
 pub const DB_FILE: &str = "lifelikegame.db";
+/// Environment variable that points the app at another database file in the same folder
+/// (docs/build-release.md "Scripts": `LLG_DB=demo.db` opens the demo data from `pnpm seed:demo`).
+pub const DB_ENV: &str = "LLG_DB";
+
+/// The database file to open: `lifelikegame.db`, or the value of `LLG_DB` when it is a bare file
+/// name (letters, digits, `-`, `_`, `.`) ending in `.db` — never a path, so the variable cannot
+/// reach outside the app's data folder.
+pub fn pick_db_file(requested: Option<&str>) -> String {
+    match requested {
+        Some(name)
+            if name.len() <= 64
+                && !name.starts_with('.')
+                && name.ends_with(".db")
+                && name.len() > 3
+                && name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')) =>
+        {
+            name.to_string()
+        }
+        _ => DB_FILE.to_string(),
+    }
+}
+
+/// The file this run uses (see `pick_db_file`).
+pub fn db_file() -> String {
+    pick_db_file(std::env::var(DB_ENV).ok().as_deref())
+}
+
+/// Connection string the frontend passes to `Database.load`.
+pub fn db_url() -> String {
+    format!("sqlite:{}", db_file())
+}
 
 /// (version, description, sql). Versions start at 1 and increase by exactly 1.
 const MIGRATIONS: &[(i64, &str, &str)] = &[
@@ -86,6 +117,31 @@ mod tests {
                     "migration {version}: PRAGMA cannot run inside a migration transaction"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn the_database_file_defaults_to_the_real_one() {
+        assert_eq!(pick_db_file(None), "lifelikegame.db");
+        assert_eq!(pick_db_file(Some("demo.db")), "demo.db");
+        assert_eq!(pick_db_file(Some("my-demo_2.db")), "my-demo_2.db");
+    }
+
+    #[test]
+    fn the_database_file_never_leaves_the_data_folder() {
+        for bad in [
+            "",
+            ".db",
+            "demo",
+            "demo.sqlite",
+            "../demo.db",
+            "a/b.db",
+            r"a\b.db",
+            "C:demo.db",
+            ".hidden.db",
+            "ква.db",
+        ] {
+            assert_eq!(pick_db_file(Some(bad)), "lifelikegame.db", "{bad:?}");
         }
     }
 

@@ -12,6 +12,10 @@ import { z } from 'zod';
 import { CALENDAR_VIEWS } from '../calendar/mapping';
 import { GOAL_SORTS } from '../goals/filter';
 import { TIMELINE_ZOOMS } from '../goals/timeline';
+import { CSV_DELIMITERS } from '../stats/csv';
+import { statsRangeSpecSchema, DEFAULT_RANGE_SPEC } from '../stats/range';
+import { SHARE_DIMENSIONS } from '../stats/shares';
+import { DEFAULT_WIDGET_SETTINGS, quotesSchema, widgetSettingsSchema } from '../dashboard/widgets';
 import { defaultSidebarItems, sidebarItemSchema } from '../nav';
 import { MAX_SAVED_VIEWS, savedViewSchema } from '../tasks/filter';
 
@@ -115,6 +119,17 @@ const defs = {
   'layout.sidebar_counters': def(z.boolean(), true),
   'layout.right_panel_width': def(z.number().int().min(280).max(720), 360),
   'dashboard.layout': def(dashboardLayoutSchema, {}),
+  // Per-widget options (the small settings popover of each widget) and the quote widget's list.
+  'dashboard.widgets': def(widgetSettingsSchema, DEFAULT_WIDGET_SETTINGS),
+  'dashboard.quotes': def(quotesSchema, []),
+
+  // Stats page (docs/features/stats-and-dashboard.md)
+  'stats.range': def(statsRangeSpecSchema, DEFAULT_RANGE_SPEC),
+  'stats.compare': def(z.boolean(), true),
+  'stats.csv_delimiter': def(z.enum(CSV_DELIMITERS), 'semicolon'),
+  'stats.share_dimension': def(z.enum(SHARE_DIMENSIONS), 'goal'),
+  // The skill tree the radar shows; null = the strongest skills of all trees.
+  'stats.radar_tree': def(z.string().min(1).nullable(), null),
 
   // Tasks
   'tasks.quick_add_default_date': def(z.enum(['today', 'none']), 'today'),

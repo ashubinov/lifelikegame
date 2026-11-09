@@ -10,7 +10,7 @@
 ## Scripts (`package.json`)
 - `dev`: vite; `tauri`: tauri CLI; `tauri dev`; `tauri build`
 - `test`, `test:watch`, `lint`, `typecheck`, `format`
-- `seed:demo`: generate demo data into a separate DB (`--db demo.db`), launched with the env var `LLG_DB=demo.db`
+- `seed:demo`: generate demo data into a separate DB (`--install` writes `%APPDATA%\com.lifelikegame.app\demo.db`; `--out <file>` anywhere else), opened by starting the app with the env var `LLG_DB=demo.db` (a bare `*.db` file name in the data folder; anything else falls back to the real database)
 - `ai:eval`: prompt evaluation (see prompts.md)
 
 ## Bundling

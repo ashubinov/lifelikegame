@@ -12,7 +12,8 @@
 ## Test utilities
 - `FakeClock` with `advanceDays(n)` and `setTime(...)`.
 - Factories: `makeTask()`, `makeGoal()`, `makeHabit()`, `makeSkillTree()` with sensible defaults.
-- `pnpm seed:demo`: a realistic 2-year dataset generator for performance and visual checks.
+- `pnpm seed:demo`: a realistic 2-year dataset generator for performance and visual checks (`scripts/lib/demoData.ts`, deterministic for a seed). It writes a separate database file — `--install` puts it into the app's data folder as `demo.db`, opened with `LLG_DB=demo.db`; the real database is never touched. The Stats page budget (< 500 ms on two years) is asserted in `tests/stats.load.test.ts` together with a "same number of statements for a month and for two years" guard; `pnpm tsx scripts/profile-stats.ts` times every query.
+- Charts: component tests mock ECharts for structure (the mock must export `chartRuntime`); `StatsCharts.render.test.tsx` runs the REAL ECharts as SVG (`chartRuntime`) over every Stats chart option and fails on an unregistered chart type or a rejected option.
 
 ## CI (optional, GitHub Actions if a repo is created)
 Windows runner: install pnpm, Rust, and deps → lint → typecheck → test → `cargo clippy -- -D warnings` → `cargo test` → `tauri build` (artifact upload on tags).

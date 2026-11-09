@@ -387,6 +387,27 @@ describe('daily notes', () => {
     expect(h.fs.text(path)).toContain('2026-11-10');
   });
 
+  it('appends a time-stamped line to the note of the day, creating it when missing', async () => {
+    const h = createNotesHarness({}, { 'vault.daily_template': null });
+    await h.openVault();
+    const first = await h.notes.appendToDaily('first thought', '2026-11-09');
+    expect(first?.path).toBe('Journal/2026-11-09.md');
+    const second = await h.notes.appendToDaily('line one\nline two', '2026-11-09');
+    const text = h.fs.text(second?.path ?? '');
+    // The template is still there, new lines go after it, a multi-line text is one list item.
+    expect(text).toContain('2026-11-09');
+    expect(text).toMatch(/- \d\d:\d\d first thought\n/);
+    expect(text).toMatch(/- \d\d:\d\d line one\n {2}line two\n$/);
+    expect(h.index.recordByPath('Journal/2026-11-09.md')?.kind).toBe('daily');
+  });
+
+  it('ignores an empty quick note', async () => {
+    const h = createNotesHarness();
+    await h.openVault();
+    expect(await h.notes.appendToDaily('   \n ', '2026-11-09')).toBeUndefined();
+    expect(h.fs.text('Journal/2026-11-09.md')).toBeUndefined();
+  });
+
   it('daily notes do not count as written notes', async () => {
     const h = createNotesHarness();
     await h.openVault();

@@ -37,6 +37,10 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
       return [TASKS_ROOT];
     case 'day.closed':
       return [TASKS_ROOT, HABITS_ROOT, PROGRESS_ROOT, SKILLS_ROOT];
+    case 'focus.session_started':
+    case 'focus.session_ended':
+      // The running session and the totals the stats read live under the progress root.
+      return [PROGRESS_ROOT];
     case 'habit.created':
     case 'habit.updated':
     case 'habit.deleted':

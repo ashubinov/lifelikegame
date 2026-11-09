@@ -176,6 +176,57 @@ describe('DayRollover', () => {
   });
 });
 
+describe('goal progress snapshots', () => {
+  const snapshots = async () =>
+    (await h.repos.activity.list({ type: 'goal.progress_snapshot' })).reverse();
+
+  it('writes one snapshot of the open goals when a day is closed', async () => {
+    const goal = await h.goals.createGoal({ title: 'Learn Rust' });
+    const done = await h.service.createTask({ title: 'a', goalId: goal.id, difficulty: 'easy' });
+    await h.service.createTask({ title: 'b', goalId: goal.id, difficulty: 'easy' });
+    await h.service.completeTask(done.id);
+    const paused = await h.goals.createGoal({ title: 'Later' });
+    await h.goals.setStatus(paused.id, 'paused');
+    const finished = await h.goals.createGoal({ title: 'Finished' });
+    await h.goals.completeGoal(finished.id);
+
+    h.clock.setTime('2026-11-08T05:00:00.000Z');
+    await rollover.check();
+
+    const [entry, ...rest] = await snapshots();
+    expect(rest).toEqual([]);
+    expect(entry?.logicalDate).toBe('2026-11-07');
+    const goals = (entry?.payload as { goals: Record<string, number> }).goals;
+    expect(goals[goal.id]).toBe(0.5);
+    expect(goals[paused.id]).toBe(0);
+    // A completed goal is not "under way".
+    expect(goals[finished.id]).toBeUndefined();
+  });
+
+  it('after several missed days only the newest closed day gets a snapshot', async () => {
+    await h.goals.createGoal({ title: 'Learn Rust' });
+    h.clock.setTime('2026-11-10T09:00:00.000Z');
+    const report = await rollover.check();
+    expect(report.closed).toEqual(['2026-11-07', '2026-11-08', '2026-11-09']);
+    expect((await snapshots()).map((entry) => entry.logicalDate)).toEqual(['2026-11-09']);
+  });
+
+  it('writes nothing when there are no open goals', async () => {
+    h.clock.setTime('2026-11-08T05:00:00.000Z');
+    await rollover.check();
+    expect(await snapshots()).toEqual([]);
+  });
+
+  it('the Stats query reads the snapshots back', async () => {
+    const goal = await h.goals.createGoal({ title: 'Learn Rust' });
+    h.clock.setTime('2026-11-08T05:00:00.000Z');
+    await rollover.check();
+    expect(await h.repos.stats.goalSnapshots('2026-11-01', '2026-11-30')).toEqual([
+      { date: '2026-11-07', goals: { [goal.id]: 0 } },
+    ]);
+  });
+});
+
 describe('activity log', () => {
   it('records what the user did, in order, with the logical date', async () => {
     const errors: unknown[] = [];

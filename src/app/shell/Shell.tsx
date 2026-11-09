@@ -4,6 +4,7 @@ import { cn } from '@/lib/cn';
 import { LevelUpOverlay } from '@/features/gamification/components/LevelUpOverlay';
 import { AchievementEffects } from '@/features/achievements/AchievementEffects';
 import { OnboardingWizard } from '@/features/profile/components/OnboardingWizard';
+import { FocusEffects } from '@/features/focus/FocusEffects';
 import { XpEffects } from '@/features/gamification/components/XpEffects';
 import { GoalCompletedOverlay } from '@/features/goals/components/GoalCompletedOverlay';
 import { GoalEffects } from '@/features/goals/GoalEffects';
@@ -105,6 +106,8 @@ export function Shell(): ReactElement {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   // Pages made of a wide grid use the whole width; the rest keep a comfortable reading column.
   const wide =
+    pathname === '/' ||
+    pathname.startsWith('/stats') ||
     pathname.startsWith('/calendar') ||
     pathname.startsWith('/skills') ||
     pathname.startsWith('/notes') ||
@@ -136,6 +139,7 @@ export function Shell(): ReactElement {
       <SkillEffects />
       <NotesEffects />
       <AchievementEffects />
+      <FocusEffects />
       <OnboardingWizard />
       <ToastViewport />
     </div>

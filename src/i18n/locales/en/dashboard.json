@@ -1,0 +1,194 @@
+{
+  "title": "Home",
+  "chart_failed": "The chart could not be drawn.",
+  "edit": {
+    "start": "Customize",
+    "done": "Done",
+    "widgets": "Widgets",
+    "reset": "Reset"
+  },
+  "empty": {
+    "title": "The home screen is empty",
+    "hint": "Add the widgets you want to see every day."
+  },
+  "drawer": {
+    "title": "Widgets",
+    "close": "Close the widget list",
+    "add_short": "Add",
+    "remove_short": "Remove",
+    "add": "Add the “{{title}}” widget",
+    "remove": "Remove the “{{title}}” widget"
+  },
+  "frame": {
+    "settings": "Settings of the “{{title}}” widget",
+    "settings_title": "Widget settings",
+    "remove": "Remove the “{{title}}” widget"
+  },
+  "widgets": {
+    "level_card": {
+      "title": "Level",
+      "description": "Avatar, level, XP earned today and this week"
+    },
+    "streak": {
+      "title": "Streak",
+      "description": "Active-day streak, the record and freezes"
+    },
+    "today_tasks": {
+      "title": "Today's tasks",
+      "description": "The next tasks of the day, checkable right away"
+    },
+    "habits_today": {
+      "title": "Habits today",
+      "description": "Today's habit checklist"
+    },
+    "active_goals": {
+      "title": "Active goals",
+      "description": "Up to five goals with progress and pace"
+    },
+    "upcoming": {
+      "title": "Upcoming",
+      "description": "Task, milestone and goal deadlines in the next days"
+    },
+    "xp_chart": {
+      "title": "XP per day",
+      "description": "Bars of XP for the last days"
+    },
+    "activity_heatmap": {
+      "title": "Activity this year",
+      "description": "A heatmap of the days you got things done"
+    },
+    "skill_focus": {
+      "title": "Skill focus",
+      "description": "What to practise next and recent level-ups"
+    },
+    "recent_achievements": {
+      "title": "Achievements",
+      "description": "The latest unlocked and the one closest to unlocking"
+    },
+    "quick_note": {
+      "title": "Quick note",
+      "description": "A line for today's daily note"
+    },
+    "focus_timer": {
+      "title": "Focus",
+      "description": "A timer for focused work"
+    },
+    "quote": {
+      "title": "Quote",
+      "description": "Your own quotes, one at a time"
+    }
+  },
+  "today_tasks": {
+    "empty": "Nothing is planned for today.",
+    "all_done": "Everything for today is done.",
+    "open": "Open Today",
+    "more_one": "{{count}} more task — open Today",
+    "more_other": "{{count}} more tasks — open Today",
+    "settings": {
+      "limit": "How many tasks to show",
+      "include_overdue": "Show overdue tasks"
+    }
+  },
+  "habits_today": {
+    "empty": "No habits are due today.",
+    "open": "Open Habits",
+    "progress": "{{done}} of {{total}} done"
+  },
+  "level_card": {
+    "open_profile": "Open the profile",
+    "today": "{{xp}} XP today",
+    "week": "{{xp}} XP this week"
+  },
+  "streak": {
+    "unit_one": "day in a row",
+    "unit_other": "days in a row",
+    "counted": "Today already counts.",
+    "keep": "Do something today to keep the streak going.",
+    "start": "Start a streak today.",
+    "best": "Record",
+    "freezes": "Freezes",
+    "freezes_count": "{{count}} of {{max}} freezes"
+  },
+  "active_goals": {
+    "empty": "No active goals yet.",
+    "open": "Open Goals",
+    "progress": "Progress of the goal “{{title}}”",
+    "tasks": "tasks",
+    "settings": { "limit": "How many goals to show" }
+  },
+  "upcoming": {
+    "empty_one": "No deadlines in the next {{count}} day.",
+    "empty_other": "No deadlines in the next {{count}} days.",
+    "kind": {
+      "task": "Task",
+      "milestone": "Milestone",
+      "goal": "Goal"
+    },
+    "settings": { "days": "Horizon, days" }
+  },
+  "xp_chart": {
+    "label": "XP per day",
+    "summary": "Last {{days}} days: {{xp}} XP",
+    "settings": { "days": "How many days" }
+  },
+  "activity_heatmap": {
+    "label": "Activity this year",
+    "actions_one": "{{count}} thing done",
+    "actions_other": "{{count}} things done"
+  },
+  "skill_focus": {
+    "empty": "Create a skill tree and suggestions appear here.",
+    "open": "Open Skills",
+    "next": "Practise next",
+    "level_ups": "Recent level-ups",
+    "unlocks": "{{xp}} XP to “{{skill}}”",
+    "settings": { "limit": "How many skills to show" }
+  },
+  "recent_achievements": {
+    "empty": "No achievements yet — they are all ahead.",
+    "open": "Open Achievements",
+    "recent": "Latest unlocked",
+    "closest": "Closest to unlocking"
+  },
+  "quick_note": {
+    "label": "Quick note",
+    "placeholder": "A thought, an idea, a fact of the day…",
+    "hint": "Ctrl+Enter to add",
+    "add": "Add to today's note",
+    "saved": "Added to today's note"
+  },
+  "focus": {
+    "task": "What are you working on",
+    "no_task": "No task",
+    "minutes": "Minutes",
+    "start": "Start focus",
+    "stop": "Finish",
+    "cancel": "Cancel",
+    "progress": "Focus session progress",
+    "done_title": "Focus session finished",
+    "stopped_title": "Focus stopped",
+    "done_detail": "{{minutes}} min, +{{xp}} XP",
+    "done_detail_no_xp": "{{minutes}} min",
+    "errors": {
+      "already_running": "A focus session is already running.",
+      "not_running": "There is no running focus session.",
+      "task_not_found": "The task was not found.",
+      "failed": "Could not start focus."
+    }
+  },
+  "quote": {
+    "empty": "Add your own quotes in the widget settings.",
+    "next": "Another quote",
+    "settings": {
+      "rotation": "Change",
+      "rotation_daily": "Daily",
+      "rotation_hourly": "Hourly",
+      "rotation_every_open": "On every visit",
+      "list": "Your quotes (one per line)",
+      "placeholder": "One quote per line",
+      "count_one": "{{count}} quote",
+      "count_other": "{{count}} quotes",
+      "save": "Save"
+    }
+  }
+}

@@ -15,7 +15,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "seed:demo": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -64,6 +65,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-easy-crop": "^6.2.4",
+    "react-grid-layout": "^2.3.0",
     "react-i18next": "^17.1.13",
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
@@ -102,6 +104,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "remark-parse": "^11.0.0",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "unified": "^11.0.5",

@@ -1,0 +1,127 @@
+{
+  "title": "Stats",
+  "range": {
+    "label": "Period",
+    "7d": "7 days",
+    "30d": "30 days",
+    "90d": "90 days",
+    "year": "Year",
+    "all": "All time",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "span": "{{from}} — {{to}}",
+    "compare": "Compare with the previous period",
+    "compare_all_hint": "There is nothing before the start of your history to compare with"
+  },
+  "kpi": {
+    "title": "Headline numbers of the period",
+    "xp": "XP",
+    "tasks_done": "Tasks done",
+    "completion_rate": "Plan completion",
+    "active_days": "Active days",
+    "streak": "Streak now",
+    "focus_hours": "Focus hours",
+    "goals_completed": "Goals completed",
+    "achievements": "Achievements",
+    "days_unit_one": "day",
+    "days_unit_other": "days",
+    "delta_percent": "{{value}} %",
+    "delta_points": "{{value}} pp",
+    "vs_previous": "Compared with the previous period"
+  },
+  "card": {
+    "menu": "Menu of the “{{title}}” chart",
+    "empty_title": "No data yet",
+    "empty_hint": "The chart appears as soon as something happens in this period.",
+    "failed": "The chart could not be drawn.",
+    "new": "none before",
+    "vs_previous": "vs previous period"
+  },
+  "export": {
+    "csv": "Export to CSV",
+    "saved": "File saved",
+    "failed": "Could not save the file"
+  },
+  "empty": {
+    "title": "Nothing to count yet",
+    "hint": "Finish your first task or check off a habit and the charts will appear here."
+  },
+  "xp_group": {
+    "tasks": "Tasks",
+    "habits": "Habits",
+    "goals": "Goals and milestones",
+    "achievements": "Achievements",
+    "other": "Other",
+    "penalties": "Penalties"
+  },
+  "charts": {
+    "xp": {
+      "title": "XP over time"
+    },
+    "level": {
+      "title": "Level progression",
+      "subtitle": "Cumulative XP, level thresholds and level-ups",
+      "total": "Total XP",
+      "level_short": "Lv {{level}}"
+    },
+    "tasks": {
+      "title": "Tasks completed",
+      "unit": "tasks",
+      "done": "Done",
+      "rate": "Plan completion",
+      "planned": "Planned"
+    },
+    "heatmap": {
+      "title": "XP heatmap",
+      "subtitle": "The 365 days up to the end of the period"
+    },
+    "shares": {
+      "title": "Where the time went",
+      "subtitle": "{{time}} in total — from focus sessions and task estimates",
+      "group_by": "Group by",
+      "by_goal": "Goals",
+      "by_area": "Areas",
+      "by_skill": "Skills",
+      "other": "Other",
+      "deleted": "Deleted",
+      "none_goal": "No goal",
+      "none_area": "No area",
+      "none_skill": "No skill",
+      "empty_hint": "Time is counted from focus sessions and the estimates of finished tasks — set an estimate in the task card."
+    },
+    "hours": {
+      "title": "Productivity by hour",
+      "subtitle": "When you finish tasks; the day starts at the day-start hour",
+      "tasks_one": "{{count}} task",
+      "tasks_other": "{{count}} tasks"
+    },
+    "habits": {
+      "title": "Habit consistency",
+      "subtitle": "Share of scheduled days that were done",
+      "weekdays": "Habits by weekday",
+      "empty_hint": "No habit was scheduled in this period."
+    },
+    "radar": {
+      "title": "Skill radar",
+      "subtitle": "Levels of the strongest skills",
+      "empty_hint": "At least three skills with XP are needed.",
+      "tree": "Skill tree",
+      "all_trees": "All trees"
+    },
+    "goals": {
+      "title": "Goal progress",
+      "subtitle": "Completion % of active goals by day",
+      "empty_hint": "Progress snapshots are written at the end of each day — the line appears tomorrow."
+    },
+    "mood": {
+      "title": "Mood and energy",
+      "subtitle": "From the evening reviews, scores 1–5",
+      "correlation": "Correlation of mood with tasks done: {{value}}",
+      "empty_hint": "Data appears after the evening reviews.",
+      "tasks": "Tasks done",
+      "mood": "Mood",
+      "energy": "Energy"
+    }
+  }
+}

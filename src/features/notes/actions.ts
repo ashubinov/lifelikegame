@@ -126,6 +126,12 @@ export const notesActions = {
       await getEditorSession().open(path);
       return path;
     }),
+  /** Appends a line to today's note without opening it (the dashboard's quick note). */
+  appendToDaily: (text: string) =>
+    safely(async () => {
+      const result = await getVaultRuntime().notes.appendToDaily(text);
+      return result?.path;
+    }),
   openInObsidian: (path: string) =>
     safely(async () => {
       const rt = getVaultRuntime();

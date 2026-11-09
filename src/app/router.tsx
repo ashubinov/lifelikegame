@@ -6,6 +6,7 @@ import {
   type AnyRoute,
 } from '@tanstack/react-router';
 import { NAV_ITEM_IDS, type NavItemId } from '@/domain/nav';
+import { DashboardPage } from '@/features/dashboard/components/DashboardPage';
 import { AchievementsPage } from '@/features/achievements/components/AchievementsPage';
 import { ProfilePage } from '@/features/profile/components/ProfilePage';
 import { GoalDetailPage } from '@/features/goals/components/GoalDetailPage';
@@ -26,6 +27,7 @@ const rootRoute = createRootRoute({ component: Shell });
 
 function pageFor(id: NavItemId) {
   if (id === 'settings') return SettingsPage;
+  if (id === 'dashboard') return DashboardPage;
   if (id === 'today') return TodayPage;
   if (id === 'goals') return GoalsPage;
   if (id === 'habits') return HabitsPage;
@@ -45,6 +47,10 @@ function pageFor(id: NavItemId) {
   if (id === 'graph') {
     return lazyRouteComponent(() => import('@/features/notes/components/GraphPage'), 'GraphPage');
   }
+  // ECharts is heavy: the stats screen is fetched the first time it is opened.
+  if (id === 'stats') {
+    return lazyRouteComponent(() => import('@/features/stats/components/StatsPage'), 'StatsPage');
+  }
   // React Flow and elkjs are heavy: they are fetched the first time the skills page is opened.
   if (id === 'skills') {
     return lazyRouteComponent(
@@ -55,7 +61,7 @@ function pageFor(id: NavItemId) {
   return () => <ComingSoonPage id={id} />;
 }
 
-/** One route per main screen. Settings, Today, Goals, Habits, Calendar, Skills, Achievements, Notes, Graph and Profile are real pages; the rest are placeholders. */
+/** One route per main screen. Settings, Dashboard, Today, Goals, Habits, Calendar, Skills, Achievements, Notes, Graph, Stats and Profile are real pages; the rest are placeholders. */
 const routes: AnyRoute[] = NAV_ITEM_IDS.map((id) =>
   createRoute({ getParentRoute: () => rootRoute, path: NAV_PATHS[id], component: pageFor(id) }),
 );
