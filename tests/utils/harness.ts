@@ -6,6 +6,7 @@ import {
   createRecurrenceService,
   type RecurrenceService,
 } from '@/features/tasks/recurrenceService';
+import { createSkillService, type SkillService } from '@/features/skills/service';
 import { createTaskService, type TaskService } from '@/features/tasks/service';
 import { defaultSettings, type Settings } from '@/domain/settings/schema';
 import {
@@ -29,6 +30,7 @@ export interface Harness {
   goals: GoalService;
   areas: AreaService;
   habits: HabitService;
+  skills: SkillService;
   recurrence: RecurrenceService;
   rollover: DayRollover;
   settings: Settings;
@@ -80,6 +82,7 @@ export function createHarness(
   const areas = createAreaService({ repos, bus, undo });
   const serviceDeps = { repos, clock, getSettings: () => settings, timeZone: 'UTC', bus, undo };
   const habits = createHabitService(serviceDeps);
+  const skills = createSkillService(serviceDeps);
   const recurrence = createRecurrenceService(serviceDeps);
   const rollover = createDayRollover({
     repos,
@@ -98,6 +101,7 @@ export function createHarness(
     goals,
     areas,
     habits,
+    skills,
     recurrence,
     rollover,
     settings,

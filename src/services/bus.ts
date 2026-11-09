@@ -45,7 +45,23 @@ export type UndoKind =
   | 'habit_moved'
   | 'habit_note'
   | 'task_recurrence'
-  | 'task_series';
+  | 'task_series'
+  | 'skill_tree_created'
+  | 'skill_tree_edited'
+  | 'skill_tree_deleted'
+  | 'skill_tree_restored'
+  | 'skill_tree_moved'
+  | 'skill_created'
+  | 'skill_edited'
+  | 'skill_deleted'
+  | 'skill_restored'
+  | 'skill_moved'
+  | 'skill_layout_reset'
+  | 'skill_edge_added'
+  | 'skill_edge_edited'
+  | 'skill_edge_removed'
+  | 'skill_resource'
+  | 'skill_links';
 
 /** Event name → payload. Add new events here; the union below is derived from it. */
 export interface DomainEventMap {
@@ -120,6 +136,23 @@ export interface DomainEventMap {
     milestone: number | null;
   };
   'habit.log_cleared': { habitId: string; date: LogicalDate; xpReverted: number };
+
+  // Skills
+  /** A tree, skill or prerequisite was created, edited, moved or removed. */
+  'skills.changed': { treeId: string | null };
+  /** Tasks, habits or goals were linked to / unlinked from skills. */
+  'skill.links_changed': object;
+  'skill.xp_gained': {
+    skillId: string;
+    /** The skill's share of the source's XP. */
+    amount: number;
+    reason: XpReason;
+    sourceId: string;
+  };
+  'skill.level_up': { skillId: string; from: number; to: number };
+  'skill.mastered': { skillId: string };
+  /** A skill's prerequisites are all met now. */
+  'skill.unlocked': { skillId: string };
 
   // XP & progress
   'xp.gained': {

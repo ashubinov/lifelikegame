@@ -12,6 +12,7 @@ import {
   Repeat,
   Undo2,
   CalendarRange,
+  Network,
   Target,
 } from 'lucide-react';
 import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
@@ -23,6 +24,8 @@ import { useGoalViews } from '@/features/goals/hooks';
 import { useHabitsSnapshot } from '@/features/habits/hooks';
 import { useHabitsUi } from '@/features/habits/store';
 import { useGoalsUi } from '@/features/goals/store';
+import { useSkillsSnapshot } from '@/features/skills/hooks';
+import { useSkillsUi } from '@/features/skills/store';
 import { setSetting } from '@/features/settings/actions';
 import { useSetting } from '@/features/settings/hooks';
 import { useSettingsStore } from '@/features/settings/store';
@@ -55,7 +58,7 @@ function report(action: string): (error: unknown) => void {
  * start focus, ask the AI).
  */
 export function CommandPalette(): ReactElement {
-  const { t } = useTranslation(['shell', 'nav', 'settings', 'tasks', 'goals', 'habits']);
+  const { t } = useTranslation(['shell', 'nav', 'settings', 'tasks', 'goals', 'habits', 'skills']);
   const today = useToday();
   const weekStart = useSetting('general.week_start');
   const [search, setSearch] = useState('');
@@ -69,6 +72,8 @@ export function CommandPalette(): ReactElement {
   const openGoalForm = useGoalsUi((state) => state.openForm);
   const habitsSnapshot = useHabitsSnapshot();
   const openHabitForm = useHabitsUi((state) => state.openCreate);
+  const skillsSnapshot = useSkillsSnapshot();
+  const setNewTreeOpen = useSkillsUi((state) => state.setNewTreeOpen);
 
   // Every screen is reachable from the palette, even if hidden in the sidebar.
   const screens = useMemo(() => resolveSidebarItems(savedItems), [savedItems]);
@@ -278,6 +283,41 @@ export function CommandPalette(): ReactElement {
                   report('open habit'),
                 );
               },
+            ),
+          )}
+        </Command.Group>
+
+        <Command.Group heading={t('skills:palette.group')} className={groupClass}>
+          {item(
+            'skill-tree-new',
+            t('skills:palette.new_tree'),
+            <Network size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              navigate({ to: '/skills' })
+                .then(() => {
+                  setNewTreeOpen(true);
+                })
+                .catch(report('new skill tree'));
+            },
+          )}
+          {(skillsSnapshot?.trees ?? []).flatMap((view) =>
+            view.skills.map((skill) =>
+              item(
+                `skill-${skill.id}`,
+                t('skills:palette.open', { name: skill.name, tree: view.tree.name }),
+                <Network size={16} strokeWidth={ICON_STROKE} />,
+                () => {
+                  close();
+                  setSetting('skills.selected_tree', view.tree.id)
+                    .then(() => navigate({ to: '/skills' }))
+                    .then(() => {
+                      useSkillsUi.getState().select(skill.id);
+                    })
+                    .catch(report('open skill'));
+                },
+                [view.tree.name],
+              ),
             ),
           )}
         </Command.Group>

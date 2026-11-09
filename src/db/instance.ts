@@ -11,6 +11,7 @@ import { createGoalsRepo, type GoalsRepo } from './repositories/goalsRepo';
 import { createHabitsRepo, type HabitsRepo } from './repositories/habitsRepo';
 import { createProfileRepo, type ProfileRepo } from './repositories/profileRepo';
 import { createSettingsRepo, type SettingsRepo } from './repositories/settingsRepo';
+import { createSkillsRepo, type SkillsRepo } from './repositories/skillsRepo';
 import { createTasksRepo, type TasksRepo } from './repositories/tasksRepo';
 import { createXpRepo, type XpRepo } from './repositories/xpRepo';
 import { openTauriDriver } from './tauriDriver';
@@ -21,6 +22,7 @@ export interface TxRepositories {
   goals: GoalsRepo;
   areas: AreasRepo;
   habits: HabitsRepo;
+  skills: SkillsRepo;
   xp: XpRepo;
   closures: DayClosuresRepo;
   activity: ActivityRepo;
@@ -43,6 +45,7 @@ function createTxRepositories(executor: DbExecutor, clock: Clock): TxRepositorie
     goals: createGoalsRepo(executor, clock),
     areas: createAreasRepo(executor, clock),
     habits: createHabitsRepo(executor, clock),
+    skills: createSkillsRepo(executor, clock),
     xp: createXpRepo(executor, clock),
     closures: createDayClosuresRepo(executor, clock),
     activity: createActivityRepo(executor, clock),

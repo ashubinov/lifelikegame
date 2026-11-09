@@ -17,6 +17,7 @@ export const XP_REASONS = [
   'penalty_overdue',
   'penalty_habit_miss',
   'skill_decay',
+  'skill_resource',
   'manual',
   'proposal',
 ] as const;

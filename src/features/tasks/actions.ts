@@ -5,6 +5,7 @@
  */
 import { getRepos } from '@/db/instance';
 import type { QuickAddResult } from '@/domain/parse/quickAdd';
+import type { SkillLinkInput } from '@/domain/skills/types';
 import type { OrderedItem } from '@/domain/tasks/ordering';
 import type { RecurrenceInput } from '@/domain/recurrence';
 import type { NewTaskInput, Task, TaskPatch } from '@/domain/tasks/types';
@@ -57,6 +58,8 @@ export interface QuickAddOptions {
   /** The goal (and milestone) the task is linked to: from `@goal`, or the goal page's bar. */
   goalId?: string | null;
   milestoneId?: string | null;
+  /** Skills the task feeds: from `^skill`, or the skill page's "create a task". */
+  skills?: readonly SkillLinkInput[];
 }
 
 /**
@@ -82,6 +85,7 @@ export function createFromQuickAdd(
     tags: parsed.tags,
     goalId: options.goalId ?? undefined,
     milestoneId: options.milestoneId ?? undefined,
+    skills: options.skills && options.skills.length > 0 ? [...options.skills] : undefined,
   });
 }
 

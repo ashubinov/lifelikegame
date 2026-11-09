@@ -63,22 +63,25 @@ export function matchGoals<T extends { title: string }>(
 }
 
 export interface Mention {
-  /** Offsets of the whole `@word` in the input (`end` exclusive). */
+  /** Offsets of the whole `@word` / `^word` in the input (`end` exclusive). */
   start: number;
   end: number;
   /** The text after the `@`. */
   query: string;
 }
 
-/** The `@word` the caret is in (or right after), if any — what the autocomplete completes. */
-export function activeMention(text: string, caret: number): Mention | null {
+/**
+ * The `@word` (or `^word` with `sigil = '^'`) the caret is in or right after, if any — what the
+ * autocomplete completes.
+ */
+export function activeMention(text: string, caret: number, sigil = '@'): Mention | null {
   const position = Math.min(Math.max(caret, 0), text.length);
   let start = position;
   while (start > 0 && !/\s/u.test(text.charAt(start - 1))) start -= 1;
   let end = position;
   while (end < text.length && !/\s/u.test(text.charAt(end))) end += 1;
   const word = text.slice(start, end);
-  if (!word.startsWith('@')) return null;
+  if (!word.startsWith(sigil)) return null;
   return { start, end, query: word.slice(1) };
 }
 

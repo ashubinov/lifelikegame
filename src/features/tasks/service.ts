@@ -11,6 +11,7 @@ import { detectLevelUp, type LevelUp } from '@/domain/gamification/levels';
 import { computeTaskXp, type TaskXpBreakdown } from '@/domain/gamification/xp';
 import { computeStreak, streakBefore } from '@/domain/gamification/streak';
 import type { Settings } from '@/domain/settings/schema';
+import { normalizeLinks, type SkillLink } from '@/domain/skills/types';
 import { computeReorder, orderAfter, type OrderedItem } from '@/domain/tasks/ordering';
 import {
   DEFAULT_SUBTASK_DIFFICULTY,
@@ -27,7 +28,14 @@ import { getLogicalDate, type Clock, type LogicalDate } from '@/domain/time';
 import type { DomainEventMap, EventBus } from '@/services/bus';
 import type { UndoStack } from '@/services/undo';
 import { levelCurveFromSettings, xpRulesFromSettings } from '../gamification/rules';
+import {
+  announceSkillAward,
+  awardSkillShares,
+  NO_SKILL_AWARD,
+  type SkillAwardResult,
+} from '../gamification/skillAward';
 import { loadActiveDays, withExtraAction } from '../gamification/streakData';
+import { assertSkillsLinkable } from '../skills/links';
 import { retractNextInstance, spawnNextInstance } from './recurrenceOps';
 
 export type TaskErrorCode =
@@ -94,6 +102,19 @@ export function createTaskService(deps: TaskServiceDeps) {
     const task = await r.tasks.get(id);
     if (task?.deletedAt === null) return task;
     throw new TaskError('not_found', `Task ${id} not found`);
+  }
+
+  /**
+   * The skills a finished task feeds: its own, or — for a subtask without any — its parent's
+   * (docs/04-gamification.md §1.2).
+   */
+  async function skillLinksFor(
+    r: Pick<TxRepositories, 'skills' | 'tasks'>,
+    task: Task,
+  ): Promise<SkillLink[]> {
+    const own = (await r.skills.taskSkills([task.id])).get(task.id) ?? [];
+    if (own.length > 0 || task.parentTaskId === null) return own;
+    return (await r.skills.taskSkills([task.parentTaskId])).get(task.parentTaskId) ?? [];
   }
 
   /**
@@ -171,10 +192,20 @@ export function createTaskService(deps: TaskServiceDeps) {
         sortOrder,
       });
       if (valid.tags && valid.tags.length > 0) await r.tasks.setTags(id, valid.tags);
+      if (valid.skills && valid.skills.length > 0) {
+        const links = normalizeLinks(valid.skills);
+        await assertSkillsLinkable(
+          r,
+          settings,
+          links.map((link) => link.skillId),
+        );
+        await r.skills.setTaskSkills(id, links);
+      }
       return requireTask(r, id);
     });
 
     bus.emit({ type: 'task.created', taskId: task.id, parentTaskId: task.parentTaskId });
+    if (valid.skills && valid.skills.length > 0) bus.emit({ type: 'skill.links_changed' });
     if (options.record !== false) {
       undo.push({
         kind: 'task_created',
@@ -290,7 +321,13 @@ export function createTaskService(deps: TaskServiceDeps) {
     const outcome = await repos.inTx(
       async (
         r,
-      ): Promise<CompleteResult & { allSubtasksDone: boolean; spawnedId: string | null }> => {
+      ): Promise<
+        CompleteResult & {
+          allSubtasksDone: boolean;
+          spawnedId: string | null;
+          skillAward: SkillAwardResult;
+        }
+      > => {
         const task = await requireTask(r, id);
         if (!isOpen(task)) {
           const totalXp = await r.xp.totalProfileXp();
@@ -303,6 +340,7 @@ export function createTaskService(deps: TaskServiceDeps) {
             totalXp,
             allSubtasksDone: false,
             spawnedId: null,
+            skillAward: NO_SKILL_AWARD,
           };
         }
 
@@ -345,6 +383,17 @@ export function createTaskService(deps: TaskServiceDeps) {
         }
         const totalXp = totalBefore + breakdown.amount;
 
+        // The skills the task is linked to get their share on top of the profile XP.
+        const skillAward = await awardSkillShares(r, settings, {
+          amount: breakdown.amount,
+          reason: task.parentTaskId === null ? 'task' : 'subtask',
+          sourceType: 'task',
+          sourceId: id,
+          logicalDate,
+          links: await skillLinksFor(r, task),
+          meta: { difficulty: task.difficulty },
+        });
+
         const levelUp = detectLevelUp(totalBefore, totalXp, {
           curve: levelCurveFromSettings(settings),
           highestLevelEver: await r.xp.highestLevelReached(),
@@ -378,6 +427,7 @@ export function createTaskService(deps: TaskServiceDeps) {
           totalXp,
           allSubtasksDone,
           spawnedId,
+          skillAward,
         };
       },
     );
@@ -415,8 +465,12 @@ export function createTaskService(deps: TaskServiceDeps) {
           cosmeticIds: [],
         });
       }
+      announceSkillAward(bus, outcome.skillAward, {
+        reason: task.parentTaskId === null ? 'task' : 'subtask',
+        sourceId: id,
+      });
     }
-    const { allSubtasksDone: _done, spawnedId: _spawned, ...result } = outcome;
+    const { allSubtasksDone: _done, spawnedId: _spawned, skillAward: _skills, ...result } = outcome;
     return result;
   }
 

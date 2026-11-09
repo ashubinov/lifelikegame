@@ -21,6 +21,7 @@ import { MilestonesTab } from './MilestonesTab';
 import { OverviewTab } from './OverviewTab';
 import { PaceBadge } from './PaceBadge';
 import { GoalHabitsTab } from '../../habits/components/GoalHabitsTab';
+import { GoalSkillsTab } from '../../skills/components/GoalSkillsTab';
 import { SoonTab } from './SoonTab';
 import { StatsTab } from './StatsTab';
 
@@ -134,6 +135,7 @@ function TabPanel({ tab, view }: { tab: TabId; view: GoalView }): ReactElement {
     case 'habits':
       return <GoalHabitsTab goalId={view.goal.id} />;
     case 'skills':
+      return <GoalSkillsTab goalId={view.goal.id} />;
     case 'notes':
     case 'ai':
       return <SoonTab kind={tab} />;

@@ -3,9 +3,9 @@
  * invalidated (docs/01-architecture.md §2, step 5). Actions never touch the query client.
  *
  * Roots: `['tasks', …]` for task lists/details (and the calendar), `['goals', …]` for goals,
- * milestones and areas, `['habits', …]` for habits and their logs, `['progress', …]` for XP, level
- * and streak. A goal's progress is derived from its tasks, so
- * every task event makes the goal queries stale too.
+ * milestones and areas, `['habits', …]` for habits and their logs, `['skills', …]` for skill trees
+ * and their XP, `['progress', …]` for XP, level and streak. A goal's progress is derived from its
+ * tasks, so every task event makes the goal queries stale too (and a skill lists its tasks).
  */
 import type { QueryClient } from '@tanstack/react-query';
 import type { DomainEvent, DomainEventMap, EventBus } from './bus';
@@ -14,6 +14,7 @@ export const TASKS_ROOT = 'tasks';
 export const GOALS_ROOT = 'goals';
 export const PROGRESS_ROOT = 'progress';
 export const HABITS_ROOT = 'habits';
+export const SKILLS_ROOT = 'skills';
 
 /** Which query roots an event makes stale. */
 export function rootsFor(type: DomainEvent['type']): readonly string[] {
@@ -23,14 +24,15 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
     case 'task.deleted':
     case 'task.restored':
     case 'tasks.reordered':
-      return [TASKS_ROOT, GOALS_ROOT];
+      return [TASKS_ROOT, GOALS_ROOT, SKILLS_ROOT];
     case 'task.completed':
     case 'task.uncompleted':
-      return [TASKS_ROOT, GOALS_ROOT, PROGRESS_ROOT];
+      // Skill XP follows the task's completion.
+      return [TASKS_ROOT, GOALS_ROOT, PROGRESS_ROOT, SKILLS_ROOT];
     case 'recurrence.materialized':
       return [TASKS_ROOT];
     case 'day.closed':
-      return [TASKS_ROOT, HABITS_ROOT, PROGRESS_ROOT];
+      return [TASKS_ROOT, HABITS_ROOT, PROGRESS_ROOT, SKILLS_ROOT];
     case 'habit.created':
     case 'habit.updated':
     case 'habit.deleted':
@@ -40,7 +42,16 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
       return [HABITS_ROOT, GOALS_ROOT];
     case 'habit.logged':
     case 'habit.log_cleared':
-      return [HABITS_ROOT, PROGRESS_ROOT];
+      return [HABITS_ROOT, PROGRESS_ROOT, SKILLS_ROOT];
+    case 'skills.changed':
+    case 'skill.xp_gained':
+    case 'skill.level_up':
+    case 'skill.mastered':
+    case 'skill.unlocked':
+      return [SKILLS_ROOT];
+    case 'skill.links_changed':
+      // Task sheets and habit forms show their skills, goal pages theirs.
+      return [SKILLS_ROOT, TASKS_ROOT, HABITS_ROOT, GOALS_ROOT];
     case 'goal.created':
     case 'goal.updated':
     case 'goals.reordered':
@@ -55,7 +66,7 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
     case 'milestone.deleted':
     case 'milestone.restored':
       // Deleting or restoring unlinks / re-links tasks.
-      return [GOALS_ROOT, TASKS_ROOT];
+      return [GOALS_ROOT, TASKS_ROOT, SKILLS_ROOT];
     case 'goal.completed':
     case 'goal.reopened':
     case 'milestone.completed':
@@ -64,7 +75,7 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
     case 'xp.gained':
     case 'xp.reverted':
     case 'level.up':
-      return [PROGRESS_ROOT];
+      return [PROGRESS_ROOT, SKILLS_ROOT];
     default:
       return [];
   }

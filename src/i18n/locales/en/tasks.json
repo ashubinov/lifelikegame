@@ -80,6 +80,7 @@
     "dismiss_token": "Do not recognise “{{text}}”",
     "due_prefix": "due {{date}}",
     "created": "Task added",
+    "skill_suggestions": "Skills",
     "goal_suggestions": "Matching goals",
     "pinned_goal": "New tasks go to the goal “{{title}}”"
   },
@@ -184,6 +185,7 @@
     "xp_gained": "Reward: {{xp}} XP",
     "delete": "Delete task",
     "goal": "Goal and milestone",
+    "skills": "Skills",
     "recurrence": "Repeat"
   },
   "undo": {
@@ -230,7 +232,23 @@
     "kind_habit_moved": "habit move",
     "kind_habit_note": "log note",
     "kind_task_recurrence": "task repetition",
-    "kind_task_series": "series edit"
+    "kind_task_series": "series edit",
+    "kind_skill_tree_created": "skill tree creation",
+    "kind_skill_tree_edited": "skill tree edit",
+    "kind_skill_tree_deleted": "skill tree deletion",
+    "kind_skill_tree_restored": "skill tree restore",
+    "kind_skill_tree_moved": "skill tree move",
+    "kind_skill_created": "skill creation",
+    "kind_skill_edited": "skill edit",
+    "kind_skill_deleted": "skill deletion",
+    "kind_skill_restored": "skill restore",
+    "kind_skill_moved": "skill move",
+    "kind_skill_layout_reset": "layout reset",
+    "kind_skill_edge_added": "prerequisite added",
+    "kind_skill_edge_edited": "prerequisite change",
+    "kind_skill_edge_removed": "prerequisite removal",
+    "kind_skill_resource": "resource tick",
+    "kind_skill_links": "skill links"
   },
   "confirm_delete": {
     "title": "Delete this task?",

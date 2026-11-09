@@ -34,10 +34,17 @@ function pageFor(id: NavItemId) {
       'CalendarPage',
     );
   }
+  // React Flow and elkjs are heavy: they are fetched the first time the skills page is opened.
+  if (id === 'skills') {
+    return lazyRouteComponent(
+      () => import('@/features/skills/components/SkillsPage'),
+      'SkillsPage',
+    );
+  }
   return () => <ComingSoonPage id={id} />;
 }
 
-/** One route per main screen. Settings, Today, Goals, Habits and Calendar are real pages; the rest are placeholders. */
+/** One route per main screen. Settings, Today, Goals, Habits, Calendar and Skills are real pages; the rest are placeholders. */
 const routes: AnyRoute[] = NAV_ITEM_IDS.map((id) =>
   createRoute({ getParentRoute: () => rootRoute, path: NAV_PATHS[id], component: pageFor(id) }),
 );

@@ -82,6 +82,7 @@
     "dismiss_token": "Не распознавать «{{text}}»",
     "due_prefix": "до {{date}}",
     "created": "Задача добавлена",
+    "skill_suggestions": "Навыки",
     "goal_suggestions": "Подходящие цели",
     "pinned_goal": "Новые задачи попадут в цель «{{title}}»"
   },
@@ -190,6 +191,7 @@
     "xp_gained": "Награда: {{xp}} XP",
     "delete": "Удалить задачу",
     "goal": "Цель и этап",
+    "skills": "Навыки",
     "recurrence": "Повторение"
   },
   "undo": {
@@ -236,7 +238,23 @@
     "kind_habit_moved": "перемещение привычки",
     "kind_habit_note": "заметку к отметке",
     "kind_task_recurrence": "повторение задачи",
-    "kind_task_series": "изменение серии повторений"
+    "kind_task_series": "изменение серии повторений",
+    "kind_skill_tree_created": "создание дерева навыков",
+    "kind_skill_tree_edited": "изменение дерева навыков",
+    "kind_skill_tree_deleted": "удаление дерева навыков",
+    "kind_skill_tree_restored": "восстановление дерева навыков",
+    "kind_skill_tree_moved": "перемещение дерева навыков",
+    "kind_skill_created": "создание навыка",
+    "kind_skill_edited": "изменение навыка",
+    "kind_skill_deleted": "удаление навыка",
+    "kind_skill_restored": "восстановление навыка",
+    "kind_skill_moved": "перемещение навыка",
+    "kind_skill_layout_reset": "сброс раскладки дерева",
+    "kind_skill_edge_added": "добавление зависимости",
+    "kind_skill_edge_edited": "изменение зависимости",
+    "kind_skill_edge_removed": "удаление зависимости",
+    "kind_skill_resource": "отметку материала",
+    "kind_skill_links": "связь с навыками"
   },
   "confirm_delete": {
     "title": "Удалить задачу?",

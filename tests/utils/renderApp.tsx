@@ -10,6 +10,8 @@ import { useCompletionStore } from '@/features/goals/completionStore';
 import { useGoalsUi } from '@/features/goals/store';
 import { resetHabitService } from '@/features/habits/actions';
 import { useHabitsUi } from '@/features/habits/store';
+import { resetSkillService } from '@/features/skills/actions';
+import { useSkillsUi } from '@/features/skills/store';
 import { useCalendarUi } from '@/features/calendar/store';
 import { resetTaskService } from '@/features/tasks/actions';
 import { useTasksUi } from '@/features/tasks/store';
@@ -46,6 +48,17 @@ export async function setupAppEnv(): Promise<AppEnv> {
   resetHabitService();
   useSettingsStore.getState().hydrate(defaultSettings());
   useHabitsUi.setState({ form: null, showArchived: false, logDialog: null });
+  resetSkillService();
+  useSkillsUi.setState({
+    selectedSkillId: null,
+    editMode: false,
+    treeForm: null,
+    skillForm: null,
+    newTreeOpen: false,
+    prerequisiteDialogSkillId: null,
+    taskDialogSkillId: null,
+    pulses: new Map(),
+  });
   useCalendarUi.setState({ anchor: null, quickAdd: null });
   useGoalsUi.setState({ filter: DEFAULT_GOAL_FILTER, form: null, areasOpen: false });
   useCompletionStore.setState({ queue: [] });
@@ -74,6 +87,7 @@ export async function setupAppEnv(): Promise<AppEnv> {
       resetTaskService();
       resetGoalServices();
       resetHabitService();
+      resetSkillService();
     },
   };
 }

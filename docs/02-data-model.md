@@ -181,7 +181,7 @@ The task's XP is split between its skills proportionally to `weight`.
 | max_level | INTEGER DEFAULT 10 | |
 | tier | INTEGER DEFAULT 0 | depth hint for layout |
 | pos_x, pos_y | REAL NULL | manual position override; NULL = auto layout |
-| resources | JSON | `[{title, url?, kind:'book'|'course'|'video'|'article'|'other', done:bool}]` |
+| resources | JSON | `[{id?, title, url?, kind:'book'|'course'|'video'|'article'|'other', done:bool}]` — `id` is assigned on first save and ties a ticked resource's XP to it |
 | mastery_criteria | TEXT NULL | human-readable "definition of done" |
 | note_path | TEXT NULL | |
 | source, proposal_id | | |

@@ -4,6 +4,7 @@
  */
 import type { LevelCurve } from '@/domain/gamification/levels';
 import type { XpRules } from '@/domain/gamification/xp';
+import type { SkillCurve } from '@/domain/skills/levels';
 import type { Settings } from '@/domain/settings/schema';
 
 export function xpRulesFromSettings(settings: Settings): XpRules {
@@ -18,4 +19,8 @@ export function xpRulesFromSettings(settings: Settings): XpRules {
 
 export function levelCurveFromSettings(settings: Settings): LevelCurve {
   return settings['xp.level_curve'];
+}
+
+export function skillCurveFromSettings(settings: Settings): SkillCurve {
+  return settings['xp.skill_curve'];
 }

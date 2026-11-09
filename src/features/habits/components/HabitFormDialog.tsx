@@ -20,6 +20,7 @@ import { useFormatters } from '@/ui/useFormatters';
 import { useLinkableGoals } from '../../goals/hooks';
 import { GOAL_ICON_NAMES } from '../../goals/icons';
 import { useSetting } from '../../settings/hooks';
+import { useSkillEntries } from '../../skills/hooks';
 import { DateField } from '../../tasks/components/TaskFields';
 import { useToday } from '../../tasks/useToday';
 import { habitActions } from '../actions';
@@ -113,6 +114,8 @@ function HabitForm({
   const navigate = useNavigate();
   const today = useToday();
   const goals = useLinkableGoals();
+  const skillEntries = useSkillEntries();
+  const strictLocks = useSetting('skills.strict_locks');
   const difficultyBase = useSetting('xp.difficulty_base');
   const weekStart = useSetting('general.week_start');
 
@@ -132,6 +135,7 @@ function HabitForm({
   const [everyN, setEveryN] = useState(initial?.type === 'every_n_days' ? initial.n : 2);
   const [difficulty, setDifficulty] = useState<Difficulty>(habit?.difficulty ?? 'easy');
   const [goalId, setGoalId] = useState<string | null>(habit?.goalId ?? presetGoalId);
+  const [skillId, setSkillId] = useState<string | null>(habit?.skillId ?? null);
   const [reminder, setReminder] = useState(habit?.reminderTime ?? '');
   const [startDate, setStartDate] = useState<LogicalDate>(habit?.startDate ?? today);
   const [description, setDescription] = useState(habit?.description ?? '');
@@ -159,6 +163,7 @@ function HabitForm({
       schedule: scheduleOf(scheduleType, days, perWeek, everyN, startDate),
       difficulty,
       goalId,
+      skillId,
       reminderTime: reminder === '' ? null : reminder,
       color,
       icon,
@@ -370,6 +375,30 @@ function HabitForm({
             ))}
           </NativeSelect>
         </Field>
+        <Field label={t('habits:form.skill')}>
+          <NativeSelect
+            value={skillId ?? ''}
+            onChange={(event) => {
+              setSkillId(event.target.value === '' ? null : event.target.value);
+            }}
+            className="w-full"
+          >
+            <option value="">{t('habits:form.no_skill')}</option>
+            {skillEntries.map((entry) => (
+              <option
+                key={entry.skill.id}
+                value={entry.skill.id}
+                disabled={
+                  strictLocks &&
+                  entry.status.state === 'locked' &&
+                  entry.skill.id !== habit?.skillId
+                }
+              >
+                {`${entry.treeName} · ${entry.skill.name}`}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
         <Field label={t('habits:form.start_date')}>
           <DateField
             label={t('habits:form.start_date')}
@@ -391,7 +420,9 @@ function HabitForm({
           />
         </Field>
       </div>
-      <p className="-mt-2 text-[12px] text-text-faint">{t('habits:form.reminder_hint')}</p>
+      <p className="-mt-2 text-[12px] text-text-faint">
+        {t('habits:form.reminder_hint')} {skillId ? t('habits:form.skill_hint') : ''}
+      </p>
 
       <Field label={t('habits:form.description')}>
         <Textarea

@@ -7,6 +7,7 @@
     "gamification": "XP and levels",
     "goals": "Goals",
     "habits": "Habits",
+    "skills": "Skills",
     "calendar": "Calendar"
   },
   "appearance": {
@@ -155,6 +156,38 @@
     "auto_freeze": {
       "label": "Freeze streaks automatically",
       "description": "When a streak is about to break and you hold a freeze, it is spent by itself as the day closes. Freezes are earned with long streaks."
+    }
+  },
+  "skills": {
+    "strict_locks": {
+      "label": "Strict locks",
+      "description": "Tasks and habits cannot be linked to locked skills. When off, a locked skill banks its XP and it counts as soon as the skill unlocks."
+    },
+    "resource_xp": {
+      "label": "XP for a finished resource",
+      "description": "How much XP the skill (and the profile) gets when you tick a book, course or article as done. 0 means no reward."
+    },
+    "curve": {
+      "label": "Skill level curve",
+      "description": "XP to the next level = base × growth^level. Now: level 1 takes {{first}} XP, level 5 takes {{fifth}} XP.",
+      "base": "Base",
+      "growth": "Growth"
+    },
+    "view": {
+      "label": "Default tree view",
+      "description": "Map or nested list. The switch on the page is remembered too.",
+      "canvas": "Map",
+      "list": "List"
+    },
+    "direction": {
+      "label": "Map direction",
+      "description": "How skills are laid out: from the basics downwards or to the right.",
+      "vertical": "Top to bottom",
+      "horizontal": "Left to right"
+    },
+    "minimap": {
+      "label": "Minimap",
+      "description": "A small overview of the whole map in the corner."
     }
   },
   "calendar": {

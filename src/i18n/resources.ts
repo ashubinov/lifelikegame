@@ -6,6 +6,7 @@ import enHabits from './locales/en/habits.json';
 import enNav from './locales/en/nav.json';
 import enSettings from './locales/en/settings.json';
 import enShell from './locales/en/shell.json';
+import enSkills from './locales/en/skills.json';
 import enTasks from './locales/en/tasks.json';
 import ruCalendar from './locales/ru/calendar.json';
 import ruCommon from './locales/ru/common.json';
@@ -15,6 +16,7 @@ import ruHabits from './locales/ru/habits.json';
 import ruNav from './locales/ru/nav.json';
 import ruSettings from './locales/ru/settings.json';
 import ruShell from './locales/ru/shell.json';
+import ruSkills from './locales/ru/skills.json';
 import ruTasks from './locales/ru/tasks.json';
 
 /** `ru` is the complete locale; `en` mirrors it (a test enforces identical key sets). */
@@ -28,6 +30,7 @@ export const resources = {
     nav: ruNav,
     settings: ruSettings,
     shell: ruShell,
+    skills: ruSkills,
     tasks: ruTasks,
   },
   en: {
@@ -39,6 +42,7 @@ export const resources = {
     nav: enNav,
     settings: enSettings,
     shell: enShell,
+    skills: enSkills,
     tasks: enTasks,
   },
 } as const;
@@ -56,6 +60,7 @@ export const NAMESPACES = [
   'nav',
   'settings',
   'shell',
+  'skills',
   'tasks',
 ] as const;
 export type Namespace = (typeof NAMESPACES)[number];

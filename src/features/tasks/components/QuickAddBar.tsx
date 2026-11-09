@@ -1,7 +1,14 @@
 import { Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { activeMention, goalSlug, matchGoals, resolveGoal } from '@/domain/goals/match';
+import {
+  activeMention,
+  goalSlug,
+  matchGoals,
+  normalizeName,
+  resolveGoal,
+} from '@/domain/goals/match';
+import { matchSkills, resolveSkill, skillSlug } from '@/domain/skills/match';
 import { parseQuickAdd, type QuickAddToken } from '@/domain/parse/quickAdd';
 import { cn } from '@/lib/cn';
 import { useFormatters } from '@/ui/useFormatters';
@@ -9,6 +16,7 @@ import { Chip } from '@/ui/Chip';
 import { Kbd } from '@/ui/Kbd';
 import { useLinkableGoals } from '../../goals/hooks';
 import { useSetting } from '../../settings/hooks';
+import { useSkillEntries } from '../../skills/hooks';
 import { taskActions } from '../actions';
 import { useTasksUi } from '../store';
 import { useToday } from '../useToday';
@@ -56,44 +64,73 @@ export function QuickAddBar({ dateRule, goalId: pinnedGoalId }: QuickAddBarProps
   // Esc closes the goal suggestions until the text changes again.
   const [suggestionsHidden, setSuggestionsHidden] = useState(false);
   const goals = useLinkableGoals();
+  const skillEntries = useSkillEntries();
+  const skills = useMemo(() => skillEntries.map((entry) => entry.skill), [skillEntries]);
   const pinnedGoal = pinnedGoalId ? goals.find((goal) => goal.id === pinnedGoalId) : undefined;
 
   useEffect(() => {
     if (focusTick > 0) inputRef.current?.focus();
   }, [focusTick]);
 
-  // `@goal` is recognised only when it names a real goal; otherwise the word stays in the title.
-  // Skills arrive in M4: `^skill` stays in the title until then.
+  // `@goal` and `^skill` are recognised only when they name a real goal / skill; otherwise the
+  // word stays in the title.
   const parsed = useMemo(() => {
     const context = {
       today,
       weekStart,
-      links: { goals: pinnedGoalId === undefined, skills: false },
+      links: { goals: pinnedGoalId === undefined, skills: true },
     };
-    const first = parseQuickAdd(text, { ...context, ignore: ignored });
-    const goalToken = first.tokens.find((token) => token.kind === 'goal');
-    if (goalToken && first.goalQuery !== null && !resolveGoal(first.goalQuery, goals)) {
-      return parseQuickAdd(text, {
-        ...context,
-        ignore: new Set([...ignored, goalToken.raw.toLowerCase()]),
-      });
+    let ignore: ReadonlySet<string> = ignored;
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const result = parseQuickAdd(text, { ...context, ignore });
+      const unknown = result.tokens.find(
+        (token) =>
+          (token.kind === 'goal' && !resolveGoal(String(token.value), goals)) ||
+          (token.kind === 'skill' && !resolveSkill(String(token.value), skills)),
+      );
+      if (!unknown) return result;
+      ignore = new Set([...ignore, unknown.raw.toLowerCase()]);
     }
-    return first;
-  }, [text, today, weekStart, ignored, goals, pinnedGoalId]);
+    return parseQuickAdd(text, { ...context, ignore });
+  }, [text, today, weekStart, ignored, goals, skills, pinnedGoalId]);
 
   const linkedGoal =
     pinnedGoal ?? (parsed.goalQuery === null ? undefined : resolveGoal(parsed.goalQuery, goals));
+  const linkedSkills = useMemo(() => {
+    const found = parsed.skillQueries.flatMap((query) => {
+      const skill = resolveSkill(query, skills);
+      return skill ? [skill] : [];
+    });
+    return [...new Map(found.map((skill) => [skill.id, skill])).values()];
+  }, [parsed.skillQueries, skills]);
 
-  const mention = pinnedGoalId === undefined ? activeMention(text, caret) : null;
-  const suggestions = useMemo(
-    () => (mention ? matchGoals(mention.query, goals, 6).map((match) => match.goal) : []),
-    [mention, goals],
-  );
+  // The word under the caret: `@goal` or `^skill`, with the choices that complete it.
+  const goalMention = pinnedGoalId === undefined ? activeMention(text, caret) : null;
+  const skillMention = goalMention ? null : activeMention(text, caret, '^');
+  const mention = goalMention ?? skillMention;
+  const suggestions = useMemo<{ id: string; title: string; color: string | null }[]>(() => {
+    if (goalMention) {
+      return matchGoals(goalMention.query, goals, 6).map(({ goal }) => ({
+        id: goal.id,
+        title: goal.title,
+        color: goal.color,
+      }));
+    }
+    if (skillMention) {
+      return matchSkills(skillMention.query, skills, 6).map((skill) => ({
+        id: skill.id,
+        title: skill.name,
+        color: skill.color,
+      }));
+    }
+    return [];
+  }, [goalMention, skillMention, goals, skills]);
   const showSuggestions = mention !== null && suggestions.length > 0 && !suggestionsHidden;
 
-  const pickGoal = (goal: { title: string }): void => {
+  const pickSuggestion = (choice: { title: string }): void => {
     if (!mention) return;
-    const inserted = `@${goalSlug(goal.title)} `;
+    const slug = skillMention ? skillSlug(choice.title) : goalSlug(choice.title);
+    const inserted = `${skillMention ? '^' : '@'}${slug} `;
     const next = text.slice(0, mention.start) + inserted + text.slice(mention.end).trimStart();
     const position = mention.start + inserted.length;
     setText(next);
@@ -124,6 +161,10 @@ export function QuickAddBar({ dateRule, goalId: pinnedGoalId }: QuickAddBarProps
         return `#${String(value)}`;
       case 'goal':
         return linkedGoal ? `@${linkedGoal.title}` : token.raw;
+      case 'skill': {
+        const skill = resolveSkill(String(token.value), skills);
+        return skill ? `^${skill.name}` : token.raw;
+      }
       default:
         return token.raw;
     }
@@ -136,7 +177,11 @@ export function QuickAddBar({ dateRule, goalId: pinnedGoalId }: QuickAddBarProps
     const useDefault = dateRule === 'setting' && defaultDateSetting === 'today';
     const created = await taskActions.createFromQuickAdd(
       parsed,
-      { defaultDate: useDefault ? today : null, goalId: linkedGoal?.id ?? null },
+      {
+        defaultDate: useDefault ? today : null,
+        goalId: linkedGoal?.id ?? null,
+        skills: linkedSkills.map((skill) => ({ skillId: skill.id })),
+      },
       today,
     );
     if (!created) return;
@@ -155,10 +200,14 @@ export function QuickAddBar({ dateRule, goalId: pinnedGoalId }: QuickAddBarProps
         return;
       }
       if (event.key === 'Enter' || event.key === 'Tab') {
-        const goal = suggestions[Math.min(highlight, suggestions.length - 1)];
-        if (goal) {
+        const choice = suggestions[Math.min(highlight, suggestions.length - 1)];
+        // A name typed out in full needs no completing: Enter then adds the task.
+        const complete =
+          event.key === 'Enter' &&
+          normalizeName(mention.query) === normalizeName(choice?.title ?? '');
+        if (choice && !complete) {
           event.preventDefault();
-          pickGoal(goal);
+          pickSuggestion(choice);
           return;
         }
       }
@@ -210,7 +259,7 @@ export function QuickAddBar({ dateRule, goalId: pinnedGoalId }: QuickAddBarProps
           }}
           role="combobox"
           aria-expanded={showSuggestions}
-          aria-controls={showSuggestions ? 'goal-suggestions' : undefined}
+          aria-controls={showSuggestions ? 'mention-suggestions' : undefined}
           aria-autocomplete="list"
           aria-label={t('quick_add.label')}
           placeholder={t('quick_add.placeholder')}
@@ -232,20 +281,22 @@ export function QuickAddBar({ dateRule, goalId: pinnedGoalId }: QuickAddBarProps
 
       {showSuggestions ? (
         <ul
-          id="goal-suggestions"
+          id="mention-suggestions"
           role="listbox"
-          aria-label={t('quick_add.goal_suggestions')}
+          aria-label={t(
+            skillMention ? 'quick_add.skill_suggestions' : 'quick_add.goal_suggestions',
+          )}
           className="absolute top-12 right-0 left-0 z-20 overflow-hidden rounded-lg border border-border bg-bg-overlay p-1 shadow-lg"
         >
-          {suggestions.map((goal, index) => (
+          {suggestions.map((choice, index) => (
             <li
-              key={goal.id}
+              key={choice.id}
               role="option"
               aria-selected={index === highlight}
-              // Keep the input focused: a click picks the goal without blurring the field.
+              // Keep the input focused: a click picks the suggestion without blurring the field.
               onMouseDown={(event) => {
                 event.preventDefault();
-                pickGoal(goal);
+                pickSuggestion(choice);
               }}
               onMouseEnter={() => {
                 setHighlight(index);
@@ -258,9 +309,9 @@ export function QuickAddBar({ dateRule, goalId: pinnedGoalId }: QuickAddBarProps
               <span
                 aria-hidden="true"
                 className="size-2 shrink-0 rounded-full bg-accent"
-                style={goal.color ? { backgroundColor: goal.color } : undefined}
+                style={choice.color ? { backgroundColor: choice.color } : undefined}
               />
-              <span className="truncate">{goal.title}</span>
+              <span className="truncate">{choice.title}</span>
             </li>
           ))}
         </ul>

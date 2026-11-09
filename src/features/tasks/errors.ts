@@ -3,6 +3,7 @@ import { logger } from '@/services/logger';
 import { toast } from '@/ui/toast/toastStore';
 import { GoalError } from '../goals/service';
 import { HabitError } from '../habits/service';
+import { SkillError } from '../skills/errors';
 import { RecurrenceError } from './recurrenceService';
 import { TaskError, type TaskErrorCode } from './service';
 
@@ -42,6 +43,11 @@ export function reportActionError(error: unknown): void {
   if (error instanceof HabitError) {
     logger.warn('habit action rejected', { code: error.code });
     toast.error(t(`habits:errors.${error.code}`));
+    return;
+  }
+  if (error instanceof SkillError) {
+    logger.warn('skill action rejected', { code: error.code });
+    toast.error(t(`skills:errors.${error.code}`));
     return;
   }
   if (error instanceof RecurrenceError) {

@@ -36,7 +36,15 @@ import type { DomainEventMap, EventBus } from '@/services/bus';
 import type { UndoStack } from '@/services/undo';
 import { announceAward, announceRevert, awardProfileXp } from '../gamification/award';
 import { xpRulesFromSettings } from '../gamification/rules';
+import {
+  announceSkillAward,
+  awardSkillShares,
+  mergeSkillAwards,
+  NO_SKILL_AWARD,
+  type SkillAwardResult,
+} from '../gamification/skillAward';
 import { loadActiveDays } from '../gamification/streakData';
+import { assertSkillsLinkable } from '../skills/links';
 
 export type HabitErrorCode =
   | 'not_found'
@@ -95,6 +103,8 @@ export interface LogOutcome {
   xpReverted: number;
   levelUp: LevelUp | null;
   totalXp: number;
+  /** The share of this log's XP that went to the habit's skill. */
+  skillAward: SkillAwardResult;
 }
 
 type HabitColumns = Parameters<TxRepositories['habits']['update']>[1];
@@ -126,6 +136,7 @@ export function createHabitService(deps: HabitServiceDeps) {
     const kind = valid.kind ?? 'boolean';
     const habit = await repos.inTx(async (r) => {
       if (valid.goalId) await requireGoal(r, valid.goalId);
+      if (valid.skillId) await assertSkillsLinkable(r, getSettings(), [valid.skillId]);
       const sortOrder = orderAfter(await r.habits.maxSortOrder());
       const id = await r.habits.insert({
         title: valid.title,
@@ -208,6 +219,9 @@ export function createHabitService(deps: HabitServiceDeps) {
         }
       }
       if (typeof forward.goalId === 'string') await requireGoal(r, forward.goalId);
+      if (typeof forward.skillId === 'string') {
+        await assertSkillsLinkable(r, getSettings(), [forward.skillId]);
+      }
 
       // A boolean habit always has a target of 1.
       const kind = (forward.kind as Habit['kind'] | undefined) ?? current.kind;
@@ -412,6 +426,7 @@ export function createHabitService(deps: HabitServiceDeps) {
         xpReverted: 0,
         levelUp: null,
         totalXp: await r.xp.totalProfileXp(),
+        skillAward: NO_SKILL_AWARD,
       };
     }
     const xpReverted = await r.xp.revertBySource('habit_log', previous.id);
@@ -427,6 +442,7 @@ export function createHabitService(deps: HabitServiceDeps) {
       xpReverted,
       levelUp: null,
       totalXp: await r.xp.totalProfileXp(),
+      skillAward: NO_SKILL_AWARD,
     };
   }
 
@@ -471,6 +487,7 @@ export function createHabitService(deps: HabitServiceDeps) {
         xpReverted: 0,
         levelUp: null,
         totalXp: await r.xp.totalProfileXp(),
+        skillAward: NO_SKILL_AWARD,
       };
     }
 
@@ -503,6 +520,9 @@ export function createHabitService(deps: HabitServiceDeps) {
     let milestone: number | null = null;
     let levelUp: LevelUp | null = null;
     let totalXp: number;
+    let skillAward: SkillAwardResult = NO_SKILL_AWARD;
+    // The habit's skill gets its share of everything the log earns.
+    const links = habit.skillId ? [{ skillId: habit.skillId, weight: 1 }] : [];
 
     if (status === 'done' || status === 'partial') {
       const days = await loadActiveDays(r, settings);
@@ -529,6 +549,15 @@ export function createHabitService(deps: HabitServiceDeps) {
       xp = main.amount;
       totalXp = main.totalXp;
       levelUp = main.levelUp;
+      skillAward = await awardSkillShares(r, settings, {
+        amount: main.amount,
+        reason: 'habit',
+        sourceType: 'habit_log',
+        sourceId: logId,
+        logicalDate: today,
+        links,
+        meta: { habitId: habit.id, habitDate: date },
+      });
 
       if (completesPeriod(habit, before, after, date, options)) {
         const run = computeHabitStreak(habit, after, { ...options, today: date }).current;
@@ -552,6 +581,18 @@ export function createHabitService(deps: HabitServiceDeps) {
           xp += bonus.amount;
           totalXp = bonus.totalXp;
           levelUp = mergeLevelUps(levelUp, bonus.levelUp);
+          skillAward = mergeSkillAwards(
+            skillAward,
+            await awardSkillShares(r, settings, {
+              amount: bonus.amount,
+              reason: 'streak_bonus',
+              sourceType: 'habit_log',
+              sourceId: logId,
+              logicalDate: today,
+              links,
+              meta: { habitId: habit.id, habitDate: date, streak: run },
+            }),
+          );
         }
       }
 
@@ -576,6 +617,7 @@ export function createHabitService(deps: HabitServiceDeps) {
       xpReverted: xpReverted + bonusReverted,
       levelUp,
       totalXp,
+      skillAward,
     };
   }
 
@@ -616,6 +658,7 @@ export function createHabitService(deps: HabitServiceDeps) {
         { amount: outcome.xp, totalXp: outcome.totalXp, levelUp: outcome.levelUp },
         { reason: 'habit', sourceId: outcome.log.id, logicalDate: today },
       );
+      announceSkillAward(bus, outcome.skillAward, { reason: 'habit', sourceId: outcome.log.id });
     } else if (outcome.changed) {
       bus.emit({
         type: 'habit.log_cleared',

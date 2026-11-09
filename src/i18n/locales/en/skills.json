@@ -1,0 +1,317 @@
+{
+  "state": {
+    "locked": "Locked",
+    "available": "Available",
+    "in_progress": "In progress",
+    "mastered": "Mastered"
+  },
+  "page": {
+    "title": "Skills",
+    "new_tree": "New tree",
+    "empty_title": "No skill trees yet",
+    "empty_hint": "A skill tree is a map of what you are learning, from the basics to the hard parts. Tasks and habits linked to a skill earn it XP.",
+    "stats": "{{mastered}} of {{total}} mastered · {{percent}}%",
+    "next": "Next:",
+    "next_hint": "{{xp}} XP to unlock the next skill"
+  },
+  "toolbar": {
+    "view": "Tree view",
+    "canvas": "Map",
+    "list": "List",
+    "direction_hint": "Map direction: top to bottom or left to right",
+    "to_horizontal": "Lay out left to right",
+    "to_vertical": "Lay out top to bottom",
+    "minimap": "Minimap",
+    "reset_layout": "Reset layout",
+    "edit_hint": "In edit mode skills can be dragged, and prerequisites drawn from the bottom dot of a skill to the top dot of another",
+    "editing": "Editing",
+    "viewing": "Viewing",
+    "add_skill": "Skill"
+  },
+  "trees": {
+    "aria": "Skill trees",
+    "summary": "{{mastered}} of {{total}} mastered · {{percent}}%",
+    "progress": "Progress of the tree “{{name}}”",
+    "menu": "Actions for the tree “{{name}}”",
+    "edit": "Edit",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "delete": "Delete"
+  },
+  "canvas": {
+    "aria": "Skill map “{{name}}”",
+    "minimap": "Map overview",
+    "empty": "This tree has no skills yet. Add the first one with the “Skill” button."
+  },
+  "list": {
+    "aria": "Skills of the tree “{{name}}”",
+    "also_needs": "also needs: {{names}}"
+  },
+  "node": {
+    "aria": "{{name}}: {{state}}, level {{level}} of {{max}}",
+    "ring": "Progress of the skill “{{name}}”",
+    "level": "Lv {{level}}/{{max}}",
+    "banked": "locked · {{xp}} XP banked",
+    "locked_hint": "Needs: {{list}}. XP you earn is kept and counts as soon as the skill unlocks.",
+    "mastered_hint": "Skill mastered"
+  },
+  "edge": {
+    "level": "Lv {{level}}"
+  },
+  "menu": {
+    "add_child": "Add child skill",
+    "add_prerequisite": "Add prerequisite…",
+    "create_task": "Create task for this skill",
+    "edit": "Edit",
+    "open_note": "Open note",
+    "later_notes": "Skill notes arrive with the notes milestone.",
+    "ai_next": "AI: suggest next skills",
+    "later_ai": "The AI agent arrives later.",
+    "delete": "Delete skill"
+  },
+  "new_tree": {
+    "title": "New skill tree",
+    "hint": "Where do we start?",
+    "templates_hint": "A template creates a tree with skills and prerequisites you can change.",
+    "empty": "Empty tree",
+    "empty_hint": "You add the skills and prerequisites yourself.",
+    "template": "From a template",
+    "template_hint": "Programming language, foreign language, fitness, music, drawing, public speaking.",
+    "ai": "AI: build a tree for a goal",
+    "ai_soon": "Arrives with the AI agent.",
+    "template_size_one": "{{count}} skill",
+    "template_size_other": "{{count}} skills",
+    "back": "← Back"
+  },
+  "templates": {
+    "programming": {
+      "name": "Programming language",
+      "description": "From syntax to projects of your own.",
+      "skills": {
+        "syntax": "Syntax",
+        "types": "Data types",
+        "functions": "Functions",
+        "data": "Data structures",
+        "errors": "Error handling",
+        "tooling": "Tooling and builds",
+        "projects": "Own projects"
+      }
+    },
+    "language": {
+      "name": "Foreign language",
+      "description": "Listen, speak, read and write.",
+      "skills": {
+        "basics": "Basics",
+        "pronunciation": "Pronunciation",
+        "vocabulary": "Vocabulary",
+        "grammar": "Grammar",
+        "listening": "Listening",
+        "speaking": "Speaking",
+        "writing": "Writing"
+      }
+    },
+    "fitness": {
+      "name": "Fitness",
+      "description": "Mobility, strength, endurance and routine.",
+      "skills": {
+        "mobility": "Mobility",
+        "habit": "Training routine",
+        "strength": "Strength",
+        "cardio": "Cardio",
+        "nutrition": "Nutrition",
+        "endurance": "Endurance"
+      }
+    },
+    "instrument": {
+      "name": "Musical instrument",
+      "description": "From posture to a repertoire.",
+      "skills": {
+        "basics": "Posture and hands",
+        "notes": "Reading music",
+        "rhythm": "Rhythm",
+        "chords": "Chords",
+        "scales": "Scales",
+        "repertoire": "Repertoire"
+      }
+    },
+    "drawing": {
+      "name": "Drawing",
+      "description": "Line, form, light, colour and composition.",
+      "skills": {
+        "lines": "Lines and strokes",
+        "shapes": "Shapes and volume",
+        "perspective": "Perspective",
+        "light": "Light and shadow",
+        "color": "Colour",
+        "anatomy": "Anatomy",
+        "composition": "Composition"
+      }
+    },
+    "speaking": {
+      "name": "Public speaking",
+      "description": "Structure, voice, body language and the stage.",
+      "skills": {
+        "structure": "Structure",
+        "voice": "Voice and diction",
+        "body": "Body language",
+        "story": "Storytelling",
+        "questions": "Handling questions",
+        "stage": "On stage"
+      }
+    }
+  },
+  "tree_form": {
+    "title_create": "New skill tree",
+    "title_edit": "Edit tree",
+    "name": "Name",
+    "name_placeholder": "For example, “Rust backend”",
+    "icon": "Icon and colour",
+    "color": "Colour",
+    "goal": "Tree goal",
+    "no_goal": "No goal",
+    "description": "Description",
+    "save": "Save",
+    "create": "Create"
+  },
+  "skill_form": {
+    "title_create": "New skill",
+    "title_edit": "Edit skill",
+    "child_of": "Requires the skill “{{name}}” (level 1).",
+    "name": "Name",
+    "name_placeholder": "For example, “Ownership and borrowing”",
+    "icon": "Icon and colour",
+    "color": "Colour",
+    "max_level": "Maximum level",
+    "max_level_hint": "The skill is mastered at this level.",
+    "description": "Description",
+    "criteria": "Mastery criteria",
+    "criteria_placeholder": "How will you know it is mastered?",
+    "save": "Save",
+    "create": "Create"
+  },
+  "prerequisite_dialog": {
+    "title": "Skill prerequisite",
+    "hint": "Which skill must be levelled up to unlock “{{name}}”?",
+    "none": "No suitable skills: all the others are already required, or depend on this skill.",
+    "skill": "Required skill",
+    "level": "Required level",
+    "add": "Add"
+  },
+  "task_dialog": {
+    "title": "Task for a skill",
+    "hint": "The XP for this task also goes to “{{name}}”.",
+    "placeholder": "What to do? For example: “Work through the traits chapter tomorrow 1h”",
+    "create": "Create"
+  },
+  "resources": {
+    "empty": "Books, courses, videos and articles for this skill.",
+    "add_resource": "Add resource",
+    "title_placeholder": "Resource title",
+    "kind": "Resource type",
+    "kind_book": "Book",
+    "kind_course": "Course",
+    "kind_video": "Video",
+    "kind_article": "Article",
+    "kind_other": "Other",
+    "url_placeholder": "Link (optional)",
+    "add": "Add",
+    "cancel": "Cancel",
+    "tick": "Mark as done: {{title}}",
+    "untick": "Unmark: {{title}}",
+    "remove": "Remove the resource “{{title}}”",
+    "copy_link": "Copy link",
+    "copied": "Link copied",
+    "copy_failed": "Could not copy the link",
+    "reward": "Each finished resource gives {{xp}} XP."
+  },
+  "detail": {
+    "aria": "Skill details",
+    "not_found": "Skill not found. It may have been deleted.",
+    "edit": "Edit skill",
+    "close": "Close",
+    "progress": "Progress",
+    "locked_banked": "Locked: {{xp}} XP banked — they count as soon as the skill unlocks.",
+    "mastered": "Skill mastered",
+    "mastered_overflow": "Skill mastered · +{{xp}} XP overflow",
+    "to_next": "{{xp}} XP left to level {{level}}",
+    "xp_bar": "Skill XP towards the next level",
+    "xp_total": "{{xp}} XP in total",
+    "xp_of": "{{into}} of {{need}} on this level",
+    "about": "About",
+    "criteria": "Mastery criteria",
+    "prerequisites": "Requires",
+    "add_prerequisite": "Add",
+    "no_prerequisites": "No prerequisites: available right away.",
+    "met": "Met",
+    "unmet": "Not met",
+    "required": "lv",
+    "required_for": "Required level of “{{name}}”",
+    "remove_prerequisite": "Remove the prerequisite “{{name}}”",
+    "dependents": "Unlocks",
+    "resources": "Resources",
+    "tasks": "Tasks",
+    "create_task": "Task",
+    "no_tasks": "No tasks yet. XP comes from finished tasks linked to the skill.",
+    "task_done": "Done",
+    "task_open": "Open",
+    "habits": "Habits",
+    "no_habits": "No habits. A habit can be linked to a skill in its settings.",
+    "goals": "Goals",
+    "history": "XP over 4 weeks",
+    "history_label": "Skill XP per day over the last four weeks",
+    "no_history": "No XP yet.",
+    "note": "Note",
+    "note_later": "The skill's vault note arrives with the notes milestone.",
+    "delete": "Delete skill"
+  },
+  "picker": {
+    "search": "Find a skill",
+    "list": "Skills",
+    "no_skills": "No skills yet. Create a tree on the Skills page.",
+    "nothing": "Nothing found.",
+    "locked": "locked",
+    "locked_strict": "Strict locks are on: tasks and habits cannot be linked to a locked skill."
+  },
+  "task_editor": {
+    "none": "XP for this task does not go to any skill.",
+    "inherited": "No skills of its own: the XP goes to the parent task's skills.",
+    "add": "Add skill",
+    "weight": "weight",
+    "weight_for": "Weight of “{{name}}”",
+    "remove": "Unlink the skill “{{name}}”"
+  },
+  "goal_tab": {
+    "title": "Goal skills",
+    "add": "Link skill",
+    "empty_title": "No skills linked",
+    "empty_hint": "Link the skills this goal develops to see their level next to the progress.",
+    "remove": "Unlink the skill “{{name}}”"
+  },
+  "palette": {
+    "group": "Skills",
+    "new_tree": "New skill tree",
+    "open": "Skill: {{name}} ({{tree}})"
+  },
+  "effects": {
+    "level_up_single": "“{{name}}” reached level {{level}}",
+    "level_up_multi": "Skills levelled up: {{list}}",
+    "mastered_single": "“{{name}}” mastered",
+    "mastered_multi": "Skills mastered: {{list}}",
+    "unlocked_single": "“{{name}}” unlocked",
+    "unlocked_multi": "Skills unlocked: {{list}}",
+    "skill_deleted": "Skill “{{title}}” deleted",
+    "tree_deleted": "Tree “{{title}}” deleted",
+    "undo": "Undo"
+  },
+  "errors": {
+    "not_found": "Skill not found. It may have been deleted.",
+    "tree_not_found": "Skill tree not found.",
+    "goal_not_found": "Goal not found. It may have been deleted.",
+    "cycle": "Not possible: the prerequisites would form a loop.",
+    "duplicate": "This prerequisite already exists.",
+    "self": "A skill cannot require itself.",
+    "cross_tree": "Prerequisites only connect skills of the same tree.",
+    "skill_locked": "The skill is locked. Unlock it first, or turn strict locks off in settings.",
+    "invalid_resource": "Resource not found."
+  }
+}

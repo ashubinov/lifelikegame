@@ -10,6 +10,7 @@ import { SegmentedControl } from '@/ui/SegmentedControl';
 import { useFormatters } from '@/ui/useFormatters';
 import { useProgress } from '../../gamification/hooks';
 import { GoalPicker } from '../../goals/components/GoalPicker';
+import { TaskSkillsEditor } from '../../skills/components/TaskSkillsEditor';
 import { previewTaskXp } from '../../gamification/progress';
 import { rememberXpOrigin } from '../../gamification/xpOrigin';
 import { useSettingsStore } from '../../settings/store';
@@ -137,6 +138,10 @@ export function TaskDetail({ taskId }: { taskId: string }): ReactElement {
           <GoalPicker task={node} />
         </Section>
       ) : null}
+
+      <Section title={t('detail.skills')}>
+        <TaskSkillsEditor taskId={node.id} inherited={node.parentTaskId !== null} />
+      </Section>
 
       <Section title={t('detail.description')}>
         <DescriptionField node={node} />

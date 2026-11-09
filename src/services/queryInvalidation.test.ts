@@ -5,13 +5,19 @@ import {
   installQueryInvalidation,
   PROGRESS_ROOT,
   rootsFor,
+  SKILLS_ROOT,
   TASKS_ROOT,
 } from './queryInvalidation';
 
 describe('rootsFor', () => {
   it('a task change makes goal progress stale too (it is derived from tasks)', () => {
-    expect(rootsFor('task.created')).toEqual([TASKS_ROOT, GOALS_ROOT]);
-    expect(rootsFor('task.completed')).toEqual([TASKS_ROOT, GOALS_ROOT, PROGRESS_ROOT]);
+    expect(rootsFor('task.created')).toEqual([TASKS_ROOT, GOALS_ROOT, SKILLS_ROOT]);
+    expect(rootsFor('task.completed')).toEqual([
+      TASKS_ROOT,
+      GOALS_ROOT,
+      PROGRESS_ROOT,
+      SKILLS_ROOT,
+    ]);
     expect(rootsFor('task.uncompleted')).toContain(GOALS_ROOT);
   });
 
@@ -29,8 +35,20 @@ describe('rootsFor', () => {
       'milestone.deleted',
       'milestone.restored',
     ] as const) {
-      expect(rootsFor(type)).toEqual([GOALS_ROOT, TASKS_ROOT]);
+      expect(rootsFor(type)).toEqual([GOALS_ROOT, TASKS_ROOT, SKILLS_ROOT]);
     }
+  });
+
+  it('skill XP follows the ledger: completing, logging and XP events refresh the skills', () => {
+    for (const type of ['task.completed', 'habit.logged', 'xp.gained', 'xp.reverted'] as const) {
+      expect(rootsFor(type)).toContain(SKILLS_ROOT);
+    }
+    expect(rootsFor('skills.changed')).toEqual([SKILLS_ROOT]);
+    expect(rootsFor('skill.level_up')).toEqual([SKILLS_ROOT]);
+    // Links show up on task sheets, habit forms and goal pages as well.
+    expect(rootsFor('skill.links_changed')).toEqual(
+      expect.arrayContaining([SKILLS_ROOT, TASKS_ROOT, 'habits', GOALS_ROOT]),
+    );
   });
 
   it('ignores events that change no query data', () => {
@@ -67,6 +85,6 @@ describe('installQueryInvalidation', () => {
     const roots = invalidateQueries.mock.calls.map(
       ([filter]) => (filter as { queryKey: string[] }).queryKey[0],
     );
-    expect(roots.sort()).toEqual([GOALS_ROOT, PROGRESS_ROOT].sort());
+    expect(roots.sort()).toEqual([GOALS_ROOT, PROGRESS_ROOT, SKILLS_ROOT].sort());
   });
 });

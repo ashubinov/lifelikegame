@@ -28,6 +28,16 @@ A toggle in the toolbar switches to a nested list with progress bars (useful for
 ## Domain functions (`src/domain/skills/`)
 `skillLevelFromXp`, `skillState(skill, levels, edges)`, `unmetPrerequisites`, `wouldCreateCycle(edges, from, to)`, `treeProgress`, `nextRecommendedSkills(tree)` (available or in-progress skills whose dependents unlock soonest, used by the dashboard widget and the AI context).
 
+## Implementation notes (M4)
+
+- **Code.** Domain in `src/domain/skills/` (`levels`, `state`, `graph`, `layout`, `match`, `changes`, `templates`, `types`); repository `src/db/repositories/skillsRepo.ts`; service `src/features/skills/service.ts`; screens in `src/features/skills/components/`.
+- **Page.** Trees list (menu: edit, up/down, delete) · canvas or nested list · detail column. Toolbar: map/list, direction, minimap, reset layout, view/edit mode, "+ Skill". A "Next:" strip shows `nextRecommendedSkills`. New tree: empty / one of 6 templates / AI (disabled).
+- **Canvas.** React Flow + elkjs; nodes are not draggable or linkable in view mode. Right-click menu: add child, add prerequisite, create task, edit, open note (disabled), AI (disabled), delete. Double-click edits. A node pulses once after a level-up or unlock.
+- **Detail column.** Progress ("до 4 ур. осталось 37 XP", banked XP, overflow), description and mastery criteria, prerequisites (editable required level, remove) and dependents, resources checklist (ticking pays `skills.resource_xp`), linked tasks and habits, linked goals, 4-week XP chart, "Task" button. The vault note arrives with M6.
+- **Linking.** Task sheet → "Навыки" (chips, weights when there are several); habit form → skill; goal page → "Навыки" tab; quick-add `^skill`. Strict locks block new links to locked skills.
+- **XP.** See `docs/04-gamification.md` "Implementation notes (M4)".
+- **Notifications.** Level-up, mastery and unlock are announced by one calm toast per kind (events `skill.level_up|mastered|unlocked`, batched per action); "Отменить" toast after deleting a skill or tree.
+
 ## Acceptance criteria
 - [ ] Create, edit, and delete trees, skills, and edges. Cycles are rejected.
 - [ ] Auto layout is readable for 60 nodes. Manual positions persist.

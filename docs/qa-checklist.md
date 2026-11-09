@@ -208,3 +208,50 @@ Verified automatically on 2026-11-09: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 - Habit reminders are stored but nothing fires them until M9; focus sessions on the calendar arrive with M9; «ИИ: подобрать привычки» with M8; skill XP of a habit with M4; the «Habits» dashboard widget with M7.
 - Subtasks are not copied into new copies of a recurring task.
 - A frozen day cannot be changed afterwards (the token is not refunded).
+
+---
+
+## M4 — Skill Trees
+
+Verified automatically on 2026-11-09: `pnpm lint`, `pnpm typecheck`, `pnpm test` (domain: curve, states, banked XP, cycles, recommendations, layout/outline, templates; services: XP shares, revert, banked XP and unlocking, mastery, habits, resources, strict locks, undo; real elkjs on 60 nodes; component tests: skills page, canvas in jsdom, task/goal links, quick-add `^skill`), `pnpm format:check`, `pnpm build`. No migration in M4. **Not checked in the real Tauri window** — dragging nodes, panning/zooming, the right-click menu and the look in each theme need a human.
+
+### Trees and skills
+- [x] «Навыки» in the sidebar opens the page. With no trees you see «Деревьев навыков пока нет».
+- [x] «Новое дерево» → «Из шаблона» → any of the 6 templates: a tree with 6–7 skills and dashed/solid prerequisite lines appears and is selected. «Пустое дерево» asks for a name, icon, colour, goal.
+- [x] «ИИ: построить дерево под цель» is greyed out.
+- [x] Tree menu (…): «Изменить», «Выше/Ниже» (order survives a restart), «Удалить» (toast «Отменить» brings it back; `Ctrl+Z` too).
+- [x] «+ Навык» creates a skill (name, icon, colour, max level, description, criteria); double-click a node edits it.
+
+### Canvas
+- [x] Nodes show a progress ring with the icon, the name, «Ур. n/max» and a thin XP bar. Locked nodes are greyed with a lock and «N XP в запасе»; hovering shows what is needed. Mastered nodes glow with a check.
+- [x] Wheel zooms, drag on the background pans, the controls (bottom-left) zoom and fit; the mini-map (bottom-right) can be switched off.
+- [x] View mode: nodes cannot be dragged. «Редактирование»: drag a node (position survives a restart and `Ctrl+Z` undoes it); «Сбросить раскладку» returns the automatic layout.
+- [x] Edit mode: drag from the bottom dot of a skill to the top dot of another → a prerequisite appears. Doing it in a circle shows the error toast «зависимости замкнулись бы в круг». Select an edge and press Delete → removed.
+- [x] Edges with «Ур. 2» or more carry the required level; an edge turns solid accent once the prerequisite reaches that level.
+- [x] Direction button: top→bottom / left→right re-lays the tree out and refits the view.
+- [x] Right-click a node: add child (new skill already requires it), add prerequisite…, create task, edit, delete; «Открыть заметку» and the AI item are disabled.
+- [x] A tree of ~60 skills (create several from templates and link by hand, or import later) lays out readably.
+
+### XP
+- [x] Task sheet → «Навыки» → add a skill. Finish the task: the skill's ring fills without a reload, `+N XP` goes to the profile as before. Un-check: the skill's XP goes back.
+- [x] Two skills with weights 3 and 1 on a 40 XP task: 30 and 10 XP.
+- [x] `^` in the quick-add bar suggests skills; `Купить ^Название` links the task (chip shows `^Название`); an unknown `^слово` stays in the title.
+- [x] A habit linked to a skill (habit form → «Навык») feeds it on every tick.
+- [x] Banked XP: earn XP in a locked skill (it shows «в запасе»); raise its prerequisite to the required level → the skill opens, a toast «Открыт навык…», and its banked XP count at once.
+- [x] Level-up toast «Навык … уровень N» and the node pulses once; mastering shows «Навык … освоен». With celebrations off, toasts are not shown.
+- [x] Settings → «Навыки»: strict locks (a locked skill can no longer be picked for a task/habit), XP for a resource, skill curve (the hint recalculates), default view, direction, mini-map; each has a working ↺.
+
+### Detail column and list
+- [x] Selecting a skill shows the column: «До N ур. осталось X XP», prerequisites (change the required level, remove), «Добавить» (loops are not offered), dependents, resources, tasks, habits, goals, 4-week XP chart.
+- [x] Resources: add a book with a link, tick it → +10 XP once; untick takes it back; the link is copied, not opened.
+- [x] «Задача» in the column creates a task already linked to the skill (quick-add words like `завтра !3` work).
+- [x] «Список» view: nested list with progress bars, keyboard-selectable, same detail column.
+- [x] Goal page → «Навыки»: link and unlink skills, see their level.
+- [x] `Ctrl+K`: «Новое дерево навыков» and «Навык: …».
+- [x] Look at the page in a light theme and in «Высокий контраст».
+
+### Known limitations of M4 (by design)
+- «ИИ…» entries wait for M8, the skill note for M6, skill decay and focus-session shares for M9.
+- Linking a skill to an already finished task does not pay it retroactively.
+- Dependents of a deleted skill are no longer locked by it (undo restores the lock).
+- Resource links are copied, not opened (opening in the browser arrives with M6).

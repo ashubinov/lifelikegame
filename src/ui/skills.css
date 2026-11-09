@@ -1,0 +1,88 @@
+/*
+ * React Flow, restyled with design tokens (docs/features/skill-tree.md "Tree canvas"):
+ * quiet dotted background, token-coloured controls and minimap, one soft pulse for a level-up.
+ */
+.lg-skills .react-flow {
+  --xy-background-color: transparent;
+  --xy-background-pattern-dots-color-default: var(--border);
+  --xy-controls-button-background-color-default: var(--bg-elevated);
+  --xy-controls-button-background-color-hover-default: var(--bg-hover);
+  --xy-controls-button-color-default: var(--text-muted);
+  --xy-controls-button-color-hover-default: var(--text);
+  --xy-controls-button-border-color-default: var(--border);
+  --xy-minimap-background-color-default: var(--bg-elevated);
+  --xy-minimap-mask-background-color-default: color-mix(in srgb, var(--bg) 70%, transparent);
+  --xy-minimap-node-background-color-default: var(--border-strong);
+  --xy-attribution-background-color-default: transparent;
+  font-family: inherit;
+}
+
+.lg-skills .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: none;
+}
+
+.lg-skills .react-flow__minimap {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+}
+
+.lg-skills .react-flow__attribution {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.lg-skills .react-flow__attribution a {
+  color: inherit;
+}
+
+.lg-skills .react-flow__handle {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--accent);
+  background: var(--bg-elevated);
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease);
+}
+
+/* Handles are only offered in edit mode. */
+.lg-skills[data-edit='true'] .react-flow__handle {
+  opacity: 1;
+}
+
+.lg-skills[data-edit='false'] .react-flow__handle {
+  pointer-events: none;
+}
+
+.lg-skills .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--accent);
+}
+
+.lg-skills .react-flow__node {
+  cursor: pointer;
+}
+
+.lg-skills[data-edit='true'] .react-flow__node {
+  cursor: grab;
+}
+
+@keyframes skill-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+.skill-pulse {
+  animation: skill-pulse 900ms var(--ease) 1;
+}
+
+html[data-motion='none'] .skill-pulse,
+html[data-motion='reduced'] .skill-pulse {
+  animation: none;
+}

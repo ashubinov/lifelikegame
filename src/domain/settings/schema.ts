@@ -215,6 +215,11 @@ const defs = {
   'streak.auto_freeze': def(z.boolean(), true),
   'skills.strict_locks': def(z.boolean(), false),
   'skills.resource_xp': def(nonNegativeInt, 10),
+  // Skills page (docs/features/skill-tree.md)
+  'skills.view': def(z.enum(['canvas', 'list']), 'canvas'),
+  'skills.direction': def(z.enum(['TB', 'LR']), 'TB'),
+  'skills.show_minimap': def(z.boolean(), true),
+  'skills.selected_tree': def(z.string().min(1).nullable(), null),
 
   // Notes & Obsidian
   'vault.mode': def(z.enum(['builtin', 'obsidian']), 'builtin'),

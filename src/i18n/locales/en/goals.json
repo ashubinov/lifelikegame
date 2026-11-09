@@ -269,8 +269,6 @@
     "metric_empty": "No entries yet — log a value on the Overview tab."
   },
   "soon": {
-    "skills_title": "Goal skills",
-    "skills_hint": "Linking goals to skill trees arrives with the Skill Trees milestone.",
     "habits_title": "Goal habits",
     "habits_hint": "Habits arrive in the next milestone.",
     "notes_title": "Goal notes",

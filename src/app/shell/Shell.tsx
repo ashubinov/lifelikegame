@@ -5,6 +5,7 @@ import { LevelUpOverlay } from '@/features/gamification/components/LevelUpOverla
 import { XpEffects } from '@/features/gamification/components/XpEffects';
 import { GoalCompletedOverlay } from '@/features/goals/components/GoalCompletedOverlay';
 import { GoalEffects } from '@/features/goals/GoalEffects';
+import { SkillEffects } from '@/features/skills/SkillEffects';
 import { taskActions } from '@/features/tasks/actions';
 import { DeleteConfirm } from '@/features/tasks/components/DeleteConfirm';
 import { UiEffects } from '@/features/tasks/components/UiEffects';
@@ -91,7 +92,7 @@ export function Shell(): ReactElement {
   useShellHotkeys();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   // Pages made of a wide grid use the whole width; the rest keep a comfortable reading column.
-  const wide = pathname.startsWith('/calendar');
+  const wide = pathname.startsWith('/calendar') || pathname.startsWith('/skills');
 
   return (
     <div className="flex h-full flex-col bg-bg text-text">
@@ -116,6 +117,7 @@ export function Shell(): ReactElement {
       <XpEffects />
       <UiEffects />
       <GoalEffects />
+      <SkillEffects />
       <ToastViewport />
     </div>
   );

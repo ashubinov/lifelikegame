@@ -3,6 +3,7 @@
  * docs/features/today-and-tasks.md).
  */
 import { z } from 'zod';
+import { MAX_TASK_SKILLS, skillLinkSchema } from '../skills/types';
 import { isLogicalDate, type LogicalDate } from '../time';
 
 export const DIFFICULTIES = ['trivial', 'easy', 'medium', 'hard', 'epic'] as const;
@@ -118,6 +119,8 @@ export const newTaskSchema = z
     parentTaskId: z.string().nullable(),
     source: z.enum(TASK_SOURCES),
     proposalId: z.string().nullable(),
+    /** Skills the task feeds (docs/04-gamification.md §1.2); `weight` defaults to 1. */
+    skills: z.array(skillLinkSchema).max(MAX_TASK_SKILLS),
   })
   .partial()
   .required({ title: true })

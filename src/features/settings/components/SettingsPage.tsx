@@ -10,6 +10,7 @@ import { GamificationSettings } from './GamificationSettings';
 import { CalendarSettings } from './CalendarSettings';
 import { GoalsSettings } from './GoalsSettings';
 import { HabitsSettings } from './HabitsSettings';
+import { SkillsSettings } from './SkillsSettings';
 import { Section } from './Section';
 import { reportFailure } from './reportFailure';
 import { SettingRow } from './SettingRow';
@@ -124,6 +125,7 @@ export function SettingsPage(): ReactElement {
       <TasksSettings />
       <GoalsSettings />
       <HabitsSettings />
+      <SkillsSettings />
       <CalendarSettings />
       <GamificationSettings />
     </div>

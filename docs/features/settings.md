@@ -45,7 +45,7 @@ The UI is a settings page with a left section list and a search box that filters
 - `xp.difficulty_base` ({trivial:5, easy:10, medium:20, hard:40, epic:80}), `xp.on_time_bonus` (0.10), `xp.streak_bonus_per_day` (0.005), `xp.streak_bonus_cap_days` (30), `xp.anti_farm_enabled` (true)
 - `xp.level_curve` ({base:100, exponent:1.35}), `xp.skill_curve` ({base:50, growth:1.3}), `xp.goal_completion` / `xp.milestone_base` / `xp.review` / `xp.focus_per_5min` / `xp.achievement_by_rarity`
 - `streak.min_actions` (1), `streak.auto_freeze` (true)
-- `skills.strict_locks` (false), `skills.resource_xp` (10)
+- `skills.strict_locks` (false), `skills.resource_xp` (10), `skills.view` (`canvas`), `skills.direction` (`TB`), `skills.show_minimap` (true), `skills.selected_tree` (null — the last opened tree)
 - **Danger zone:** "Recalculate all XP from history" (recomputes derived caches), "Reset progress" (wipes xp_events, level_history, and achievement unlocks after typing a confirmation word; data such as tasks and goals is kept).
 
 ### Notes & Obsidian (see docs/obsidian.md)
