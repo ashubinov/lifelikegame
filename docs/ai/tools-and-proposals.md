@@ -70,3 +70,37 @@ Pending proposals older than 7 days become `expired`. They can still be viewed a
 - [ ] Apply is atomic: a failure in any op rolls back everything.
 - [ ] Revert works and handles modified entities.
 - [ ] Unit tests: a large proposal fixture (goal + 5 milestones + 15 tasks + tree of 12 skills with edges + 6 achievements) applies correctly, the cycle is rejected, and the DSL is validated.
+
+---
+
+## Implementation notes (M8)
+
+Code: schemas and pure logic in `src/domain/ai/operations.ts` (operations, refs, selection, counters) and `validate.ts` (reference / graph / date / DSL checks); tools in `src/services/ai/tools/` (`readTools.ts`, `proposeTools.ts`, `registry.ts`, `toolsets.ts`); applying in `src/services/ai/applyProposal.ts`; the card in `src/features/ai/components/ProposalCard.tsx`.
+
+**Tools.** JSON schemas come from the zod schemas through zod 4's own `z.toJSONSchema` (no extra dependency). Propose tools take **arrays** (`tasks`, `updates`, `habits`, `skills` + `edges`, `achievements`, `milestones`) so one call carries a whole batch, and an optional `proposalTitle` names the proposal. Numbers sent as strings and `null` for "not set" are accepted. The agent sees only the tools of its mode (never more than 20; free chat gets exactly 20):
+
+| mode | read | propose |
+|---|---|---|
+| `chat` | overview, goals, goal, tasks, habits, trees, stats, notes search | all twelve |
+| `goal_interview` | overview, goals, trees, habits, planning settings, stats | goal, milestones, tasks, habit, tree, skills, achievements, memory |
+| `skill_tree_builder` | overview, goals, goal, trees, planning settings | tree, skills, tasks, memory |
+| `achievement_designer` | overview, goals, trees, habits, stats, achievements | achievements |
+| `day_planner` | overview, tasks, goals, habits, planning settings, reviews, stats | update task, cancel task |
+| `goal_analyst` | goal, goals, tasks, habits, trees, stats, planning settings | update task / goal, tasks, habit, cancel |
+| `task_breakdown` | tasks, goal, trees, planning settings | tasks, update task |
+| `weekly_review` | overview, stats, goals, tasks, habits, reviews, planning settings | tasks, update task / goal, habit, cancel |
+| `tip_of_day` | overview, stats | — |
+
+A tool answer is cut at 12 000 characters with a hint to ask for less. `get_reviews` refuses when `ai.share_reviews` is off; `search_notes` returns titles and paths, plus fenced snippets only when `ai.share_notes_content` is on.
+
+**Operations.** The 12 propose tools produce 14 operation kinds: besides the spec's list there is `create_area` (a goal in a life area that does not exist yet brings the area along as its own operation; names match case-insensitively). `tempId` is required for goals, trees and skills (they are referenced) and optional elsewhere. Deviations from the first draft of this document: **a task has no `recurrence`** (repetition is what habits are for; the prompt says so), and the agent can only **cancel** tasks — `set_task_status` accepts nothing but `cancelled`. Icons outside the app's icon sets fall back to a default when applied.
+
+**Validation** (the same function for a tool call, an edit in the card and the re-check before applying; it returns precise English messages such as `milestoneRef $m9 is not defined`): temp ids are unique and defined earlier; a ref has the right kind (a goal where a goal is expected); real ids exist; a task's milestone belongs to its goal; skill prerequisites stay inside one tree and acyclic (existing edges count); dates of new items are not in the past (`dueDate` edits may be); `scheduledTime` needs a date; finished tasks are not edited; achievements parse with the DSL, are not `manual`, and the ids inside the rule follow the same ref rules; a note path is relative, ends in `.md`, has no `..` and no hidden folders; at most 60 operations. A failing call adds nothing to the draft.
+
+**Selection.** In the card every operation has a checkbox. Un-ticking one that others depend on offers to un-tick them too. When a selection is applied: an operation whose **required** ref (milestone → goal, skill → tree, edge → both skills, subtask → parent, an achievement's ids inside its rule) was not applied is skipped; an **optional** ref (a task's goal / milestone / skills, a habit's goal / skill) is dropped and the item is still created without that link.
+
+**Applying.** Before writing, the selected operations are validated again against the data as it is now ("past" means relative to the day the proposal was made). Operations that fail are skipped with the reason. Everything else is written in ONE transaction; any error rolls the lot back and the proposal stays pending. Rows get `source = 'ai'` and `proposal_id`; a goal's area comes from `areaName`; milestones, tasks and habits get default difficulty / order from the settings; a new skill tree layer (`tier`) is computed from its edges. Notes are files: they are written right after the commit through the notes service, each reported as applied or failed. `apply_result` stores the temp-id map, the status per operation, and per created entity a signature (a hash of the fields that matter) and, for updates, the previous values. Status is `applied` when every operation ran, `partially_applied` otherwise. `goal.created`, `task.created`… are emitted after the commit, then `ai.proposal_applied` (counted by the "AI partner" achievement metric).
+
+**Reverting.** "Отменить применение" first shows what would go. Entities whose signature still matches are soft-deleted (a goal's tasks and sub-goals are unlinked like in a normal delete; a created area goes away only if no live goal uses it; a task that was finished loses its XP events together with the task). Entities the user changed since — edited, finished, a habit that was logged, a skill that gained XP, a note edited on disk — are listed and removed only if the person confirms. Updates and cancellations are put back to their previous values; a `memory_update` removes the added facts and restores the removed ones; created notes go to the vault trash. Unlocked achievements keep their XP (unlocks are never reverted).
+
+**Expiry.** At start-up pending proposals older than 7 days become `expired`. They are still shown, and "Попробовать применить снова" validates and applies them like a pending one.

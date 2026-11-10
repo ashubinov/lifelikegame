@@ -1,4 +1,4 @@
-import { CornerLeftUp, Trash2 } from 'lucide-react';
+import { CornerLeftUp, Sparkles, Trash2 } from 'lucide-react';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DIFFICULTIES, type Priority, type TaskNode } from '@/domain/tasks/types';
@@ -8,6 +8,7 @@ import { Chip } from '@/ui/Chip';
 import { TextInput, Textarea } from '@/ui/Input';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { useFormatters } from '@/ui/useFormatters';
+import { aiEntries } from '../../ai/entries';
 import { useProgress } from '../../gamification/hooks';
 import { GoalPicker } from '../../goals/components/GoalPicker';
 import { TaskSkillsEditor } from '../../skills/components/TaskSkillsEditor';
@@ -159,6 +160,17 @@ export function TaskDetail({ taskId }: { taskId: string }): ReactElement {
       {node.parentTaskId === null ? (
         <Section title={t('detail.subtasks')}>
           <SubtasksEditor parentId={node.id} subtasks={node.children} />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="mt-2"
+            onClick={() => {
+              void aiEntries.breakDown(node);
+            }}
+          >
+            <Sparkles size={13} strokeWidth={1.75} aria-hidden="true" />
+            {t('detail.ai_break_down')}
+          </Button>
         </Section>
       ) : (
         <ParentLink parentId={node.parentTaskId} onOpen={openDetail} />

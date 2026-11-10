@@ -39,7 +39,7 @@ describe('GoalsPage', () => {
     expect(screen.getAllByRole('button', { name: 'Новая цель' }).length).toBeGreaterThan(0);
   });
 
-  it('lists goals grouped by area, with sub-goals nested and the AI button disabled for now', async () => {
+  it('lists goals grouped by area, with sub-goals nested and the AI button available', async () => {
     await seedGoals();
     const parent = (await env.repos.goals.listLive()).find((g) => g.title === 'Выучить Rust');
     await getGoalService().createGoal({ title: 'Прочитать Rust Book', parentGoalId: parent?.id });
@@ -53,7 +53,7 @@ describe('GoalsPage', () => {
     const career = within(screen.getByRole('region', { name: 'Карьера' }));
     expect(career.getByRole('link', { name: 'Прочитать Rust Book' })).toBeInTheDocument();
 
-    expect(screen.getByRole('button', { name: 'Новая цель с ИИ' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Новая цель с ИИ' })).toBeEnabled();
   });
 
   it('shows a card per goal on the board, in Active / Paused / Completed columns', async () => {

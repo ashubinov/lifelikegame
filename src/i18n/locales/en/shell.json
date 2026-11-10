@@ -15,9 +15,7 @@
     "expand": "Expand sidebar"
   },
   "right_panel": {
-    "title": "AI Agent",
-    "empty_title": "The AI agent will live here",
-    "empty_hint": "It will help turn goals into plans. It arrives in an upcoming version.",
+    "title": "AI agent",
     "resize": "Resize panel",
     "close": "Close panel"
   },
@@ -34,7 +32,13 @@
     "toggle_right_panel": "Show or hide the AI panel",
     "toggle_sidebar": "Collapse or expand the sidebar",
     "hint_navigate": "Select",
-    "hint_close": "Close"
+    "hint_close": "Close",
+    "group_ai": "AI agent",
+    "ai_ask": "Ask the AI",
+    "ai_goal": "New goal with AI",
+    "ai_plan": "AI: plan my day",
+    "ai_tree": "AI: build a skill tree",
+    "ai_week": "AI: weekly summary"
   },
   "tray": {
     "open": "Open",

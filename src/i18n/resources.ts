@@ -1,4 +1,5 @@
 import enAchievements from './locales/en/achievements.json';
+import enAi from './locales/en/ai.json';
 import enCalendar from './locales/en/calendar.json';
 import enCommon from './locales/en/common.json';
 import enDashboard from './locales/en/dashboard.json';
@@ -14,6 +15,7 @@ import enSkills from './locales/en/skills.json';
 import enStats from './locales/en/stats.json';
 import enTasks from './locales/en/tasks.json';
 import ruAchievements from './locales/ru/achievements.json';
+import ruAi from './locales/ru/ai.json';
 import ruCalendar from './locales/ru/calendar.json';
 import ruCommon from './locales/ru/common.json';
 import ruDashboard from './locales/ru/dashboard.json';
@@ -33,6 +35,7 @@ import ruTasks from './locales/ru/tasks.json';
 export const resources = {
   ru: {
     achievements: ruAchievements,
+    ai: ruAi,
     calendar: ruCalendar,
     common: ruCommon,
     dashboard: ruDashboard,
@@ -50,6 +53,7 @@ export const resources = {
   },
   en: {
     achievements: enAchievements,
+    ai: enAi,
     calendar: enCalendar,
     common: enCommon,
     dashboard: enDashboard,
@@ -73,6 +77,7 @@ export const DEFAULT_LANGUAGE: Language = 'ru';
 
 export const NAMESPACES = [
   'achievements',
+  'ai',
   'calendar',
   'common',
   'dashboard',

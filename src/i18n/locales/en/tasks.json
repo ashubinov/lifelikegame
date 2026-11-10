@@ -18,7 +18,8 @@
     "empty_title": "Nothing planned for today yet",
     "empty_hint": "Add a task in the bar above, for example: “Call mom tomorrow at 7pm !2”.",
     "all_done_title": "All done",
-    "all_done_hint": "A good day. Add another task or take a break."
+    "all_done_hint": "A good day. Add another task or take a break.",
+    "ai_plan": "AI: plan my day"
   },
   "upcoming": {
     "title": "Upcoming",
@@ -146,7 +147,8 @@
     "xp_earned": "Earned {{xp}} XP",
     "difficulty_level": "Difficulty: {{name}}",
     "goal": "Goal: {{title}}",
-    "recurring": "Recurring task"
+    "recurring": "Recurring task",
+    "hint_ai_break_down": "Break down with AI"
   },
   "detail": {
     "title": "Task",
@@ -186,7 +188,8 @@
     "delete": "Delete task",
     "goal": "Goal and milestone",
     "skills": "Skills",
-    "recurrence": "Repeat"
+    "recurrence": "Repeat",
+    "ai_break_down": "AI: break into subtasks"
   },
   "undo": {
     "button": "Undo",

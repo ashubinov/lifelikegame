@@ -65,7 +65,6 @@
   },
   "new": "New achievement",
   "ai_suggest": "AI: suggest achievements",
-  "ai_soon": "Arrives with the AI agent",
   "empty": {
     "none": "No achievements yet.",
     "filtered": "Nothing matches these filters."
@@ -200,11 +199,26 @@
     "comebacks": "Comebacks after a broken streak"
   },
   "ach": {
-    "first_task": { "title": "First step", "description": "Complete your first task." },
-    "tasks_10": { "title": "Warming up", "description": "Complete 10 tasks." },
-    "tasks_100": { "title": "A hundred", "description": "Complete 100 tasks." },
-    "tasks_500": { "title": "Five hundred", "description": "Complete 500 tasks." },
-    "tasks_1000": { "title": "A thousand deeds", "description": "Complete 1000 tasks." },
+    "first_task": {
+      "title": "First step",
+      "description": "Complete your first task."
+    },
+    "tasks_10": {
+      "title": "Warming up",
+      "description": "Complete 10 tasks."
+    },
+    "tasks_100": {
+      "title": "A hundred",
+      "description": "Complete 100 tasks."
+    },
+    "tasks_500": {
+      "title": "Five hundred",
+      "description": "Complete 500 tasks."
+    },
+    "tasks_1000": {
+      "title": "A thousand deeds",
+      "description": "Complete 1000 tasks."
+    },
     "hard_worker": {
       "title": "Hard worker",
       "description": "Complete 50 hard tasks (hard and epic)."
@@ -221,16 +235,34 @@
       "title": "Perfect week",
       "description": "Seven perfect days within one week."
     },
-    "marathon_week": { "title": "Marathon week", "description": "Complete 50 tasks in one week." },
-    "early_bird": { "title": "Early bird", "description": "Complete 20 tasks before 9 a.m." },
+    "marathon_week": {
+      "title": "Marathon week",
+      "description": "Complete 50 tasks in one week."
+    },
+    "early_bird": {
+      "title": "Early bird",
+      "description": "Complete 20 tasks before 9 a.m."
+    },
     "night_owl": {
       "title": "Night owl",
       "description": "Complete 20 tasks late in the evening or at night."
     },
-    "streak_7": { "title": "A week without gaps", "description": "An active-day streak of 7." },
-    "streak_30": { "title": "A month in rhythm", "description": "An active-day streak of 30." },
-    "streak_100": { "title": "A hundred days", "description": "An active-day streak of 100." },
-    "streak_365": { "title": "A whole year", "description": "An active-day streak of 365." },
+    "streak_7": {
+      "title": "A week without gaps",
+      "description": "An active-day streak of 7."
+    },
+    "streak_30": {
+      "title": "A month in rhythm",
+      "description": "An active-day streak of 30."
+    },
+    "streak_100": {
+      "title": "A hundred days",
+      "description": "An active-day streak of 100."
+    },
+    "streak_365": {
+      "title": "A whole year",
+      "description": "An active-day streak of 365."
+    },
     "comeback": {
       "title": "Comeback",
       "description": "Build a 3-day streak after losing a streak of 7 days or more."
@@ -239,34 +271,94 @@
       "title": "First habit",
       "description": "Check in a habit for the first time."
     },
-    "habits_100": { "title": "Getting hooked", "description": "Make 100 habit check-ins." },
-    "habits_500": { "title": "On autopilot", "description": "Make 500 habit check-ins." },
-    "habit_master": { "title": "Habit master", "description": "A single habit streak of 66." },
-    "first_milestone": { "title": "First milestone", "description": "Complete a goal milestone." },
-    "milestones_10": { "title": "Ten milestones", "description": "Complete 10 milestones." },
-    "first_goal": { "title": "Goal reached", "description": "Complete your first goal." },
-    "goals_5": { "title": "Five goals", "description": "Complete 5 goals." },
-    "goal_epic": { "title": "Epic feat", "description": "Complete a goal of size “epic”." },
-    "level_5": { "title": "Level 5", "description": "Reach level 5." },
-    "level_10": { "title": "Level 10", "description": "Reach level 10." },
-    "level_25": { "title": "Level 25", "description": "Reach level 25." },
-    "level_50": { "title": "Level 50", "description": "Reach level 50." },
-    "first_skill_level": { "title": "First growth", "description": "Raise any skill by a level." },
+    "habits_100": {
+      "title": "Getting hooked",
+      "description": "Make 100 habit check-ins."
+    },
+    "habits_500": {
+      "title": "On autopilot",
+      "description": "Make 500 habit check-ins."
+    },
+    "habit_master": {
+      "title": "Habit master",
+      "description": "A single habit streak of 66."
+    },
+    "first_milestone": {
+      "title": "First milestone",
+      "description": "Complete a goal milestone."
+    },
+    "milestones_10": {
+      "title": "Ten milestones",
+      "description": "Complete 10 milestones."
+    },
+    "first_goal": {
+      "title": "Goal reached",
+      "description": "Complete your first goal."
+    },
+    "goals_5": {
+      "title": "Five goals",
+      "description": "Complete 5 goals."
+    },
+    "goal_epic": {
+      "title": "Epic feat",
+      "description": "Complete a goal of size “epic”."
+    },
+    "level_5": {
+      "title": "Level 5",
+      "description": "Reach level 5."
+    },
+    "level_10": {
+      "title": "Level 10",
+      "description": "Reach level 10."
+    },
+    "level_25": {
+      "title": "Level 25",
+      "description": "Reach level 25."
+    },
+    "level_50": {
+      "title": "Level 50",
+      "description": "Reach level 50."
+    },
+    "first_skill_level": {
+      "title": "First growth",
+      "description": "Raise any skill by a level."
+    },
     "skill_master": {
       "title": "Skill master",
       "description": "Master a skill to its maximum level."
     },
-    "tree_complete": { "title": "Tree explored", "description": "Master every skill of one tree." },
-    "writer_10": { "title": "Writer", "description": "Create 10 notes." },
+    "tree_complete": {
+      "title": "Tree explored",
+      "description": "Master every skill of one tree."
+    },
+    "writer_10": {
+      "title": "Writer",
+      "description": "Create 10 notes."
+    },
     "writer_10k_words": {
       "title": "Ten thousand words",
       "description": "Write 10,000 words in notes."
     },
-    "deep_focus": { "title": "Deep focus", "description": "Spend 600 minutes in focus mode." },
-    "reflective": { "title": "Reflective", "description": "Do 4 weekly reviews." },
-    "ai_partner": { "title": "AI partner", "description": "Apply 5 proposals from the AI agent." },
-    "xp_1000": { "title": "A thousand XP", "description": "Earn 1000 XP." },
-    "xp_10000": { "title": "Ten thousand XP", "description": "Earn 10,000 XP." },
+    "deep_focus": {
+      "title": "Deep focus",
+      "description": "Spend 600 minutes in focus mode."
+    },
+    "reflective": {
+      "title": "Reflective",
+      "description": "Do 4 weekly reviews."
+    },
+    "ai_partner": {
+      "title": "AI partner",
+      "description": "Apply 5 proposals from the AI agent."
+    },
+    "xp_1000": {
+      "title": "A thousand XP",
+      "description": "Earn 1000 XP."
+    },
+    "xp_10000": {
+      "title": "Ten thousand XP",
+      "description": "Earn 10,000 XP."
+    },
     "active_days_30": {
       "title": "Thirty active days",
       "description": "Have 30 days on which you got something done."

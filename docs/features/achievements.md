@@ -76,8 +76,8 @@ A form with: title, description, icon picker, rarity, category, XP reward, hidde
 ## Implementation notes (M5)
 - Gallery logic is pure (`domain/achievements/gallery.ts`): tabs (a locked achievement with progress > 0 that is not hidden is "in progress"), filters, sorting (unlocked newest first, then by progress, then by rarity) and the header stats.
 - The editor's criteria builder (`features/achievements/components/CriteriaBuilder.tsx`) lists the user's own goals, skills, trees, habits and milestones, nests AND/OR groups up to the DSL limit, and shows a live preview of the current progress; saving is disabled while a pick is empty.
-- "AI: suggest achievements" is present and disabled until M8. Built-ins cannot be edited or deleted; user achievements are soft-deleted (undoable) and leave the showcase when deleted.
-- Event names reserved for later milestones: `focus.session_ended`, `note.created`, `note.saved`, `review.saved`, `ai.proposal_applied`.
+- "AI: suggest achievements" (M8) starts the achievement designer for all goals, or for one goal / tree from its AI tab; an applied proposal creates `source = 'ai'` achievements. Built-ins cannot be edited or deleted; user achievements are soft-deleted (undoable) and leave the showcase when deleted.
+- Event names reserved for later milestones: `review.saved` (M9). `focus.session_ended` (M7), `note.created` / `note.saved` (M6) and `ai.proposal_applied` (M8) are emitted now.
 
 ## Acceptance criteria
 - [ ] The DSL zod schema rejects invalid criteria. 100% unit-test coverage of the evaluator for every node type.

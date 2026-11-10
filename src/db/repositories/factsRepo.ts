@@ -31,6 +31,14 @@ const focusRow = z.object({
 const noteRow = z.object({ created_at: z.string(), word_count: z.number().nullable() });
 const reviewRow = z.object({ type: z.string(), period_start: z.string() });
 const proposalRow = z.object({ applied_at: z.string() });
+const reviewFullRow = z.object({
+  period_start: z.string(),
+  period_end: z.string(),
+  mood: z.number().nullable(),
+  energy: z.number().nullable(),
+  answers: z.string().nullable(),
+  top3_next: z.string().nullable(),
+});
 
 export type DoneTaskRow = z.infer<typeof doneTaskRow>;
 export type TaskSkillRow = z.infer<typeof taskSkillRow>;
@@ -161,6 +169,16 @@ export function createFactsRepo(db: DbExecutor) {
 
     async reviews(): Promise<ReviewRow[]> {
       return db.select('SELECT type, period_start FROM reviews', [], reviewRow);
+    },
+
+    /** The newest reviews of one type (for the AI `get_reviews` tool). */
+    async recentReviews(type: string, limit: number): Promise<z.infer<typeof reviewFullRow>[]> {
+      return db.select(
+        `SELECT period_start, period_end, mood, energy, answers, top3_next
+           FROM reviews WHERE type = ? ORDER BY period_start DESC LIMIT ?`,
+        [type, limit],
+        reviewFullRow,
+      );
     },
 
     async appliedProposals(): Promise<{ applied_at: string }[]> {

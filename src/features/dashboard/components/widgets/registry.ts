@@ -8,6 +8,7 @@ import {
   NotebookPen,
   Quote,
   Repeat,
+  Sparkles,
   Target,
   Timer,
   Trophy,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { WidgetId } from '@/domain/dashboard/widgets';
+import { AiTipWidget } from './AiTipWidget';
 import { ActiveGoalsSettings, ActiveGoalsWidget } from './ActiveGoalsWidget';
 import { ActivityHeatmapWidget, XpChartSettings, XpChartWidget } from './ChartWidgets';
 import { FocusTimerWidget } from './FocusTimerWidget';
@@ -36,7 +38,7 @@ export interface WidgetDefinition {
   Settings?: ComponentType;
 }
 
-/** Every widget of the library (docs/features/stats-and-dashboard.md). `ai_tip` joins in M8. */
+/** Every widget of the library (docs/features/stats-and-dashboard.md). `ai_tip` arrived with the AI (M8). */
 export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
   level_card: { icon: Trophy, Component: LevelCardWidget },
   streak: { icon: Flame, Component: StreakWidget },
@@ -51,4 +53,5 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
   quick_note: { icon: NotebookPen, Component: QuickNoteWidget },
   focus_timer: { icon: Timer, Component: FocusTimerWidget },
   quote: { icon: Quote, Component: QuoteWidget, Settings: QuoteSettings },
+  ai_tip: { icon: Sparkles, Component: AiTipWidget },
 };

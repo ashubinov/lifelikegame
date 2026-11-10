@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react';
+import { useRouterState } from '@tanstack/react-router';
+import { useEffect, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES, type Language } from '@/i18n';
 import { Button } from '@/ui/Button';
@@ -8,6 +9,7 @@ import { useOnboardingUi } from '../../profile/onboardingStore';
 import { resetSetting } from '../actions';
 import { useSettingBinding } from '../hooks';
 import { chooseTheme } from '../themeActions';
+import { AiSettings } from './AiSettings';
 import { DashboardSettings } from './DashboardSettings';
 import { GamificationSettings } from './GamificationSettings';
 import { CalendarSettings } from './CalendarSettings';
@@ -29,6 +31,18 @@ export function SettingsPage(): ReactElement {
   const tray = useSettingBinding('general.minimize_to_tray');
   const animatedAvatar = useSettingBinding('profile.animated_avatar');
   const rerunOnboarding = useOnboardingUi((state) => state.open);
+  const hash = useRouterState({ select: (state) => state.location.hash });
+
+  // `/settings#ai` (from the AI panel and the onboarding step) scrolls to the AI block.
+  useEffect(() => {
+    if (hash !== 'ai') return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('settings-ai')?.scrollIntoView({ block: 'start' });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [hash]);
 
   const resetAppearance = (): void => {
     Promise.all([resetSetting('appearance.theme_id'), resetSetting('appearance.mode')]).catch(
@@ -168,6 +182,7 @@ export function SettingsPage(): ReactElement {
       <DashboardSettings />
       <NotesSettings />
       <GamificationSettings />
+      <AiSettings />
     </div>
   );
 }

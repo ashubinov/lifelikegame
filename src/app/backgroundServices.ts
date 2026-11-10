@@ -6,6 +6,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { Repositories } from '@/db/instance';
 import { getAchievementEngine } from '@/features/achievements/actions';
+import { getAiRuntime } from '@/features/ai/runtime';
 import { followVaultSettings, startVault, stopVault } from '@/features/notes/runtime';
 import { useSettingsStore } from '@/features/settings/store';
 import { installActivityLog } from '@/services/activityLog';
@@ -49,6 +50,13 @@ export function startBackgroundServices(repos: Repositories, queryClient: QueryC
     })
     .catch((error: unknown) => {
       logger.error('achievement engine failed to start', error);
+    });
+
+  // Proposals nobody decided on for a week are marked expired (they can still be applied).
+  getAiRuntime()
+    .proposals.expireStale()
+    .catch((error: unknown) => {
+      logger.error('expiring AI proposals failed', error);
     });
 
   // The vault (notes index, watcher, mirror notes) opens in the background: the app is usable at

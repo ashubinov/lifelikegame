@@ -123,5 +123,6 @@
       "mood": "Mood",
       "energy": "Energy"
     }
-  }
+  },
+  "weekly_ai": "Weekly AI summary"
 }

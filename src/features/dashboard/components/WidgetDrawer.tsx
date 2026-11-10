@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { WIDGET_IDS, type DashboardBreakpoint, type WidgetId } from '@/domain/dashboard/widgets';
 import { Button } from '@/ui/Button';
 import { IconButton } from '@/ui/IconButton';
+import { useAiConfigured } from '../../ai/hooks';
 import { addDashboardWidget, removeDashboardWidget } from '../layoutActions';
 import { WIDGETS } from './widgets/registry';
 
@@ -20,6 +21,8 @@ interface WidgetDrawerProps {
  */
 export function WidgetDrawer({ breakpoint, present, onClose }: WidgetDrawerProps): ReactElement {
   const { t } = useTranslation('dashboard');
+  // The tip widget needs the AI: it is not offered until a provider exists.
+  const aiConfigured = useAiConfigured();
   return (
     <aside
       aria-label={t('drawer.title')}
@@ -34,7 +37,9 @@ export function WidgetDrawer({ breakpoint, present, onClose }: WidgetDrawerProps
         />
       </header>
       <ul className="min-h-0 flex-1 divide-y divide-border overflow-auto">
-        {WIDGET_IDS.map((id) => {
+        {WIDGET_IDS.filter(
+          (id) => id !== 'ai_tip' || aiConfigured !== false || present.has(id),
+        ).map((id) => {
           const Icon = WIDGETS[id].icon;
           const on = present.has(id);
           return (

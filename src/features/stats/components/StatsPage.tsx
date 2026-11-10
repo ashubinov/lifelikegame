@@ -2,7 +2,10 @@ import { lazy, useCallback, useMemo, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buildShares, SHARE_DIMENSIONS, type ShareDimension } from '@/domain/stats/shares';
 import { buildRadar } from '@/domain/stats/others';
+import { Sparkles } from 'lucide-react';
+import { Button } from '@/ui/Button';
 import { NativeSelect } from '@/ui/Input';
+import { aiEntries } from '../../ai/entries';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { useFormatters } from '@/ui/useFormatters';
 import { EmptyState } from '@/ui/EmptyState';
@@ -277,9 +280,20 @@ export function StatsPage(): ReactElement {
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-[1400px]">
-      <h1 id="page-title" className="mb-4 text-[24px] text-text">
-        {t('title')}
-      </h1>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 id="page-title" className="text-[24px] text-text">
+          {t('title')}
+        </h1>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            void aiEntries.weeklySummary();
+          }}
+        >
+          <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
+          {t('weekly_ai')}
+        </Button>
+      </div>
       {data ? (
         <>
           <RangeBar range={data.range} today={data.today} />

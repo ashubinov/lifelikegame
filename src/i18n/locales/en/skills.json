@@ -66,7 +66,6 @@
     "open_note": "Open note",
     "no_note": "The note appears after the vault is first synced.",
     "ai_next": "AI: suggest next skills",
-    "later_ai": "The AI agent arrives later.",
     "delete": "Delete skill"
   },
   "new_tree": {
@@ -78,10 +77,10 @@
     "template": "From a template",
     "template_hint": "Programming language, foreign language, fitness, music, drawing, public speaking.",
     "ai": "AI: build a tree for a goal",
-    "ai_soon": "Arrives with the AI agent.",
     "template_size_one": "{{count}} skill",
     "template_size_other": "{{count}} skills",
-    "back": "← Back"
+    "back": "← Back",
+    "ai_hint": "The AI builds a tree for what you want to learn"
   },
   "templates": {
     "programming": {

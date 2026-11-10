@@ -76,10 +76,12 @@ The UI is a settings page with a left section list and a search box that filters
 
 ### AI (see docs/ai/)
 - Providers list (add/edit/reorder/enable/test/delete), plus a "Add free provider" wizard with presets.
-- `ai.fallback_enabled` (true), `ai.temperature` (0.4), `ai.max_output_tokens` (2048), `ai.stream` (true)
+- `ai.fallback_enabled` (true), `ai.temperature` (0.4), `ai.max_output_tokens` (4096), `ai.stream` (true)
 - `ai.response_language` (`ru`)
 - **Privacy:** `ai.share_notes_content` (false: send only titles), `ai.share_reviews` (true), `ai.share_bio` (true), `ai.show_context_preview` (true: "Что будет отправлено" expandable before sending)
-- `ai.memory` editor (what the agent knows about you)
+- `ai.memory` editor (what the agent knows about you; stored in `ai_memory`, one fact per line)
+- Internal (no UI): `ai.tip_cache` (`{date, text}` of the tip of the day) and `ai.active_conversation` (the conversation left open)
+- The AI block also shows the providers list (enable, test, edit, reorder, delete), the "Add provider" wizard and the usage table with "reset counters".
 - Usage panel: requests and tokens per provider today and this month, plus current cooldowns.
 
 ### Hotkeys

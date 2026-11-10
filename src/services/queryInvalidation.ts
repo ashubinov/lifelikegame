@@ -19,6 +19,7 @@ export const SKILLS_ROOT = 'skills';
 export const ACHIEVEMENTS_ROOT = 'achievements';
 export const PROFILE_ROOT = 'profile';
 export const NOTES_ROOT = 'notes';
+export const AI_ROOT = 'ai';
 
 /** Which query roots an event makes stale. */
 export function rootsFor(type: DomainEvent['type']): readonly string[] {
@@ -99,6 +100,21 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
     case 'note.deleted':
       // Backlinks, search, the graph and an entity's mentions all come from the index.
       return [NOTES_ROOT];
+    case 'ai.changed':
+      return [AI_ROOT];
+    case 'ai.proposal_applied':
+    case 'ai.proposal_reverted':
+      // A proposal can touch almost everything the app shows.
+      return [
+        AI_ROOT,
+        TASKS_ROOT,
+        GOALS_ROOT,
+        HABITS_ROOT,
+        SKILLS_ROOT,
+        ACHIEVEMENTS_ROOT,
+        PROGRESS_ROOT,
+        NOTES_ROOT,
+      ];
     default:
       return [];
   }

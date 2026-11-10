@@ -193,6 +193,13 @@ export interface DomainEventMap {
   /** The first time the user edits app-owned frontmatter of a mirror note outside the app. */
   'mirror.notice': { path: string };
 
+  // AI (M8)
+  /** Providers, conversations, messages, proposals or the memory changed. */
+  'ai.changed': object;
+  /** A proposal was applied (all or part of it); `created` counts the things it made. */
+  'ai.proposal_applied': { proposalId: string; created: number };
+  'ai.proposal_reverted': { proposalId: string };
+
   // XP & progress
   'xp.gained': {
     amount: number;

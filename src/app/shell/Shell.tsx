@@ -3,6 +3,7 @@ import { useEffect, type ReactElement } from 'react';
 import { cn } from '@/lib/cn';
 import { LevelUpOverlay } from '@/features/gamification/components/LevelUpOverlay';
 import { AchievementEffects } from '@/features/achievements/AchievementEffects';
+import { AskAiDialog } from '@/features/ai/components/AskAiDialog';
 import { OnboardingWizard } from '@/features/profile/components/OnboardingWizard';
 import { FocusEffects } from '@/features/focus/FocusEffects';
 import { XpEffects } from '@/features/gamification/components/XpEffects';
@@ -111,7 +112,8 @@ export function Shell(): ReactElement {
     pathname.startsWith('/calendar') ||
     pathname.startsWith('/skills') ||
     pathname.startsWith('/notes') ||
-    pathname.startsWith('/graph');
+    pathname.startsWith('/graph') ||
+    pathname.startsWith('/ai');
 
   return (
     <div className="flex h-full flex-col bg-bg text-text">
@@ -130,6 +132,7 @@ export function Shell(): ReactElement {
         <RightPanel />
       </div>
       <CommandPalette />
+      <AskAiDialog />
       <DeleteConfirm />
       <LevelUpOverlay />
       <GoalCompletedOverlay />

@@ -23,7 +23,7 @@ import { PaceBadge } from './PaceBadge';
 import { GoalHabitsTab } from '../../habits/components/GoalHabitsTab';
 import { GoalSkillsTab } from '../../skills/components/GoalSkillsTab';
 import { EntityNotes } from '@/features/notes/components/EntityNotes';
-import { SoonTab } from './SoonTab';
+import { GoalAiTab } from '../../ai/components/GoalAiTab';
 import { StatsTab } from './StatsTab';
 
 const TABS = [
@@ -147,7 +147,7 @@ function TabPanel({ tab, view }: { tab: TabId; view: GoalView }): ReactElement {
         />
       );
     case 'ai':
-      return <SoonTab kind={tab} />;
+      return <GoalAiTab goal={view.goal} />;
   }
 }
 

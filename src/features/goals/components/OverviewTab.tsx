@@ -10,9 +10,9 @@ import { PRIORITIES, type Priority } from '@/domain/tasks/types';
 import type { LogicalDate } from '@/domain/time';
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
+import { aiEntries } from '../../ai/entries';
 import { NativeSelect } from '@/ui/Input';
 import { SegmentedControl } from '@/ui/SegmentedControl';
-import { Tooltip } from '@/ui/Tooltip';
 import { useSetting } from '../../settings/hooks';
 import { DateField } from '../../tasks/components/TaskFields';
 import { goalActions } from '../actions';
@@ -255,14 +255,16 @@ export function OverviewTab({ view, today }: OverviewTabProps): ReactElement {
                 : t('goals:card.days_overdue', { count: -pace.daysLeft })}
             </p>
             {pace.status === 'behind' ? (
-              <Tooltip content={t('goals:pace.replan_soon')}>
-                <span>
-                  <Button size="sm" variant="secondary" disabled>
-                    <Sparkles size={13} strokeWidth={1.75} aria-hidden="true" />
-                    {t('goals:pace.replan')}
-                  </Button>
-                </span>
-              </Tooltip>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  void aiEntries.analyseGoal(goal, true);
+                }}
+              >
+                <Sparkles size={13} strokeWidth={1.75} aria-hidden="true" />
+                {t('goals:pace.replan')}
+              </Button>
             ) : null}
           </div>
         ) : (

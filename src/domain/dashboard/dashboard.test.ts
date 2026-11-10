@@ -75,7 +75,7 @@ describe('resolveLayout', () => {
   it('drops unknown and duplicate widgets and pulls items back inside the grid', () => {
     const saved = {
       lg: [
-        { i: 'ai_tip', x: 0, y: 0, w: 4, h: 4 },
+        { i: 'weather', x: 0, y: 0, w: 4, h: 4 },
         { i: 'streak', x: 11, y: 0, w: 6, h: 1 },
         { i: 'streak', x: 0, y: 9, w: 3, h: 3 },
       ],

@@ -5,9 +5,9 @@ import { buildForest, filterGoals } from '@/domain/goals/filter';
 import { getLogicalDate } from '@/domain/time';
 import { systemTimeZone } from '@/services/clock';
 import { Button } from '@/ui/Button';
+import { aiEntries } from '../../ai/entries';
 import { EmptyState } from '@/ui/EmptyState';
 import { SegmentedControl } from '@/ui/SegmentedControl';
-import { Tooltip } from '@/ui/Tooltip';
 import { useSetting, useSettingBinding } from '../../settings/hooks';
 import { reportFailure } from '../../settings/components/reportFailure';
 import { useToday } from '../../tasks/useToday';
@@ -128,14 +128,15 @@ export function GoalsPage(): ReactElement {
           <Settings2 size={14} strokeWidth={1.75} aria-hidden="true" />
           {t('page.areas')}
         </Button>
-        <Tooltip content={t('page.new_ai_soon')}>
-          <span>
-            <Button variant="secondary" disabled>
-              <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
-              {t('page.new_ai')}
-            </Button>
-          </span>
-        </Tooltip>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            aiEntries.newGoal();
+          }}
+        >
+          <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
+          {t('page.new_ai')}
+        </Button>
         <Button
           variant="primary"
           onClick={() => {

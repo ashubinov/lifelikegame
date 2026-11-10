@@ -161,6 +161,9 @@ export function createDbClient(driver: SqlDriver): DbClient {
             // The original error is the interesting one; a failed rollback usually
             // means the transaction was already aborted by SQLite.
           }
+          // A lock error inside a transaction means a statement reached another pooled connection,
+          // so the ROLLBACK above may have hit the wrong one and left the write lock behind.
+          if (isStuckTransactionError(error)) await clearOrphanedTransactions(driver);
           throw error;
         }
       }),

@@ -38,4 +38,4 @@ What M3 ships and where it differs from the sketch above. Decisions with reasons
 - **Start date.** Migration `0003_habits` adds the nullable column `habits.start_date`; rows without it start on the day they were created.
 - **Detail page.** Tiles (current / best streak, 30-day rate, total, freezes), a year heatmap (ECharts calendar), completion by weekday (bar), the value chart (count / duration only, the target as a dashed line), the log with an inline note per entry, and a «Отметить день» dialog (any day in the window, an amount, a note, skip, clear). ECharts is imported module by module and the charts are loaded lazily.
 - **Reminders.** `reminder_time` is stored and editable; the scheduler that fires it arrives with M9 (notifications).
-- **Not in M3.** «ИИ: подобрать привычки» (disabled, M8), skill XP shares of a habit (M4), the dashboard «Habits» widget (M7).
+- **Not in M3.** «ИИ: подобрать привычки» is live since M8 (a chat that may propose habits); skill XP shares of a habit (M4), the dashboard «Habits» widget (M7).

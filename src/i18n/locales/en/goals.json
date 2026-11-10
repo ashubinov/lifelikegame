@@ -3,7 +3,6 @@
     "title": "Goals",
     "new": "New goal",
     "new_ai": "New goal with AI",
-    "new_ai_soon": "The AI agent arrives in a later milestone",
     "areas": "Life areas",
     "empty_title": "No goals yet",
     "empty_hint": "A goal is something you are heading for: learn a language, run a marathon, build a safety cushion. Break it into milestones and tasks — the app tracks the progress.",
@@ -105,7 +104,6 @@
     "detail": "Progress {{progress}}%, expected by now {{expected}}%",
     "summary": "Done {{progress}}% against an expected {{expected}}%",
     "replan": "Replan with AI",
-    "replan_soon": "Arrives with the AI agent",
     "no_deadline": "Set a deadline to see whether you are on pace.",
     "not_active": "Pace is shown for active goals only."
   },
@@ -267,14 +265,6 @@
     "tasks_weekly": "Tasks per week",
     "metric": "Metric",
     "metric_empty": "No entries yet — log a value on the Overview tab."
-  },
-  "soon": {
-    "habits_title": "Goal habits",
-    "habits_hint": "Habits arrive in the next milestone.",
-    "notes_title": "Goal notes",
-    "notes_hint": "The goal’s mirror note and linked notes arrive with the notes vault.",
-    "ai_title": "Analyse this goal with AI",
-    "ai_hint": "The AI agent will review progress, pace and risks once it is connected."
   },
   "completed": {
     "dialog_label": "Goal completed",

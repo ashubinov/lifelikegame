@@ -50,7 +50,8 @@ describe('OnboardingWizard', () => {
     await screen.findByRole('heading', { name: 'Заметки и Obsidian' });
     await user.keyboard('{Enter}');
     await screen.findByRole('heading', { name: 'ИИ-помощник' });
-    expect(screen.getByText('Доступно позже')).toBeInTheDocument();
+    // The step offers free services with a key field; skipping stays one Enter away.
+    expect(screen.getByLabelText('Ключ API')).toBeInTheDocument();
     await user.keyboard('{Enter}');
     await screen.findByRole('heading', { name: 'Первая цель' });
     await waitFor(() => {

@@ -168,9 +168,7 @@
     },
     "ai": {
       "title": "AI assistant",
-      "body": "Coming later. It will study your goals and propose tasks, skills and achievements, but only you change your data — by applying each proposal.",
-      "available_later": "Available later",
-      "keys": "Keys for free providers are entered only in the app settings, never in a chat."
+      "body": "It analyses your goals and proposes tasks, skills and achievements, but only you change data — by applying each proposal. You need a free key from any service."
     },
     "goal": {
       "title": "First goal",

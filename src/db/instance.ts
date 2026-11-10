@@ -5,6 +5,7 @@
 import type { Clock } from '@/domain/time';
 import { createDbClient, type DbClient, type DbExecutor } from './client';
 import { createAchievementsRepo, type AchievementsRepo } from './repositories/achievementsRepo';
+import { createAiRepo, type AiRepo } from './repositories/aiRepo';
 import { createActivityRepo, type ActivityRepo } from './repositories/activityRepo';
 import { createAreasRepo, type AreasRepo } from './repositories/areasRepo';
 import { createCosmeticsRepo, type CosmeticsRepo } from './repositories/cosmeticsRepo';
@@ -39,6 +40,7 @@ export interface TxRepositories {
   notes: NotesRepo;
   stats: StatsRepo;
   focus: FocusRepo;
+  ai: AiRepo;
 }
 
 export interface Repositories extends TxRepositories {
@@ -68,6 +70,7 @@ function createTxRepositories(executor: DbExecutor, clock: Clock): TxRepositorie
     notes: createNotesRepo(executor, clock),
     stats: createStatsRepo(executor),
     focus: createFocusRepo(executor, clock),
+    ai: createAiRepo(executor, clock),
   };
 }
 

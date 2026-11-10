@@ -61,3 +61,29 @@ In Settings → AI: per provider, today's requests / RPD limit, tokens in/out, l
 - [ ] Unit tests for the router with mocked providers: 429 → fallback, Retry-After respected, daily quota cooldown, all-fail error, capability filtering.
 - [ ] Streaming chat works with Gemini, Groq, OpenRouter, and a local Ollama, verified manually.
 - [ ] Keys are stored only in Windows Credential Manager. Deleting a provider deletes its key.
+
+---
+
+## Implementation notes (M8)
+
+**Waiting.** Only SSE events that carry `data:` count as activity; comment lines (OpenRouter's `: OPENROUTER PROCESSING`) do not. The first event may take up to 60 s after the headers, later gaps up to 45 s, then the attempt ends as `timeout` (one retry, then the next provider). `reasoning` / `reasoning_content` deltas are data events: they keep the attempt alive and are shown only as a character counter in the chat.
+
+Code: pure rules in `src/domain/ai/routing.ts` (candidate selection, cooldowns, `Retry-After` parsing); `src/services/ai/providers/openaiCompatible.ts` (adapter), `sse.ts` (event stream parser), `router.ts`, `presets.ts`, `providersService.ts` (add / edit / test / delete), `secrets.ts` and `http.ts` (the Tauri HTTP plugin's `fetch`, loaded on first use); rows in `ai_providers` / `ai_usage` through `aiRepo`.
+
+**Adapter.**
+- Streaming asks for `stream_options.include_usage`; with `ai.stream` off it makes a plain request and reads the whole answer. Tool-call fragments are joined by index; Gemini sends calls without `index`, so a new `id` opens a new call.
+- Time limits: 60 s to the first byte, 45 s of silence in a stream (`timeout`).
+- Errors become `ProviderError`: 429 → `rate_limited` (the wait comes from `Retry-After`, else from a hint in the message such as "try again in 2m30s"; a message that mentions a daily / per-day limit marks it a daily quota); 401 / 402 / 403 → `auth`; 413 or a 400 that talks about context length → `context_length`; a 400 that talks about safety → `content_filtered`; other 400 / 404 / 422 → `bad_request`; 408 / 504 → `timeout`; 5xx → `server`; a failed `fetch` → `network`; the user's stop → `aborted`. An error object inside a 200 stream is mapped the same way.
+- `listModels` accepts `{data: […]}`, `{models: […]}` or a bare array, strips Gemini's `models/` prefix and reads the context size when the list carries one. GitHub Models keeps its catalog at `https://models.github.ai/catalog/models`.
+- `test()` sends a one-word prompt, measures latency, then repeats it with a trivial tool: a 400 sets `supports_tools = false`.
+- The key is read with `secrets_get` inside the request and dropped afterwards. A provider without `key_ref` (a local server) is called without `Authorization`.
+
+**Router.**
+- Candidates: enabled providers by `priority`, minus those that lack a needed capability (tools / JSON / context size), rest after a rate limit (`cooldown_until`), or have used their local quota (RPM from the last 60 s, RPD since UTC midnight, TPM from the last minute plus the prompt). Every attempt, failed ones too, writes an `ai_usage` row; a provider that reports no usage gets an estimate so the local limits keep working.
+- On `rate_limited` the provider rests (`Retry-After`, a body hint, the next UTC midnight for a daily quota, otherwise 60 s; never more than 24 h) and the next candidate starts the answer again — the router yields an `attempt` event for every start, and a consumer discards what it received. `server` / `timeout` / `network` get one retry on the same provider after 1 s; `auth` / `bad_request` / `context_length` go straight to the next one.
+- When everything fails the router throws `AllProvidersFailedError`: the reason per provider (including the skipped ones) and the earliest time any of them is free again. With `ai.fallback_enabled` off only the first candidate is tried. "Answer through another provider" puts the chosen one first for one message.
+- The settings show a warning badge on a provider whose newest failure is `auth`, `bad_request` or `context_length` and is newer than its last success.
+
+**Presets.** `presets.ts` carries the table above with initial limit guesses (editable in the wizard) and a `chainRank`: a provider added from a preset gets `priority = 10 × rank`, so the recommended chain Gemini → Groq → Cerebras → Mistral → OpenRouter → GitHub emerges by itself; custom providers go to the end. The HTTP plugin sends the webview's origin (`http://tauri.localhost`); Ollama must be started with `OLLAMA_ORIGINS=http://tauri.localhost`, which the wizard says.
+
+**Keys and URLs.** Only HTTPS URLs are accepted, plus plain HTTP for `localhost` and `127.0.0.1` (the hosts of the HTTP scope in `capabilities/default.json`; an IPv6 literal is not accepted). Deleting a provider deletes its key, its usage rows and its cooldown; a provider that could not be saved leaves no orphan key. Keys never appear in the database, settings, logs or error messages (a test dumps every table to prove it).

@@ -1,7 +1,9 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Command } from 'cmdk';
 import {
+  ChartColumn,
   Inbox,
+  ListChecks,
   ListPlus,
   ListTodo,
   PanelLeft,
@@ -10,6 +12,7 @@ import {
   Plus,
   Redo2,
   Repeat,
+  Sparkles,
   Undo2,
   CalendarRange,
   CalendarDays,
@@ -25,6 +28,8 @@ import { resolveSidebarItems } from '@/domain/nav';
 import { parseQuickAdd } from '@/domain/parse/quickAdd';
 import { BUILTIN_THEMES } from '@/domain/theme/builtin';
 import { useGoalViews } from '@/features/goals/hooks';
+import { openAiPanel } from '@/features/ai/actions';
+import { aiEntries } from '@/features/ai/entries';
 import { notesActions } from '@/features/notes/actions';
 import { useNoteDialogs } from '@/features/notes/components/dialogsStore';
 import { useNoteSearch } from '@/features/notes/hooks';
@@ -340,6 +345,59 @@ export function CommandPalette(): ReactElement {
                 [view.tree.name],
               ),
             ),
+          )}
+        </Command.Group>
+
+        <Command.Group heading={t('shell:palette.group_ai')} className={groupClass}>
+          {item(
+            'ai-ask',
+            t('shell:palette.ai_ask'),
+            <Sparkles size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              openAiPanel();
+            },
+            ['ai', 'ии', 'agent', 'агент', 'coach'],
+          )}
+          {item(
+            'ai-goal',
+            t('shell:palette.ai_goal'),
+            <Target size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              aiEntries.newGoal();
+            },
+            ['ai', 'ии', 'goal', 'цель'],
+          )}
+          {item(
+            'ai-plan',
+            t('shell:palette.ai_plan'),
+            <ListChecks size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              void aiEntries.planDay();
+            },
+            ['ai', 'ии', 'plan', 'план', 'день'],
+          )}
+          {item(
+            'ai-tree',
+            t('shell:palette.ai_tree'),
+            <Network size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              aiEntries.buildTree();
+            },
+            ['ai', 'ии', 'skills', 'навыки', 'дерево'],
+          )}
+          {item(
+            'ai-week',
+            t('shell:palette.ai_week'),
+            <ChartColumn size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              void aiEntries.weeklySummary();
+            },
+            ['ai', 'ии', 'week', 'неделя', 'итоги'],
           )}
         </Command.Group>
 

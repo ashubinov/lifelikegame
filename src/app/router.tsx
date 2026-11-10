@@ -8,6 +8,7 @@ import {
 import { NAV_ITEM_IDS, type NavItemId } from '@/domain/nav';
 import { DashboardPage } from '@/features/dashboard/components/DashboardPage';
 import { AchievementsPage } from '@/features/achievements/components/AchievementsPage';
+import { AiPage } from '@/features/ai/components/AiPage';
 import { ProfilePage } from '@/features/profile/components/ProfilePage';
 import { GoalDetailPage } from '@/features/goals/components/GoalDetailPage';
 import { GoalsPage } from '@/features/goals/components/GoalsPage';
@@ -33,6 +34,7 @@ function pageFor(id: NavItemId) {
   if (id === 'habits') return HabitsPage;
   if (id === 'achievements') return AchievementsPage;
   if (id === 'profile') return ProfilePage;
+  if (id === 'ai') return AiPage;
   // FullCalendar is heavy: it is fetched the first time the calendar is opened.
   if (id === 'calendar') {
     return lazyRouteComponent(
@@ -61,7 +63,7 @@ function pageFor(id: NavItemId) {
   return () => <ComingSoonPage id={id} />;
 }
 
-/** One route per main screen. Settings, Dashboard, Today, Goals, Habits, Calendar, Skills, Achievements, Notes, Graph, Stats and Profile are real pages; the rest are placeholders. */
+/** One route per main screen. Settings, Dashboard, Today, Goals, Habits, Calendar, Skills, Achievements, Notes, Graph, Stats, AI and Profile are real pages; the rest are placeholders. */
 const routes: AnyRoute[] = NAV_ITEM_IDS.map((id) =>
   createRoute({ getParentRoute: () => rootRoute, path: NAV_PATHS[id], component: pageFor(id) }),
 );

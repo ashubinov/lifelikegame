@@ -17,10 +17,10 @@ import {
   type Achievement,
 } from '@/domain/achievements/types';
 import { Button } from '@/ui/Button';
+import { aiEntries } from '../../ai/entries';
 import { EmptyState } from '@/ui/EmptyState';
 import { NativeSelect } from '@/ui/Input';
 import { TabBar } from '@/ui/TabBar';
-import { Tooltip } from '@/ui/Tooltip';
 import { useGoalsSnapshot } from '../../goals/hooks';
 import { useProfile } from '../../profile/hooks';
 import { useSkillsSnapshot } from '../../skills/hooks';
@@ -82,14 +82,14 @@ export function AchievementsPage(): ReactElement {
           </p>
         </div>
         <div className="flex gap-2">
-          <Tooltip content={t('ai_soon')}>
-            <span>
-              <Button disabled>
-                <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
-                {t('ai_suggest')}
-              </Button>
-            </span>
-          </Tooltip>
+          <Button
+            onClick={() => {
+              void aiEntries.suggestAchievements();
+            }}
+          >
+            <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
+            {t('ai_suggest')}
+          </Button>
           <Button
             variant="primary"
             onClick={() => {

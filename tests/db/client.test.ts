@@ -252,6 +252,29 @@ describe('recovering from a transaction a reloaded page left open', () => {
     );
   });
 
+  it('sweeps every connection for a leftover write lock after a lock error inside a transaction', async () => {
+    const calls: string[] = [];
+    const driver: SqlDriver = {
+      select: () => Promise.resolve([]),
+      execute: (sql): Promise<ExecuteResult> => {
+        calls.push(sql);
+        return Promise.resolve({ rowsAffected: 0, lastInsertId: null });
+      },
+    };
+    const db = createDbClient(driver);
+    await expect(
+      db.transaction(() => Promise.reject(new Error('(code: 5) database is locked'))),
+    ).rejects.toThrow('database is locked');
+    // The ROLLBACK of the transaction, then one per pooled connection that might hold the lock.
+    expect(calls.filter((sql) => sql === 'ROLLBACK').length).toBeGreaterThan(1);
+
+    calls.length = 0;
+    await expect(
+      db.transaction(() => Promise.reject(new Error('constraint failed'))),
+    ).rejects.toThrow('constraint failed');
+    expect(calls.filter((sql) => sql === 'ROLLBACK')).toHaveLength(1);
+  });
+
   it('knows which errors mean "stuck" and can sweep a clean connection without noise', async () => {
     expect(
       isStuckTransactionError(new Error('cannot start a transaction within a transaction')),

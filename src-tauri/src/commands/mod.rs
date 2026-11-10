@@ -2,5 +2,6 @@
 
 pub mod avatar;
 pub mod export;
+pub mod secrets;
 pub mod system;
 pub mod vault;

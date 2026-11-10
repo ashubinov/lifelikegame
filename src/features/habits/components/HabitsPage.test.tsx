@@ -32,7 +32,7 @@ describe('HabitsPage', () => {
     await renderHabitRoutes(env, '/habits');
     expect(await screen.findByText('Привычек пока нет')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Новая привычка' }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /ИИ: подобрать привычки/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /ИИ: подобрать привычки/ })).toBeEnabled();
   });
 
   it('creates a habit from the dialog and opens its page', async () => {

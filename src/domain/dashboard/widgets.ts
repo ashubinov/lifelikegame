@@ -1,6 +1,6 @@
 /**
  * The dashboard's widgets (docs/features/stats-and-dashboard.md "Dashboard"): which exist, how
- * big each one starts and the per-widget settings. `ai_tip` joins in M8 together with the AI.
+ * big each one starts and the per-widget settings. `ai_tip` (M8) is hidden from the library until an AI provider exists.
  */
 import { z } from 'zod';
 
@@ -18,6 +18,7 @@ export const WIDGET_IDS = [
   'quick_note',
   'focus_timer',
   'quote',
+  'ai_tip',
 ] as const;
 export type WidgetId = (typeof WIDGET_IDS)[number];
 
@@ -53,6 +54,7 @@ export const WIDGET_SIZES: Record<WidgetId, WidgetSize> = {
   quick_note: { w: 6, h: 5, minW: 3, minH: 4 },
   focus_timer: { w: 4, h: 5, minW: 3, minH: 4 },
   quote: { w: 6, h: 3, minW: 3, minH: 2 },
+  ai_tip: { w: 6, h: 3, minW: 3, minH: 2 },
 };
 
 /** Row-major order of the default layout (top row first). */

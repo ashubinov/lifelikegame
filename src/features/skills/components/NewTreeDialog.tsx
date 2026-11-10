@@ -1,6 +1,7 @@
 import { FilePlus2, LayoutTemplate, Sparkles } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { aiEntries } from '../../ai/entries';
 import { SKILL_TEMPLATES, type SkillTemplate } from '@/domain/skills/templates';
 import { Dialog } from '@/ui/Dialog';
 import { setSetting } from '../../settings/actions';
@@ -112,8 +113,11 @@ export function NewTreeDialog(): ReactElement {
           <Option
             icon={<Sparkles size={18} strokeWidth={1.75} />}
             title={t('new_tree.ai')}
-            hint={t('new_tree.ai_soon')}
-            disabled
+            hint={t('new_tree.ai_hint')}
+            onClick={() => {
+              close();
+              aiEntries.buildTree();
+            }}
           />
         </div>
       ) : (

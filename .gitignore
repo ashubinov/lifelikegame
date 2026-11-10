@@ -12,6 +12,7 @@ demo/
 *.db-wal
 *.db-shm
 .env
+ai-eval.providers.json
 .env.*
 !.env.example
 

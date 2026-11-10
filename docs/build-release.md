@@ -11,7 +11,7 @@
 - `dev`: vite; `tauri`: tauri CLI; `tauri dev`; `tauri build`
 - `test`, `test:watch`, `lint`, `typecheck`, `format`
 - `seed:demo`: generate demo data into a separate DB (`--install` writes `%APPDATA%\com.lifelikegame.app\demo.db`; `--out <file>` anywhere else), opened by starting the app with the env var `LLG_DB=demo.db` (a bare `*.db` file name in the data folder; anything else falls back to the real database)
-- `ai:eval`: prompt evaluation (see prompts.md)
+- `ai:eval`: prompt evaluation (see prompts.md): `pnpm ai:eval --mock` checks the harness offline; `pnpm ai:eval` runs the five scenarios of `tests/ai/fixtures/scenarios.json` against the providers in the git-ignored `ai-eval.providers.json` (keys come from the environment variables it names, never from the file)
 
 ## Bundling
 - `tauri.conf.json` → `bundle.targets: ["nsis"]` (an MSI is optional). NSIS settings: `installMode: "currentUser"` (no admin rights needed), languages `["Russian", "English"]`, a custom installer icon, `webviewInstallMode: downloadBootstrapper`.

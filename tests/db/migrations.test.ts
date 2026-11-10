@@ -299,6 +299,7 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     'created_at',
     'updated_at',
     'archived_at',
+    'mode', // added by 0006_ai
   ],
   ai_messages: [
     'id',
@@ -310,6 +311,8 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     'provider_id',
     'proposal_id',
     'created_at',
+    'model', // added by 0006_ai
+    'prompt_version', // added by 0006_ai
   ],
   ai_proposals: [
     'id',

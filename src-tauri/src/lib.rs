@@ -46,8 +46,10 @@ pub fn run() {
         )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_http::init())
         .manage(AppState::new(started_minimized))
         .manage(commands::vault::VaultState::default())
+        .manage(commands::secrets::SecretsState::native())
         .invoke_handler(tauri::generate_handler![
             commands::system::set_minimize_to_tray,
             commands::system::app_ready,
@@ -57,6 +59,10 @@ pub fn run() {
             commands::avatar::avatar_read,
             commands::avatar::avatar_delete,
             commands::export::export_text_file,
+            commands::secrets::secrets_set,
+            commands::secrets::secrets_get,
+            commands::secrets::secrets_has,
+            commands::secrets::secrets_delete,
             commands::vault::vault_configure,
             commands::vault::vault_probe,
             commands::vault::vault_info,

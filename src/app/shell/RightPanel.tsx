@@ -8,6 +8,7 @@ import {
   type ReactElement,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiPanel } from '@/features/ai/components/AiPanel';
 import { TaskDetail } from '@/features/tasks/components/TaskDetail';
 import { useTasksUi } from '@/features/tasks/store';
 import { setSetting } from '@/features/settings/actions';
@@ -15,7 +16,6 @@ import { useSetting } from '@/features/settings/hooks';
 import { cn } from '@/lib/cn';
 import { useViewportWidth } from '@/lib/useViewportWidth';
 import { logger } from '@/services/logger';
-import { EmptyState } from '@/ui/EmptyState';
 import { IconButton } from '@/ui/IconButton';
 import { ICON_STROKE } from './navItems';
 import { useShellStore } from './shellStore';
@@ -140,16 +140,15 @@ export function RightPanel(): ReactElement | null {
           icon={<X size={15} strokeWidth={ICON_STROKE} />}
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {detailId ? (
+      {detailId ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <TaskDetail key={detailId} taskId={detailId} />
-        ) : (
-          <EmptyState
-            title={t('shell:right_panel.empty_title')}
-            hint={t('shell:right_panel.empty_hint')}
-          />
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="min-h-0 flex-1">
+          <AiPanel />
+        </div>
+      )}
     </aside>
   );
 }

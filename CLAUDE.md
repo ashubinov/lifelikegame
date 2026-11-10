@@ -104,6 +104,7 @@ pnpm tauri dev          # run the app in dev mode
 pnpm test               # vitest
 pnpm seed:demo --install  # two years of demo data as %APPDATA%\com.lifelikegame.app\demo.db (open with LLG_DB=demo.db)
 pnpm lint && pnpm typecheck
+pnpm ai:eval --mock    # evaluation of the AI scenarios (without --mock: your providers, see docs/ai/prompts.md)
 pnpm tauri build        # produce NSIS installer .exe in src-tauri/target/release/bundle/nsis/
 ```
 

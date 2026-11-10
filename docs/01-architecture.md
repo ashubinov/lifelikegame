@@ -23,12 +23,12 @@
 
 The Rust side is a **thin native host**. Business logic lives in TypeScript so the implementing model works mostly in one language. Rust is used only for:
 - the plugin registration, tray, window behaviour, and single instance;
-- `secrets_*` commands (keyring);
+- `secrets_set` / `secrets_get` / `secrets_has` / `secrets_delete` (M8, `commands/secrets.rs`): API keys in the Windows Credential Manager through the `keyring` crate behind a small `SecretStore` trait (tested on an in-memory store). The account name (`ai-provider-<id>`) is validated in Rust; the webview never gets a list of secrets and `secrets_has` answers without handing the value over;
 - `vault_*` commands (M6, `src-tauri/src/vault.rs`, `vault_watch.rs`, `commands/vault.rs`): all vault file access with relative, validated paths; writes only inside the app folder (one confirmed exception: rewriting links in existing `.md` files); atomic writes; `.trash` instead of deletion; a `notify` watcher that emits batched `vault://changed` events. No `fs` plugin is used;
 - `avatar_save` / `avatar_read` / `avatar_delete` (M5): store and return avatar bytes in `assets/avatars/` by bare, validated file name;
 - `export_text_file` (M7, `commands/export.rs`): the "Export CSV" of the Stats charts. The save dialog is opened in Rust and the text is written (atomically) where the user picked, forced to `.csv`; the webview sends only a suggested name and the text, never a path;
 - `db_url` (M7): which database file this run uses — `lifelikegame.db`, or the bare `*.db` file name in the `LLG_DB` environment variable (never a path), so `pnpm seed:demo --install` data can be opened with `LLG_DB=demo.db` without touching the real database;
-- `backup_*` commands (copying the DB with the SQLite online backup API or `VACUUM INTO`, zipping);
+- `backup_*` commands (M10; copying the DB with the SQLite online backup API or `VACUUM INTO`, zipping);
 - the embedded SQL migrations.
 
 ## 2. Layers & rules
@@ -91,7 +91,7 @@ All paths come from Tauri's `appDataDir()`, which on Windows is `%APPDATA%\com.l
 - `single-instance`: a second launch focuses the existing window.
 - The main window is created **hidden** (`visible: false`, dark `backgroundColor`) to avoid a white flash; the frontend calls the `app_ready` command after the first painted frame to reveal it. If it never does (broken frontend), Rust shows it after 8 s. With `--minimized` (autostart, M9) it stays hidden.
 - Close button: **hide to tray** if "minimize to tray" is enabled (default ON); otherwise quit. The close handler lives in Rust and reads an `AtomicBool` that the frontend keeps in sync with `general.minimize_to_tray` (`set_minimize_to_tray`), so closing works even before the webview has loaded. The tray menu has Open and Quit in M0 (Quick add task, Start focus and Pause notifications arrive in M9); its labels are set from the frontend (`set_tray_labels`) so they follow the UI language. Left click on the tray icon shows/hides the window.
-- Only the Tauri plugins needed by the current milestone are registered (M0: `sql`, `single-instance`, `window-state`, `log`; M6 adds `dialog` and `opener`); the capability file lists exactly the permissions those need.
+- Only the Tauri plugins needed by the current milestone are registered (M0: `sql`, `single-instance`, `window-state`, `log`; M6 adds `dialog` and `opener`; M8 adds `http`, whose capability allows `https://*` and the loopback hosts `localhost` and `127.0.0.1` over http — provider URLs are free text, and the frontend only accepts HTTPS or loopback, `domain/ai/url.ts`); the capability file lists exactly the permissions those need.
 - `window-state` plugin: restore size and position.
 
 ## 8. Background work

@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { needsBreakdownHint, type Task } from '@/domain/tasks/types';
+import { aiEntries } from '../../ai/entries';
 import type { LogicalDate } from '@/domain/time';
 import { cn } from '@/lib/cn';
 import { Checkbox } from '@/ui/Checkbox';
@@ -301,6 +302,16 @@ export const TaskRow = memo(function TaskRow({
             className="text-accent hover:underline"
           >
             {t('row.hint_add_subtasks')}
+          </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => {
+              void aiEntries.breakDown(task);
+            }}
+            className="text-accent hover:underline"
+          >
+            {t('row.hint_ai_break_down')}
           </button>
           {task.scheduledDate ? (
             <button

@@ -307,10 +307,14 @@ Besides the bus events (`installActivityLog`), DayRollover writes one `goal.prog
 Used for local rate-limit accounting (RPM/RPD) and the usage panel.
 
 ### `ai_conversations`
-| id | title | context_type NULL (`goal`, `skill_tree`, `review`, `day_plan`) | context_id NULL | created_at, updated_at, archived_at |
+| id | title | context_type NULL (`goal`, `skill_tree`, `review`, `day_plan`) | context_id NULL | created_at, updated_at, archived_at | mode TEXT (`chat`, `goal_interview`, …; added by `0006_ai`, default `chat`) |
 
 ### `ai_messages`
-| id | conversation_id FK CASCADE | role `user` \| `assistant` \| `tool` \| `system_note` | content TEXT | tool_calls JSON NULL | tool_call_id NULL | provider_id NULL | proposal_id NULL | created_at |
+| id | conversation_id FK CASCADE | role `user` \| `assistant` \| `tool` \| `system_note` | content TEXT | tool_calls JSON NULL | tool_call_id NULL | provider_id NULL | proposal_id NULL | created_at | model TEXT NULL | prompt_version INTEGER NULL (both added by `0006_ai`) |
+
+A `system_note` row is a note for the user ("switched to Groq"); it is never sent to a model.
+
+A `system_note` row holds JSON, e.g. `{"kind":"switch","from":"Gemini","to":"Groq","reason":"rate_limited"}`.
 
 ### `ai_proposals`
 | id | conversation_id FK | title | summary | status `pending` \| `applied` \| `partially_applied` \| `rejected` \| `reverted` \| `expired` | operations JSON (array of ProposalOperation) | apply_result JSON NULL (temp-id → real-id map, per-op status) | created_at | applied_at | reverted_at |

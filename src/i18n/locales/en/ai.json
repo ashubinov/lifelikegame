@@ -1,0 +1,522 @@
+{
+  "page": {
+    "title": "AI agent"
+  },
+  "panel": {
+    "open_page": "Open as a full page"
+  },
+  "quick_replies": "Quick replies",
+  "start": {
+    "title": "Where shall we start?",
+    "hint": "Ask anything about your goals and plans, or pick a guided flow. The agent only proposes — you apply.",
+    "placeholder": "For example: I want to learn Rust and get a backend job",
+    "new_goal": "New goal with AI",
+    "plan_day": "Plan my day",
+    "build_tree": "Build a skill tree",
+    "achievements": "Suggest achievements",
+    "use_context": "Talk about this screen"
+  },
+  "empty": {
+    "title": "Nothing here yet",
+    "hint": "Write your first message and it will appear here.",
+    "no_provider_hint": "Connect a free provider in the settings so the agent can answer."
+  },
+  "no_provider": {
+    "title": "AI is not connected yet",
+    "hint": "You need a key from any free service (Gemini, Groq, Mistral…) or a local server. The key is kept in Windows Credential Manager, not in files.",
+    "action": "Connect a provider"
+  },
+  "input": {
+    "label": "Message to the agent",
+    "placeholder": "Write a message… (Enter sends, Shift+Enter adds a line)",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "{{provider}} is thinking…",
+    "thinking_progress_one": "{{provider}} is thinking… {{count}} character",
+    "thinking_progress_other": "{{provider}} is thinking… {{count}} characters"
+  },
+  "message": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copy_failed": "Could not copy",
+    "regenerate": "Answer again",
+    "another_provider": "Answer through another provider",
+    "unknown_provider": "Provider removed"
+  },
+  "switch": {
+    "note": "Switching from {{from}} to {{to}}"
+  },
+  "notices": {
+    "json_mode": "No provider can call tools — the agent answers in a simplified mode",
+    "recovered_proposal": "The proposal was recovered from the text of the answer",
+    "invalid_proposal": "The proposal did not pass validation, only the text is shown"
+  },
+  "tools": {
+    "done_one": "Looked at the data: {{count}} request",
+    "done_other": "Looked at the data: {{count}} requests",
+    "get_overview": "Looking at the big picture…",
+    "list_goals": "Looking at your goals…",
+    "get_goal": "Reading the goal…",
+    "list_tasks": "Looking at tasks…",
+    "list_habits": "Looking at habits…",
+    "list_skill_trees": "Looking at skill trees…",
+    "get_stats": "Reading statistics…",
+    "list_achievements": "Looking at achievements…",
+    "search_notes": "Searching notes…",
+    "get_reviews": "Reading reviews…",
+    "get_settings_for_planning": "Checking planning limits…",
+    "propose_create_goal": "Preparing a goal…",
+    "propose_create_milestones": "Preparing milestones…",
+    "propose_create_tasks": "Preparing tasks…",
+    "propose_update_task": "Preparing task changes…",
+    "propose_complete_or_cancel_task": "Preparing task cancellations…",
+    "propose_create_habit": "Preparing habits…",
+    "propose_create_skill_tree": "Preparing a skill tree…",
+    "propose_create_skills": "Preparing skills…",
+    "propose_create_achievements": "Preparing achievements…",
+    "propose_update_goal": "Preparing goal changes…",
+    "propose_create_note": "Preparing a note…",
+    "propose_memory_update": "Preparing a memory entry…"
+  },
+  "errors": {
+    "all_failed_title": "All providers are unavailable",
+    "no_providers_title": "No provider is connected",
+    "other_title": "Could not get an answer",
+    "other_hint": "Try again. Details are in the log.",
+    "empty_title": "The model wrote no answer",
+    "empty_length": "“{{model}}” used its whole output limit on thinking and had no room left to answer, even after the limit was raised. Pick a model without a reasoning mode, or raise “Maximum answer length” in the AI settings.",
+    "empty_plain": "“{{model}}” returned an empty answer. Try again or pick another model.",
+    "retry": "Try again",
+    "open_settings": "Open AI settings",
+    "until": "until {{time}}",
+    "earliest": "The nearest provider is free again at {{time}}.",
+    "reason": {
+      "rate_limited": "rate limit",
+      "auth": "key rejected",
+      "bad_request": "request rejected",
+      "context_length": "context too long",
+      "server": "server error",
+      "timeout": "no answer",
+      "network": "no connection",
+      "content_filtered": "answer filtered",
+      "aborted": "cancelled",
+      "cooldown": "resting after a limit",
+      "quota": "local limit used up",
+      "capability": "not suitable for this request"
+    }
+  },
+  "context": {
+    "chip": "Context: {{kind}} “{{name}}”",
+    "remove": "Remove context",
+    "kinds": {
+      "goal": "goal",
+      "skill_tree": "skill tree",
+      "review": "review",
+      "day_plan": "day plan"
+    },
+    "what_is_sent": "What is sent to the AI",
+    "loading": "Building the context…",
+    "tokens_one": "Context ≈ {{count}} token",
+    "tokens_other": "Context ≈ {{count}} tokens",
+    "notes_shared": "note texts are sent",
+    "notes_hidden": "note texts are not sent",
+    "reviews_shared": "review answers are sent",
+    "reviews_hidden": "review answers are not sent",
+    "memory": "Memory",
+    "tools": "Tools"
+  },
+  "modes": {
+    "chat": "Chat",
+    "goal_interview": "New goal",
+    "skill_tree_builder": "Skill tree",
+    "achievement_designer": "Achievements",
+    "day_planner": "Day plan",
+    "goal_analyst": "Goal review",
+    "task_breakdown": "Task breakdown",
+    "weekly_review": "Weekly summary",
+    "tip_of_day": "Tip of the day"
+  },
+  "conversations": {
+    "title": "Conversations",
+    "archived": "Archive",
+    "new": "New conversation",
+    "empty": "No conversations yet",
+    "untitled": "Untitled",
+    "missing": "Conversation not found",
+    "actions": "Actions",
+    "rename": "Rename",
+    "archive": "Archive",
+    "unarchive": "Restore from archive",
+    "delete": "Delete",
+    "delete_title": "Delete the conversation?",
+    "delete_hint": "Its messages will be deleted. Proposals you already applied stay in your data.",
+    "show_archived": "Show archive",
+    "show_active": "Show active"
+  },
+  "ask": {
+    "cancel": "Cancel",
+    "start": "Start",
+    "goal": {
+      "title": "What do you want to achieve?",
+      "hint": "Describe the goal in your own words. The agent will ask a few questions and propose a plan.",
+      "placeholder": "For example: reach Japanese N4 within a year"
+    },
+    "tree": {
+      "title": "What do you want to learn?",
+      "hint": "The agent will build a skill tree with dependencies and resources.",
+      "placeholder": "For example: Rust for backend, or drawing from scratch"
+    }
+  },
+  "entry": {
+    "new_goal": "I want to set a new goal: {{text}}",
+    "build_tree": "Build a skill tree for: {{text}}",
+    "next_skills": "Tell me which skills to add to the “{{name}}” tree and what to study next.",
+    "achievements_all": "Suggest achievements for my goals and skills.",
+    "achievements_goal": "Suggest achievements for the goal “{{name}}”.",
+    "achievements_tree": "Suggest achievements for the skill tree “{{name}}”.",
+    "plan_day": "Plan my day for today.",
+    "analyse_goal": "Analyse the goal “{{title}}”: how are progress and pace, what are the risks and what should I do next?",
+    "replan_goal": "The goal “{{title}}” is behind schedule. Help me replan it.",
+    "break_down": "Break the task “{{title}}” (id: {{id}}) into subtasks.",
+    "weekly": "Summarise my week: what worked, what stalled and what to change for the next one.",
+    "habits": "Suggest habits that would help with my goals."
+  },
+  "goal_tab": {
+    "analyse": "Review the goal",
+    "analyse_hint": "Progress, pace, risks and three next steps.",
+    "replan": "Replan",
+    "replan_hint": "Move dates and break up stalled tasks.",
+    "tree": "Skill tree for the goal",
+    "tree_hint": "What to learn to get to the goal.",
+    "achievements": "Achievements for the goal",
+    "achievements_hint": "A few rewards for this goal's milestones.",
+    "history": "Conversations about this goal",
+    "no_history": "No conversations about this goal yet."
+  },
+  "proposal": {
+    "default_title": "Agent proposal",
+    "will_create": "Will be created:",
+    "created": "Created:",
+    "nothing": "nothing",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "apply": "Apply selected",
+    "apply_again": "Try to apply again",
+    "ask_change": "Ask to change",
+    "change_prefix": "Change: ",
+    "reject": "Reject",
+    "revert": "Undo applying",
+    "edit": "Edit",
+    "edit_failed": "Could not save the edit",
+    "nothing_to_edit": "Nothing to edit here.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "open_goal": "Open the goal",
+    "no_date": "No date",
+    "until": "until {{date}}",
+    "moved_to": "moved to {{date}}",
+    "level": "level {{level}}",
+    "hidden": "hidden",
+    "task_change": "Change a task",
+    "task_cancel": "Cancel a task",
+    "goal_change": "Change the goal",
+    "memory_change": "Memory",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "dependents_one": "{{count}} more item depends on this one and will lose its link. Uncheck it too?",
+    "dependents_other": "{{count}} more items depend on this one and will lose their link. Uncheck them too?",
+    "uncheck_all": "Uncheck with dependents",
+    "uncheck_this": "Only this one",
+    "damaged": "The proposal is damaged and cannot be applied.",
+    "expired_hint": "The proposal is over a week old. Data may have changed: everything is checked again before applying.",
+    "applied_summary": "Applied {{done}} of {{total}}",
+    "status": {
+      "pending": "Waiting for a decision",
+      "applied": "Applied",
+      "partially_applied": "Partly applied",
+      "rejected": "Rejected",
+      "reverted": "Undone",
+      "expired": "Expired"
+    },
+    "op_status": {
+      "applied": "applied",
+      "skipped": "skipped",
+      "failed": "failed"
+    },
+    "groups": {
+      "goal": "Goal",
+      "milestones": "Milestones",
+      "tasks": "Tasks",
+      "habits": "Habits",
+      "skills": "Skill tree",
+      "achievements": "Achievements",
+      "notes": "Notes",
+      "memory": "Memory"
+    },
+    "counts": {
+      "goals_one": "{{count}} goal",
+      "goals_other": "{{count}} goals",
+      "milestones_one": "{{count}} milestone",
+      "milestones_other": "{{count}} milestones",
+      "tasks_one": "{{count}} task",
+      "tasks_other": "{{count}} tasks",
+      "habits_one": "{{count}} habit",
+      "habits_other": "{{count}} habits",
+      "trees_one": "{{count}} skill tree",
+      "trees_other": "{{count}} skill trees",
+      "skills_one": "{{count}} skill",
+      "skills_other": "{{count}} skills",
+      "edges_one": "{{count}} prerequisite",
+      "edges_other": "{{count}} prerequisites",
+      "achievements_one": "{{count}} achievement",
+      "achievements_other": "{{count}} achievements",
+      "notes_one": "{{count}} note",
+      "notes_other": "{{count}} notes",
+      "updates_one": "{{count}} change",
+      "updates_other": "{{count}} changes",
+      "memory_one": "{{count}} memory entry",
+      "memory_other": "{{count}} memory entries",
+      "areas_one": "{{count}} life area",
+      "areas_other": "{{count}} life areas"
+    },
+    "fields": {
+      "name": "Name",
+      "title": "Title",
+      "description": "Description",
+      "why": "Why it matters",
+      "size": "Size",
+      "priority": "Priority",
+      "progressMode": "How to measure progress",
+      "startDate": "Start",
+      "targetDate": "Deadline",
+      "dueDate": "Due",
+      "difficulty": "Difficulty",
+      "estimateMinutes": "Estimate, minutes",
+      "scheduledDate": "Date",
+      "scheduledTime": "Time",
+      "kind": "Type",
+      "target": "Target per time",
+      "reminderTime": "Reminder",
+      "masteryCriteria": "Mastery criterion",
+      "maxLevel": "Max level",
+      "requiredLevel": "Required level",
+      "rarity": "Rarity",
+      "category": "Category",
+      "hidden": "Hidden",
+      "xpReward": "Reward, XP",
+      "path": "Path",
+      "content": "Text"
+    },
+    "rarity": {
+      "common": "common",
+      "uncommon": "uncommon",
+      "rare": "rare",
+      "epic": "epic",
+      "legendary": "legendary"
+    },
+    "schedule": {
+      "daily": "every day",
+      "weekdays": "on weekdays",
+      "times_per_week": "several times a week",
+      "every_n_days": "every few days"
+    },
+    "errors": {
+      "not_found": "Proposal not found",
+      "bad_status": "This proposal was already handled",
+      "damaged": "The proposal is damaged",
+      "nothing_selected": "Nothing to apply",
+      "invalid": "The edit did not pass validation",
+      "apply_failed": "Could not apply: nothing was changed"
+    },
+    "difficulty": {
+      "trivial": "trivial",
+      "easy": "easy",
+      "medium": "medium",
+      "hard": "hard",
+      "epic": "epic"
+    }
+  },
+  "revert": {
+    "title": "Undo applying?",
+    "description": "What this proposal created goes to the trash; edits to existing tasks and goals are put back.",
+    "loading": "Checking what changed…",
+    "will_remove_one": "{{count}} item will be removed.",
+    "will_remove_other": "{{count}} items will be removed.",
+    "modified_title_one": "{{count}} item was changed by you after applying:",
+    "modified_title_other": "{{count}} items were changed by you after applying:",
+    "modified_item": "“{{name}}” was changed — delete it too?",
+    "cancel": "Keep it",
+    "confirm": "Undo applying",
+    "only_untouched": "Remove only untouched",
+    "with_modified": "Remove changed ones too"
+  },
+  "providers": {
+    "enabled": "Enable {{name}}",
+    "no_key": "no key",
+    "no_model": "no model chosen",
+    "no_tools": "no tools",
+    "resting_until": "resting until {{time}}",
+    "warning": {
+      "auth": "key rejected",
+      "bad_request": "request rejected",
+      "context_length": "small context"
+    },
+    "test": "Test the connection",
+    "test_ok": "Works: {{ms}} ms",
+    "test_failed": "Connection failed",
+    "edit": "Edit",
+    "edit_title": "Provider",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "delete": "Delete",
+    "delete_title": "Delete the provider “{{name}}”?",
+    "delete_hint": "Its key in Windows Credential Manager and its request statistics are deleted with it.",
+    "context_tokens": "Context, tokens",
+    "supports_tools": "Can call tools",
+    "supports_json": "Has JSON mode",
+    "replace_key": "New key (leave empty to keep the current one)",
+    "remove_key": "Remove the key",
+    "errors": {
+      "empty_name": "Enter a name",
+      "bad_url": "That does not look like a URL",
+      "insecure_url": "HTTPS only (HTTP is allowed for localhost)",
+      "not_found": "Provider not found"
+    }
+  },
+  "wizard": {
+    "title": "Add a provider",
+    "pick_hint": "Pick a service. Free tiers change often — you can adjust the limits.",
+    "custom": "Custom (OpenAI-compatible)",
+    "back": "Another service",
+    "get_key": "Get a key",
+    "limits_vary": "Free-tier limits change. Enter the ones you see in the service's dashboard — the app throttles itself by them.",
+    "ollama_origins": "If Ollama answers 403, start it with OLLAMA_ORIGINS=http://tauri.localhost.",
+    "name": "Name",
+    "base_url": "API address",
+    "account_id": "Account ID (from the Cloudflare dashboard)",
+    "api_key": "API key",
+    "key_storage": "The key is saved in Windows Credential Manager, not in the app's files.",
+    "limit_rpm": "Requests/min",
+    "limit_rpd": "Requests/day",
+    "limit_tpm": "Tokens/min",
+    "model": "Model",
+    "model_placeholder": "Model name",
+    "load_models": "Load the list",
+    "models_failed": "The model list did not load ({{reason}}). You can type the name by hand.",
+    "add_and_test": "Add and test",
+    "test_ok": "Done: answered in {{ms}} ms.",
+    "test_failed": "The provider was added, but the test failed: {{reason}}",
+    "test_failed_hint": "Check the key and the address in settings: every provider can be edited.",
+    "no_tools": "This model does not accept tools: the agent will answer in a simplified mode.",
+    "done": "Done"
+  },
+  "presets": {
+    "gemini": "Strong Flash models and a big context. A good primary choice. The free tier may use data for training.",
+    "groq": "Very fast. Open models (Llama, gpt-oss, Qwen).",
+    "cerebras": "Very fast inference of open models. Free-tier terms vary.",
+    "mistral": "Free Experiment plan, understands Russian well.",
+    "openrouter": "Many models marked :free, but about 50 requests a day.",
+    "github": "Free with a GitHub account, small limits. Needs a token with models:read.",
+    "nvidia": "Free developer access to open models.",
+    "cloudflare": "About 10,000 “neurons” a day for free. Needs an Account ID.",
+    "ollama": "A local server on this computer, no key needed.",
+    "lmstudio": "A local LM Studio server, no key needed.",
+    "custom": "Any OpenAI-compatible service: a paid key or your own server."
+  },
+  "settings": {
+    "providers_title": "AI: providers",
+    "providers_hint": "The agent tries providers from the top and moves to the next one when a limit is used up. You can reorder them.",
+    "no_providers": "No providers yet. Add a free service — it takes a minute.",
+    "add_provider": "Add a provider",
+    "behaviour_title": "AI: behaviour",
+    "fallback": {
+      "label": "Switch to the next provider",
+      "description": "When a provider answers with an error or hits its limit."
+    },
+    "stream": {
+      "label": "Show the answer as it is written",
+      "description": "Turn off if a provider handles streaming badly."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Lower is more precise and dry, higher is freer. For plans the agent limits it itself."
+    },
+    "max_tokens": {
+      "label": "Maximum answer length",
+      "description": "In tokens. Long plans need more."
+    },
+    "language": {
+      "label": "Agent reply language",
+      "description": "The agent's instructions are in English; it will answer in this language.",
+      "names": {
+        "ru": "Русский",
+        "en": "English",
+        "uk": "Українська",
+        "de": "Deutsch",
+        "fr": "Français",
+        "es": "Español"
+      }
+    },
+    "privacy_title": "AI: privacy",
+    "share_notes": {
+      "label": "Send note texts",
+      "description": "Off: the agent sees only note titles and paths."
+    },
+    "share_reviews": {
+      "label": "Send review answers",
+      "description": "Mood, energy and answers help planning, but go to the provider."
+    },
+    "share_bio": {
+      "label": "Send “About me” from the profile",
+      "description": "The short description from the profile goes into the context."
+    },
+    "preview": {
+      "label": "Show what is sent",
+      "description": "The chat gets a “What is sent to the AI” section with the exact context."
+    },
+    "memory_title": "AI: memory",
+    "usage_title": "AI: usage"
+  },
+  "memory": {
+    "label": "What the agent knows about me",
+    "placeholder": "I work until 6 pm\nI'm learning Rust to change careers\nI work best in the morning",
+    "hint": "One fact per line. The agent can propose an entry but never saves anything itself."
+  },
+  "usage": {
+    "empty": "Usage appears once at least one provider is connected.",
+    "provider": "Provider",
+    "requests_today": "Requests today",
+    "requests_month": "This month",
+    "tokens": "Tokens today",
+    "tokens_in_out": "{{input}} → {{output}}",
+    "latency": "Latency",
+    "ms": "{{ms}} ms",
+    "state": "State",
+    "ok": "fine",
+    "cooldown": "pause {{time}}",
+    "last_error": "error {{status}}, {{time}}",
+    "reset": "Reset today's counters"
+  },
+  "tip": {
+    "title": "Tip of the day",
+    "refresh": "Another tip",
+    "loading": "Thinking…",
+    "no_provider": "Connect AI to get short tips based on your statistics.",
+    "connect": "Connect",
+    "failed": "The tip is not available right now.",
+    "request": "Give me one short tip for today based on my statistics of the last two weeks."
+  },
+  "onboarding": {
+    "pick": "Pick a service",
+    "key": "API key",
+    "test": "Test the connection",
+    "testing": "Testing…",
+    "ok": "Connected: answered in {{ms}} ms",
+    "failed": "It did not work: {{reason}}",
+    "no_model": "Could not find a suitable model — pick one in settings later.",
+    "later": "I'll do it later",
+    "goals": "Tell me about your goals",
+    "more": "More services are in settings",
+    "already": "AI is already connected — you can add more providers in settings."
+  }
+}

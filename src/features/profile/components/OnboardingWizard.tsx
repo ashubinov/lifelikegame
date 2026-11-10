@@ -1,4 +1,5 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
+import { Sparkles } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 import {
   useCallback,
@@ -25,6 +26,9 @@ import { setSettings } from '../../settings/actions';
 import { ThemePicker } from '../../settings/components/ThemePicker';
 import { useSettingBinding } from '../../settings/hooks';
 import { chooseTheme } from '../../settings/themeActions';
+import { OnboardingAiStep } from '../../ai/components/OnboardingAiStep';
+import { aiEntries } from '../../ai/entries';
+import { useAiConfigured } from '../../ai/hooks';
 import { profileActions } from '../actions';
 import { useProfile } from '../hooks';
 import { useOnboardingUi } from '../onboardingStore';
@@ -88,7 +92,7 @@ function StepFrame({
  * setting or profile field, so nothing is lost by skipping.
  */
 export function OnboardingWizard(): ReactElement | null {
-  const { t } = useTranslation(['profile', 'common']);
+  const { t } = useTranslation(['profile', 'common', 'ai']);
   const profile = useProfile();
   const forced = useOnboardingUi((state) => state.forced);
   const closeForced = useOnboardingUi((state) => state.close);
@@ -107,6 +111,7 @@ export function OnboardingWizard(): ReactElement | null {
   const [nameLoaded, setNameLoaded] = useState(false);
   const [goalTitle, setGoalTitle] = useState('');
   const [goalCreated, setGoalCreated] = useState(false);
+  const aiConfigured = useAiConfigured() === true;
   const [pathDraft, setPathDraft] = useState('');
   const [folderDraft, setFolderDraft] = useState('');
   const [probeMessage, setProbeMessage] = useState<string | null>(null);
@@ -453,12 +458,7 @@ export function OnboardingWizard(): ReactElement | null {
                 title={t('profile:onboarding.ai.title')}
                 body={t('profile:onboarding.ai.body')}
               >
-                <p className="rounded-lg border border-border bg-bg-elevated p-3 text-[13px] text-text-muted">
-                  <span className="mr-2 rounded-md bg-bg-hover px-1.5 py-0.5 text-[11px] text-text-muted">
-                    {t('profile:onboarding.ai.available_later')}
-                  </span>
-                  {t('profile:onboarding.ai.keys')}
-                </p>
+                <OnboardingAiStep />
               </StepFrame>
             ) : null}
 
@@ -481,6 +481,20 @@ export function OnboardingWizard(): ReactElement | null {
                     }}
                   />
                 </label>
+                {aiConfigured ? (
+                  <div>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        finish();
+                        aiEntries.newGoal();
+                      }}
+                    >
+                      <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
+                      {t('ai:onboarding.goals')}
+                    </Button>
+                  </div>
+                ) : null}
                 <div>
                   <Button
                     disabled={goalTitle.trim() === '' || goalCreated}

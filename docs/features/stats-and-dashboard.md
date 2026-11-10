@@ -29,7 +29,7 @@ Widgets (each one is a self-contained component; those with options have a small
 | `focus_timer` | pick a task (or none) and minutes, start / finish a focus session; counts down from timestamps | length comes from `focus.length_minutes` |
 | `quote` | one of the user's own quotes, rotating (nothing is fetched); the list is edited in the popover | rotation: daily / hourly / every visit, the quotes (`dashboard.quotes`, ≤ 100 × 300 characters) |
 
-`ai_tip` (one short AI insight of the day, at most once per day, cached, refreshable; hidden without AI) is **added in M8**.
+`ai_tip` (M8): one short AI insight of the day (`tip_of_day` mode, `get_stats` + `get_overview` only), asked for at most once per logical day and cached in the internal setting `ai.tip_cache`; "another tip" asks again. It is not offered in the widget library until a provider exists; a placed widget without AI shows a "connect" prompt. The Stats page also has a "Недельная сводка ИИ" button (`weekly_review` mode) until the weekly review of M9 takes it over.
 
 The default layout is `level_card` + `streak` (top row), `today_tasks` + `habits_today`, `active_goals` + `upcoming`, `xp_chart`.
 

@@ -76,6 +76,10 @@
     "quote": {
       "title": "Quote",
       "description": "Your own quotes, one at a time"
+    },
+    "ai_tip": {
+      "title": "Tip of the day",
+      "description": "A short insight from your statistics (needs AI)"
     }
   },
   "today_tasks": {
@@ -114,7 +118,9 @@
     "open": "Open Goals",
     "progress": "Progress of the goal “{{title}}”",
     "tasks": "tasks",
-    "settings": { "limit": "How many goals to show" }
+    "settings": {
+      "limit": "How many goals to show"
+    }
   },
   "upcoming": {
     "empty_one": "No deadlines in the next {{count}} day.",
@@ -124,12 +130,16 @@
       "milestone": "Milestone",
       "goal": "Goal"
     },
-    "settings": { "days": "Horizon, days" }
+    "settings": {
+      "days": "Horizon, days"
+    }
   },
   "xp_chart": {
     "label": "XP per day",
     "summary": "Last {{days}} days: {{xp}} XP",
-    "settings": { "days": "How many days" }
+    "settings": {
+      "days": "How many days"
+    }
   },
   "activity_heatmap": {
     "label": "Activity this year",
@@ -142,7 +152,9 @@
     "next": "Practise next",
     "level_ups": "Recent level-ups",
     "unlocks": "{{xp}} XP to “{{skill}}”",
-    "settings": { "limit": "How many skills to show" }
+    "settings": {
+      "limit": "How many skills to show"
+    }
   },
   "recent_achievements": {
     "empty": "No achievements yet — they are all ahead.",

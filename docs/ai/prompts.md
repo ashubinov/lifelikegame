@@ -44,3 +44,24 @@ Create `tests/ai/fixtures/` with 5 realistic user scenarios (learn Rust for a jo
 - achievements use a valid DSL,
 - the reply language matches.
 Print a pass/fail table per provider/model. It is used manually when changing prompts.
+
+---
+
+## Implementation notes (M8)
+
+Code: `src/services/ai/prompts/` — `base.ts` (`PROMPT_VERSION = 1`, the base prompt), `dsl.ts` (the DSL summary, generated from the metric registry so the prompt can never name a metric the evaluator rejects), `modes.ts` (instructions per mode, temperature, `MAX_TOOL_ROUNDS = 8`), `jsonMode.ts`. `PROMPT_VERSION` is stored in `ai_messages.prompt_version` next to the model that wrote the message (migration `0006_ai`); bump it when a change alters behaviour.
+
+- The prompt order is: identity · language · today's date · data access · write policy · planning rules · skill-tree rules · achievement rules + DSL · style · safety · the `<user_context>` block · `<memory>` · the mode instructions (· an earlier-conversation summary · JSON-mode instructions). Text from notes and reviews only ever arrives inside tool results, fenced and labelled as data.
+- Temperature: planning modes use `ai.temperature` limited to 0.3–0.5; free chat at least 0.7.
+- Reasoning blocks (`<think>…</think>`, also an unfinished one) are stripped from what is shown and stored.
+
+### `pnpm ai:eval`
+
+```
+pnpm ai:eval --mock                 # a scripted well-behaved model: checks the harness, no network
+pnpm ai:eval                        # providers from ai-eval.providers.json
+pnpm ai:eval --scenario rust-job --config other.json
+pnpm ai:eval --list
+```
+
+The providers file (git-ignored) lists `{ "name", "preset"? , "baseUrl"?, "model", "apiKeyEnv"? }`; keys are read from the environment variable named there and are never printed. Each scenario of `tests/ai/fixtures/scenarios.json` (learn Rust for a job, half-marathon, Japanese N4, a side project, 24 books) runs the real `goal_interview` — the opening message, then the scripted answers while the agent keeps asking — over an in-memory database, and the resulting proposal is checked: it parses; the skill graph is acyclic; no day exceeds the daily capacity (estimates summed per `scheduledDate`); achievements use valid DSL; references and dates validate; the reply language matches. The output is one pass / FAIL row per provider and scenario; the exit code is 1 if anything failed.

@@ -327,13 +327,17 @@ const defs = {
   // AI
   'ai.fallback_enabled': def(z.boolean(), true),
   'ai.temperature': def(z.number().min(0).max(2), 0.4),
-  'ai.max_output_tokens': def(z.number().int().min(128).max(32768), 2048),
+  'ai.max_output_tokens': def(z.number().int().min(128).max(32768), 4096),
   'ai.stream': def(z.boolean(), true),
   'ai.response_language': def(z.string().min(2), 'ru'),
   'ai.share_notes_content': def(z.boolean(), false),
   'ai.share_reviews': def(z.boolean(), true),
   'ai.share_bio': def(z.boolean(), true),
   'ai.show_context_preview': def(z.boolean(), true),
+  /** Internal: the tip of the day for one date, so it is asked for at most once a day. */
+  'ai.tip_cache': def(z.object({ date: z.string(), text: z.string() }).nullable(), null),
+  /** Internal: the last conversation shown in the panel and on the AI page. */
+  'ai.active_conversation': def(z.string().nullable(), null),
 
   // Hotkeys: action id -> accelerator. Empty = use the built-in defaults.
   'hotkeys.bindings': def(z.record(z.string(), z.string()), {}),

@@ -5,6 +5,7 @@ import { addDays } from '@/domain/time';
 import { cn } from '@/lib/cn';
 import { useRowDrag } from '@/lib/useRowDrag';
 import { Button } from '@/ui/Button';
+import { aiEntries } from '../../ai/entries';
 import { Chip } from '@/ui/Chip';
 import { EmptyState } from '@/ui/EmptyState';
 import { Tooltip } from '@/ui/Tooltip';
@@ -72,14 +73,15 @@ export function HabitsPage(): ReactElement {
           </Tooltip>
         ) : null}
         <div className="ml-auto flex items-center gap-2">
-          <Tooltip content={t('page.ai_soon')}>
-            <span>
-              <Button variant="ghost" disabled>
-                <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
-                {t('page.ai')}
-              </Button>
-            </span>
-          </Tooltip>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              void aiEntries.suggestHabits();
+            }}
+          >
+            <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
+            {t('page.ai')}
+          </Button>
           <Button
             variant="primary"
             onClick={() => {

@@ -75,7 +75,7 @@ Start the app: `pnpm tauri dev` (the first run compiles Rust for a few minutes).
 
 ### Known limitations of M0 (by design)
 - Only Настройки is a real page; the other sections are «Скоро» placeholders.
-- The right panel is an empty shell; the AI agent arrives in M8.
+- The right panel is an empty shell; the AI agent arrived in M8 (see the M8 section).
 - Tray menu: Open and Quit only. Quick add / Focus / Pause notifications arrive in M9.
 - Failed settings writes roll back the UI and are logged; visible error toasts arrive in M1.
 
@@ -114,7 +114,7 @@ Verified automatically on 2026-11-08: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 **Looked at by the implementing model** in a plain browser (1280×800) against a scratch SQLite database with demo data and the real migrations: the list (nested sub-goals, area groups), the board, the timeline (opens on today), the goal page (overview, metric progress and its history, milestones, tasks), completing a milestone (+75 XP → level-up overlay), completing a goal (overlay with days / tasks / XP), the `@` suggestions in quick-add, goal chips on Today. Visual issues found there were fixed (truncated board titles, timeline not showing today, a stray scrollbar in the tab bar, an invisible check mark in the completion overlay). **Not checked in the real Tauri window** (title bar, tray, real mouse drag, light themes), so the items below are for a human.
 
 ### Goals page
-- [x] The sidebar item «Цели» opens the page. With no goals you see «Пока нет ни одной цели» and a «Новая цель» button; «Новая цель с ИИ» is greyed out with a tooltip.
+- [x] The sidebar item «Цели» opens the page. With no goals you see «Пока нет ни одной цели» and a «Новая цель» button; «Новая цель с ИИ» was greyed out in M2 (active since M8).
 - [x] «Новая цель»: the dialog opens with the name field focused; picking «Эпическая» changes the hint to «1000 XP»; «Создать» opens the new goal's page. Esc closes the dialog.
 - [x] List, grouped by area: groups in the order of «Сферы жизни», «Без сферы» last, each with an icon and a count. Switch «По статусам» and back.
 - [x] A sub-goal (menu → «Новая подцель») appears indented under its parent, not twice.
@@ -131,11 +131,11 @@ Verified automatically on 2026-11-08: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 - [x] Progress «По задачам»: add tasks on the «Задачи» tab, tick them — a hard task moves the ring more than an easy one.
 - [x] «По этапам»: ticking milestones moves it. «По показателю»: unit, start, target; a decreasing example (start 90, target 80, log 85 → 50 %); the history list and its delete buttons. «Вручную»: the slider saves when released.
 - [x] «Учитывать подцели» appears once the goal has sub-goals; the parent's % follows the sub-goals.
-- [x] Pace: set a start 10 days ago and a deadline in 10 days with 0 % → «Отстаёт» (and a disabled «Перепланировать с ИИ»); at 50 % → «В графике».
+- [x] Pace: set a start 10 days ago and a deadline in 10 days with 0 % → «Отстаёт» (and «Перепланировать с ИИ», active since M8); at 50 % → «В графике».
 - [x] Milestones: add with Enter, drag to reorder, click a title or the pencil to edit (due date, XP reward), tick → «+N XP» floats to the sidebar bar, untick → the XP goes back, `Ctrl+Z` / `Ctrl+Shift+Z` work.
 - [x] «Задачи»: the bar says new tasks go to this goal; tasks are grouped by milestone and «Без этапа».
 - [x] «Статистика»: XP and tasks per week bars; for a metric goal, the line with the target as a dashed line.
-- [x] «Навыки», «Привычки», «Заметки», «ИИ» show a calm «появится позже» panel.
+- [x] «Навыки», «Привычки», «Заметки», «ИИ» showed a calm «появится позже» panel in M2 (all four are real tabs since M8).
 - [x] At 100 % a green banner offers «Завершить цель»; finishing the last task or milestone also shows a toast with «Завершить».
 - [x] «Завершить цель»: a calm overlay (ring, days, tasks, XP, retrospective field); «Сохранить» writes the retrospective under «## Ретроспектива» in the description; «Пропустить» closes. With Настройки → «Праздничные эффекты» = off you only get a toast. The sidebar XP grows by 100/250/500/1000; a level-up overlay follows when a level is crossed.
 - [x] «Вернуть в работу» takes the goal XP back. The menu items (pause, resume, abandon, archive, delete) behave; abandoning gives no XP.
@@ -166,7 +166,7 @@ Verified automatically on 2026-11-09: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 **Not checked in the real Tauri window** — everything below needs a human at the keyboard and mouse. Drag and drop, resizing and the look of the calendar in each theme in particular cannot be exercised in jsdom.
 
 ### Habits
-- [x] «Привычки» in the sidebar opens the page. With no habits you see «Привычек пока нет»; «ИИ: подобрать привычки» is greyed out.
+- [x] «Привычки» in the sidebar opens the page. With no habits you see «Привычек пока нет»; «ИИ: подобрать привычки» was greyed out in M3 (active since M8).
 - [x] «Новая привычка»: the name field is focused; pick a type (Отметка / Количество / Минуты — a target field appears for the last two), a schedule («Каждый день», «По дням недели» with day buttons, «Раз в неделю» with a number, «Каждые N дней»), difficulty (the XP hint changes), a goal, a start date, a reminder time. «Создать» opens the habit's page.
 - [x] Week grid: eight columns, today highlighted at the right. Click today's circle on a boolean habit → filled, `+10 XP` floats to the sidebar, the streak shows `1 дн.`; click again → empty, the XP goes back; `Ctrl+Z` / `Ctrl+Shift+Z` do the same.
 - [x] Back-fill: click yesterday and two days ago on a daily habit — the streak becomes 3. A day more than 7 days back is not shown; off-schedule days are faint dashes and cannot be clicked.
@@ -218,7 +218,7 @@ Verified automatically on 2026-11-09: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 ### Trees and skills
 - [x] «Навыки» in the sidebar opens the page. With no trees you see «Деревьев навыков пока нет».
 - [x] «Новое дерево» → «Из шаблона» → any of the 6 templates: a tree with 6–7 skills and dashed/solid prerequisite lines appears and is selected. «Пустое дерево» asks for a name, icon, colour, goal.
-- [x] «ИИ: построить дерево под цель» is greyed out.
+- [x] «ИИ: построить дерево под цель» was greyed out in M4 (active since M8).
 - [x] Tree menu (…): «Изменить», «Выше/Ниже» (order survives a restart), «Удалить» (toast «Отменить» brings it back; `Ctrl+Z` too).
 - [x] «+ Навык» creates a skill (name, icon, colour, max level, description, criteria); double-click a node edits it.
 
@@ -229,7 +229,7 @@ Verified automatically on 2026-11-09: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 - [x] Edit mode: drag from the bottom dot of a skill to the top dot of another → a prerequisite appears. Doing it in a circle shows the error toast «зависимости замкнулись бы в круг». Select an edge and press Delete → removed.
 - [x] Edges with «Ур. 2» or more carry the required level; an edge turns solid accent once the prerequisite reaches that level.
 - [x] Direction button: top→bottom / left→right re-lays the tree out and refits the view.
-- [x] Right-click a node: add child (new skill already requires it), add prerequisite…, create task, edit, delete; «Открыть заметку» and the AI item are disabled.
+- [x] Right-click a node: add child (new skill already requires it), add prerequisite…, create task, edit, delete; «Открыть заметку» (until M6) and the AI item (until M8) were disabled.
 - [x] A tree of ~60 skills (create several from templates and link by hand, or import later) lays out readably.
 
 ### XP
@@ -268,7 +268,7 @@ Run `pnpm tauri dev`. Nothing here was driven in the real window by the implemen
 - [x] Name: type a name, `Enter` → the sidebar footer shows it. Avatar: «Загрузить картинку» → a crop dialog (see below).
 - [x] Look: clicking a theme card, an accent swatch or a density option changes the app live. Themes «Полночь», «Угли», «Лес», «Моно» are greyed with «Откроется на N уровне»; a theme you already used before stays selectable.
 - [x] Notes: «Моё хранилище Obsidian» reveals a path field; the choice and the subfolder survive a restart (Настройки are not yet showing them — this is by design until M6).
-- [x] AI step says «Доступно позже»; the goal step creates a goal on `Enter` (a toast, the goal is on «Цели»); the last step lists `Ctrl+K`, `N`, `Ctrl+J`, `Ctrl+Shift+Space` (two are marked «появится позже») and «Открыть «Сегодня»» finishes.
+- [x] The AI step said «Доступно позже» in M5 (a real step since M8); the goal step creates a goal on `Enter` (a toast, the goal is on «Цели»); the last step lists `Ctrl+K`, `N`, `Ctrl+J`, `Ctrl+Shift+Space` (two are marked «появится позже») and «Открыть «Сегодня»» finishes.
 - [x] Настройки → Общие → «Запустить заново» opens the wizard again; skipping it changes nothing.
 
 ### Achievements gallery
@@ -279,7 +279,7 @@ Run `pnpm tauri dev`. Nothing here was driven in the real window by the implemen
 - [x] Tabs «Все / Открытые / В процессе / Закрытые», the category / rarity / source filters; a combination with no result says so.
 - [x] A card's menu (⋮): «Закрепить в витрине» on an unlocked one (a 7th pin is refused with a toast); built-ins have no «Изменить / Удалить».
 - [x] With celebrations off (Настройки → Опыт и уровни) no unlock toast appears, but the gallery still updates.
-- [x] «ИИ: предложить достижения» is greyed out.
+- [x] «ИИ: предложить достижения» was greyed out in M5 (active since M8).
 
 ### Own achievements
 - [x] «Новое достижение»: name, description, icon picker (click the big icon), rarity, category, XP (pre-filled from the rarity), «Скрытое», linked goal / skill.
@@ -387,8 +387,67 @@ Start normally (without `LLG_DB`) to get back to your own data. If `demo.db` alr
 - [ ] Complete a task on another screen and come back: the tiles and charts include it (the page refreshes itself).
 
 ### Known limitations of M7 (by design)
-- `ai_tip` joins in M8. The mood & energy chart stays empty until the daily reviews of M9 exist (the table and the query are ready).
+- `ai_tip` arrived in M8. The mood & energy chart stays empty until the daily reviews of M9 exist (the table and the query are ready).
 - Focus: only the session engine and the dashboard widget — the full-screen mode, breaks, ambient sounds, «strict», skill shares and the tray timer are M9.
 - The comparison is shown in the tiles and in the XP / tasks subtitles, not as an overlay line on the charts.
 - Goal progress history starts with the first day closed after the update; earlier days cannot be reconstructed.
 - Time by goal / area / skill is only as good as the estimates and focus sessions you record; tasks without either count as 0 minutes.
+
+
+---
+
+## M8 — AI Agent
+
+Verified automatically on 2026-11-10: `pnpm lint`, `pnpm typecheck`, `pnpm test` (1770 tests), `pnpm format:check`, `pnpm build`, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` (the secrets commands, including a real Credential Manager round trip on Windows), `pnpm ai:eval --mock` (all five scenarios). The chat, the proposal card (partial apply, undo), the failure notice and the provider service are covered by tests against a **fake HTTP server** (a stubbed `fetch` that streams real SSE chunks). **Never run against a real provider** — no API key was available to the implementing model. The app was started once with `LLG_DB=<throwaway>.db pnpm tauri dev` (your database was not touched): it booted, applied migration 6 and logged «app started»; the window itself was not inspected. The chat, the proposal card (partial selection, apply, undo), the settings block and the wizard were looked at in a plain browser against a scratch SQLite database (dark theme, 1440×900); light themes and the real window were not. Everything below is for a human; the items marked ★ need a free key (Gemini and Groq are the easiest).
+
+### Setting up
+- [ ] Настройки → «ИИ: провайдеры» on a fresh installation says there are no providers; «Добавить провайдера» opens a grid of services with one line each.
+- [ ] Pick «Google AI Studio (Gemini)»: «Получить ключ» opens the browser at aistudio.google.com. ★ Paste a key → «Загрузить список» fills the model list (the suggested model first) → «Добавить и проверить» shows «Готово: ответ за N мс» (and a note if the model takes no tools).
+- [ ] The key is not in any file: open `%APPDATA%\com.lifelikegame.app\lifelikegame.db` with any SQLite viewer and search for it — only `key_ref` (`ai-provider-…`) is there. In «Диспетчер учётных данных Windows» → «Учётные данные Windows» an entry `ai-provider-…` / `com.lifelikegame.app` exists. Deleting the provider («⋯» → «Удалить») removes that entry.
+- [ ] Wrong key ★: the test says why; the provider row shows a warning badge «ключ не принят». «Изменить» → a new key (the field says it is stored in the credential manager) → «Проверить подключение» → the badge goes away.
+- [ ] Add a second provider (Groq ★). The order can be changed with «⋯» → «Выше / Ниже»; the switch disables a provider without deleting it.
+- [ ] Local server: «Ollama (local)» with no key (start `ollama serve` with `OLLAMA_ORIGINS=http://tauri.localhost`) — the model list loads; plain `http://` to a non-local address is refused with «Только HTTPS».
+- [ ] «ИИ: поведение» (fallback, streaming, temperature, answer length, language), «ИИ: приватность» (notes text, review answers, «О себе», «Что отправляется»), each with a working ↺. «ИИ: память»: type a fact, «Сохранить», reopen — it is still there.
+- [ ] «ИИ: расход» shows requests today (/ the limit you typed), the month, tokens, latency, the last error and a cooldown timer; «Сбросить счётчики» zeroes today.
+
+### Chat ★
+- [ ] `Ctrl+J` opens the panel; on a fresh start it offers four flows and a message box. Type a question and press Enter: the answer streams in as Markdown, a muted line under it names the provider and model. Shift+Enter makes a new line. «Остановить» during an answer keeps the text written so far.
+- [ ] Ask «Какие у меня цели?» with a goal present: a compact line «Смотрю твои цели…» appears and turns into «Посмотрел данные: 1 запрос»; clicking it shows the data the agent read.
+- [ ] «Что отправляется в ИИ» (under the context bar) shows the JSON of your goals / today / level, the memory text and the tool names; with «Отправлять «О себе»» off, the bio is not in it.
+- [ ] Open a goal, `Ctrl+J`: the start screen offers «Говорить об этом экране»; the chat then shows the chip «Контекст: цель «…»», removable with ×. The goal's «ИИ» tab has four ready questions and lists the past conversations.
+- [ ] «Новая цель с ИИ» (Цели): asks «Чего ты хочешь достичь?»; the agent asks up to five short questions with answer chips (click one to answer), then proposes a goal with milestones, first-week tasks, maybe habits, a skill tree and achievements.
+- [ ] Restart the app: the last conversation is still open with its messages and the proposal card. «Открыть на всю страницу» (the arrows in the panel) opens `/ai` with the history; rename / archive / delete work.
+- [ ] «Ответить заново» under the last answer asks again; the shuffle button offers another provider for that answer.
+- [ ] Rate limit ★: with two providers, set the first one's «Запросов/мин» to 1 and send two messages quickly — the second goes to the next provider (a small «Переключаюсь…» line). With a single provider and a bad key the red block «Все провайдеры недоступны» lists the reason and offers «Повторить».
+- [ ] Turn the network off: the answer fails with the same block (reason «нет связи»); turn it on and press «Повторить» — it continues without asking the question again.
+
+### Proposals ★
+- [ ] The card lists everything grouped (Цель · Этапы · Задачи по неделям · Привычки · Дерево навыков with a small picture · Достижения), with the counters «Будет создано: 1 цель, 5 этапов, …». Nothing exists in the app yet — check «Цели» and «Сегодня».
+- [ ] The pencil on a task changes its title / date / estimate and saves (a bad date shows why); un-tick the goal: a notice offers to un-tick what depends on it.
+- [ ] «Применить выбранное»: the goal, tasks, habits, tree and achievements appear, linked (tasks on the goal's page, skills on the tree); «Цели» marks the goal «От ИИ»; the card collapses to «Применено N из N» with «Открыть цель».
+- [ ] «Отменить применение»: a dialog says how many items will go. Complete one of the created tasks first, then undo again: that task is listed as changed; «Убрать только нетронутое» keeps it, «Убрать и изменённое» removes it and takes its XP back.
+- [ ] «Отклонить» marks a pending card «Отклонено». «Попросить изменить» puts «Измени: » in the message box.
+- [ ] «ИИ: спланировать день» (Сегодня): a short plan in bullets and a card that moves tasks to today; applying changes their dates, undo puts them back.
+- [ ] «Разбить с ИИ» on a task that rolled over 3 times (or «ИИ: разбить на подзадачи» in its details) proposes 3–8 subtasks of that task.
+- [ ] «ИИ: предложить достижения» proposes 5–10; after applying they show in «Достижения» as «От ИИ» and their progress bars work. A hidden one shows «???» until unlocked.
+- [ ] Applying a proposal counts for the «Союзник ИИ» achievement (5 applied proposals).
+
+- [ ] A thinking model on OpenRouter shows «<провайдер> размышляет… N символов» while it works (the counter grows); a request that only waits (no counter, no text) fails within about two minutes instead of spinning forever.
+- [ ] «Применить» on a proposal that cannot be applied (e.g. cancel one of its tasks first in Today) shows a calm red toast with the reason and the card stays «Ожидает» — never a full-screen «Что-то пошло не так».
+- [ ] Reasoning model ★ (for example a Kimi or `thinking` model on OpenRouter): a normal chat answer arrives; if the model spends its whole answer limit on thinking, the agent retries once with a larger limit, and if that fails too the chat shows «Модель не написала ответ» with a «Повторить» button — never a silent empty bubble. Settings → «ИИ: поведение» → «Максимальная длина ответа» is 4096 by default.
+
+### Elsewhere
+- [ ] «Главная» → «Виджеты»: «Совет дня» is offered only once a provider exists; it shows one short tip, «Другой совет» asks again; without AI a placed widget says to connect it. Restart the app the same day: the same tip appears without a new request.
+- [ ] Stats → «Недельная сводка ИИ»: a summary of the week with patterns and suggestions.
+- [ ] `Ctrl+K` → «ИИ» group: ask, new goal, plan the day, build a tree, weekly summary.
+- [ ] First-run wizard (Настройки → Общие → «Запустить заново»): the AI step lists five services with «Получить ключ» links; a key + «Проверить подключение» ★ connects; «Сделаю позже» skips. If AI is connected, the goal step offers «Расскажи о своих целях».
+- [ ] `pnpm ai:eval --mock` prints five PASS rows. ★ With `ai-eval.providers.json` (see `scripts/ai-eval.ts`) and your keys in environment variables, `pnpm ai:eval` prints one row per provider and scenario — the acceptance criterion "valid proposal with Gemini and with one open model (Groq)" is read from it.
+- [ ] Look at the panel, the card and the settings block in a light theme and in «Высокий контраст».
+
+### Known limitations of M8 (by design)
+- Not run against real providers by the implementing model (see above). Streaming through the Tauri HTTP plugin has only been exercised with a fake `fetch`; if a provider's stream does not arrive piece by piece in the real app, switch off «Показывать ответ по мере написания» and tell the developer.
+- Tasks proposed by the agent are one-off (no `recurrence`); repetition is proposed as a habit. The agent cannot complete tasks, only cancel them.
+- A proposal's note files are written after the database commit: if a file fails, the rest stays applied and the card says which note failed.
+- The skill-tree picture in the card is an SVG layout by prerequisite depth, not the interactive React Flow canvas.
+- Summaries of very long conversations are kept in memory only (rebuilt after a restart).
+- Reviews (M9) do not exist yet: `get_reviews` returns nothing, and the weekly summary works from statistics alone.

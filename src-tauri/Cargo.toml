@@ -22,6 +22,9 @@ tauri-plugin-window-state = "2"
 tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
+tauri-plugin-http = "2"
+# keyring 4 needs Rust 1.88 and a split store-crate API; 3.x is what the project's MSRV (1.80) allows.
+keyring = { version = "3", features = ["windows-native"] }
 notify = "8"
 percent-encoding = "2"
 log = "0.4"

@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { capacityOverflow } from '@/domain/tasks/views';
 import type { TodayView } from '@/domain/tasks/views';
 import type { LogicalDate } from '@/domain/time';
+import { Sparkles } from 'lucide-react';
+import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
+import { aiEntries } from '../../ai/entries';
 import { ProgressRing } from '@/ui/ProgressRing';
 import { useFormatters } from '@/ui/useFormatters';
 
@@ -61,6 +64,16 @@ export function TodayHeader({
           ) : null}
         </div>
       </div>
+      <Button
+        variant="secondary"
+        className="ml-auto"
+        onClick={() => {
+          void aiEntries.planDay();
+        }}
+      >
+        <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
+        {t('today.ai_plan')}
+      </Button>
       <ProgressRing
         value={planned === 0 ? 0 : done / planned}
         size={52}
