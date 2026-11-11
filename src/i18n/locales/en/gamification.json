@@ -21,5 +21,14 @@
     "unlocked": "Unlocked",
     "continue": "Continue",
     "toast": "New level: {{level}}"
+  },
+  "penalty": {
+    "toast": "Penalties: −{{xp}} XP",
+    "overdue_tasks_one": "{{count}} overdue task",
+    "overdue_tasks_other": "{{count}} overdue tasks",
+    "missed_habits_one": "{{count}} missed habit",
+    "missed_habits_other": "{{count}} missed habits",
+    "decayed_skills_one": "{{count}} skill is decaying",
+    "decayed_skills_other": "{{count}} skills are decaying"
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Long-lived services that run for the whole session: the activity log, query invalidation, the
- * DayRollover loop and the notes vault. Started once from `bootstrap`; each piece talks to the rest only through
+ * DayRollover loop, the notes vault and the desktop integration (reminders, tray, hotkeys). Started once from `bootstrap`; each piece talks to the rest only through
  * the bus and the database.
  */
 import type { QueryClient } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ import { systemClock, systemTimeZone } from '@/services/clock';
 import { createDayRollover } from '@/services/dayRollover';
 import { logger } from '@/services/logger';
 import { installQueryInvalidation } from '@/services/queryInvalidation';
+import { startSystemServices } from './systemServices';
 
 /** Returns a function that stops everything (used by tests and hot reload). */
 export function startBackgroundServices(repos: Repositories, queryClient: QueryClient): () => void {
@@ -64,7 +65,11 @@ export function startBackgroundServices(repos: Repositories, queryClient: QueryC
   const stopFollowingVault = followVaultSettings();
   void startVault();
 
+  // Reminders, the tray, global hotkeys, autostart and the Quick Add window (M9).
+  const stopSystem = startSystemServices(repos);
+
   return () => {
+    stopSystem();
     stopFollowingVault();
     stopVault();
     stopped = true;

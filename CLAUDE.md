@@ -39,7 +39,7 @@ This repository currently contains **only specifications**. Your job, as the cod
 | Lint/format | ESLint (typescript-eslint strict) + Prettier; `cargo fmt` + `clippy` |
 | Package manager | **pnpm** |
 
-Tauri plugins in use: `sql`, `fs`, `dialog`, `http`, `notification`, `global-shortcut`, `autostart`, `single-instance`, `window-state`, `opener`, `process`, `log`, `updater` (optional, last milestone). Secrets go in the **Windows Credential Manager** through the Rust `keyring` crate, exposed as custom commands.
+Tauri plugins in use: `sql`, `fs`, `dialog`, `http`, `global-shortcut`, `autostart`, `single-instance`, `window-state`, `opener`, `process`, `log`, `updater` (optional, last milestone). Toasts use the `tauri-winrt-notification` crate directly instead of `tauri-plugin-notification` (clicks and snooze buttons, see `docs/decisions.md`). Secrets go in the **Windows Credential Manager** through the Rust `keyring` crate, exposed as custom commands.
 
 ## 3. Repository layout (target)
 

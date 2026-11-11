@@ -8,12 +8,13 @@ import { bootstrap } from '@/app/bootstrap';
 import { getI18n } from '@/i18n';
 import { logger } from '@/services/logger';
 import { windowService } from '@/services/window';
+import { useSettingsStore } from '@/features/settings/store';
 
 /** The window starts hidden; reveal it once the first frame has actually been painted. */
-function revealWindowAfterFirstPaint(): void {
+function revealWindowAfterFirstPaint(startMinimized?: boolean): void {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      void windowService.appReady();
+      void windowService.appReady(startMinimized);
     });
   });
 }
@@ -41,7 +42,14 @@ async function main(): Promise<void> {
     }
     root.render(content);
   }
-  revealWindowAfterFirstPaint();
+  // After an autostart the app waits in the tray unless the user turned that off.
+  let startMinimized: boolean | undefined;
+  try {
+    startMinimized = useSettingsStore.getState().settings['general.start_minimized'];
+  } catch {
+    startMinimized = undefined;
+  }
+  revealWindowAfterFirstPaint(startMinimized);
 }
 
 void main();

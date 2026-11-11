@@ -70,6 +70,27 @@ export function UiEffects(): null {
         });
       }),
 
+      // The end-of-day summary of penalties (hard / custom mode), e.g. "Штрафы: −35 XP (2 …)".
+      bus.on('day.closed', (event) => {
+        const p = event.summary.penalties;
+        if (!p || (event.summary.penaltyXp <= 0 && p.decayXp <= 0)) return;
+        const parts: string[] = [];
+        if (p.overdueTasks > 0) {
+          parts.push(t('gamification:penalty.overdue_tasks', { count: p.overdueTasks }));
+        }
+        if (p.missedHabits > 0) {
+          parts.push(t('gamification:penalty.missed_habits', { count: p.missedHabits }));
+        }
+        if (p.decayedSkills > 0) {
+          parts.push(t('gamification:penalty.decayed_skills', { count: p.decayedSkills }));
+        }
+        toast.show({
+          title: t('gamification:penalty.toast', { xp: event.summary.penaltyXp }),
+          description: parts.join(', '),
+          duration: 8000,
+        });
+      }),
+
       bus.on('task.deleted', (event) => {
         if (useTasksUi.getState().detailId === event.taskId) useTasksUi.getState().openDetail(null);
       }),

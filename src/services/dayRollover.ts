@@ -6,7 +6,8 @@
  *
  * Closing a day also finalises the streaks (a habit or the global streak that would break spends a
  * freeze token, tokens are earned — features/habits/dayClose.ts), and a new day tops up the
- * lazily materialised instances of recurring series. Penalties (hard mode) join in M9.
+ * lazily materialised instances of recurring series. In hard / custom mode the penalties of
+ * docs/04-gamification.md §5 are applied (features/gamification/penalties.ts).
  */
 import type { Repositories } from '@/db/instance';
 import type { DaySummary } from '@/domain/gamification/events';
@@ -15,6 +16,8 @@ import { isOpenGoal } from '@/domain/goals/types';
 import { closableDates, planRollover } from '@/domain/tasks/rollover';
 import { getLogicalDate, type Clock, type LogicalDate } from '@/domain/time';
 import { loadGoalsSnapshot } from '@/features/goals/load';
+import { hasAnyPenalty, penaltyRules } from '@/domain/gamification/penalties';
+import { applyDayPenalties } from '@/features/gamification/penalties';
 import { closeHabitsForDay } from '@/features/habits/dayClose';
 import { materializeAll } from '@/features/tasks/recurrenceOps';
 import type { DomainEventMap, EventBus } from './bus';
@@ -54,12 +57,29 @@ export function createDayRollover(deps: DayRolloverDeps) {
       await r.tasks.applyRollover(moves);
 
       const habitClose = await closeHabitsForDay(r, date, settings);
+      const xpEarned = await r.xp.profileXpOn(date);
+      // After the freezes: an occurrence a token protected is never a miss.
+      const penalties = await applyDayPenalties(r, date, settings);
+      const penaltyXp = penalties.overdue.xp + penalties.habits.xp;
 
       const summary: DaySummary = {
         tasksDone: await r.tasks.countDoneOn(date),
-        xpEarned: await r.xp.profileXpOn(date),
+        xpEarned,
         rolledOver: moves.length,
-        penaltyXp: 0,
+        penaltyXp,
+        // Soft mode (the default) keeps the summary as it always was.
+        ...(hasAnyPenalty(penaltyRules(settings))
+          ? {
+              penalties: {
+                overdueTasks: penalties.overdue.tasks,
+                overdueXp: penalties.overdue.xp,
+                missedHabits: penalties.habits.habits,
+                habitXp: penalties.habits.xp,
+                decayedSkills: penalties.decay.skills,
+                decayXp: penalties.decay.xp,
+              },
+            }
+          : {}),
         habitsDone: habitClose.habitsDone,
         habitsFrozen: habitClose.habitsFrozen,
         streakFrozen: habitClose.streakFrozen,

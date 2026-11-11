@@ -5,6 +5,9 @@
 mod backup;
 mod commands;
 mod migrations;
+mod notify;
+mod quick_add;
+mod shortcuts;
 mod state;
 mod tray;
 mod vault;
@@ -13,7 +16,8 @@ mod window;
 
 use std::time::Duration;
 
-use tauri::{Manager, WindowEvent};
+use tauri::{Emitter, Manager, WindowEvent};
+use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
 use tauri_plugin_window_state::StateFlags;
 
@@ -47,6 +51,13 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        // Autostart launches the app with `--minimized`: it waits in the tray (unless
+        // `general.start_minimized` is off, see `app_ready`).
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec!["--minimized"]),
+        ))
         .manage(AppState::new(started_minimized))
         .manage(commands::vault::VaultState::default())
         .manage(commands::secrets::SecretsState::native())
@@ -54,10 +65,21 @@ pub fn run() {
             commands::system::set_minimize_to_tray,
             commands::system::app_ready,
             commands::system::set_tray_labels,
+            commands::system::set_tray_tooltip,
+            commands::system::notify_show,
+            commands::system::global_shortcuts_set,
+            commands::system::autostart_set,
+            commands::system::autostart_get,
+            commands::system::quick_add_show,
+            commands::system::quick_add_hide,
+            commands::system::main_window_show,
             commands::system::db_url,
             commands::avatar::avatar_save,
             commands::avatar::avatar_read,
             commands::avatar::avatar_delete,
+            commands::sounds::sound_save,
+            commands::sounds::sound_read,
+            commands::sounds::sound_delete,
             commands::export::export_text_file,
             commands::secrets::secrets_set,
             commands::secrets::secrets_get,
@@ -143,6 +165,12 @@ pub fn run() {
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() == MAIN_WINDOW && window.state::<AppState>().minimize_to_tray() {
+                    api.prevent_close();
+                    let _ = window.hide();
+                    // The frontend shows a one-time hint that the app keeps running in the tray.
+                    let _ = window.emit("window-hidden-to-tray", ());
+                } else if window.label() == quick_add::QUICK_ADD_WINDOW {
+                    // The quick-add window is reused: hide it instead of destroying it.
                     api.prevent_close();
                     let _ = window.hide();
                 }

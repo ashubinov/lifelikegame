@@ -66,13 +66,13 @@ The UI is a settings page with a left section list and a search box that filters
 - "Open vault in Obsidian" button (`obsidian://open?path=…`)
 
 ### Notifications (see notifications doc)
-`notifications.task_reminder` (true), `notifications.task_lead_minutes` (10), `notifications.deadline_reminder` (true), `notifications.habit_reminder` (true), `notifications.morning_plan` (true), `notifications.morning_time` (`09:00`), `notifications.evening_review` (true), `notifications.weekly_review` (true), `notifications.streak_at_risk` (true), `notifications.celebrate_when_hidden` (false), `notifications.quiet_hours_enabled` (true), `notifications.quiet_start` (`23:00`), `notifications.quiet_end` (`08:00`).
+`notifications.task_reminder` (true), `notifications.task_lead_minutes` (10), `notifications.deadline_reminder` (true), `notifications.habit_reminder` (true), `notifications.morning_plan` (true), `notifications.morning_time` (`09:00`), `notifications.evening_review` (true), `notifications.weekly_review` (true), `notifications.streak_at_risk` (true), `notifications.celebrate_when_hidden` (false), `notifications.quiet_hours_enabled` (true), `notifications.quiet_start` (`23:00`), `notifications.quiet_end` (`08:00`). Internal (M9): `notifications.paused_until` (null; the tray pause), `notifications.tray_hint_shown` (false).
 
 ### Focus
-`focus.length_minutes` (25), `focus.short_break_minutes` (5), `focus.long_break_minutes` (15), `focus.long_break_every` (4), `focus.auto_start_breaks` (false), `focus.sound_at_end` (true), `focus.strict` (false), `focus.ambient_sound` (`off`), `focus.ambient_volume` (0.5).
+`focus.length_minutes` (25), `focus.short_break_minutes` (5), `focus.long_break_minutes` (15), `focus.long_break_every` (4), `focus.auto_start_breaks` (false), `focus.sound_at_end` (true), `focus.strict` (false), `focus.ambient_sound` (`off` | `rain` | `cafe` | `white` | `forest` | a custom sound id), `focus.ambient_volume` (0.5), `focus.custom_sounds` (`[]`: `{id, name, file}` of the user's files), `focus.overlay_on_start` (false). Internal (M9): `focus.break` (the running break: `{kind, startedAt, minutes}` or null), `focus.cycle_count` (sessions since the last long break).
 
 ### Reviews
-`reviews.daily_time` (21:30), `reviews.weekly_day` (`sunday`), `reviews.daily_questions` (list), `reviews.weekly_questions` (list), `reviews.ai_summary` (true). An empty question list means "use the localized built-in questions".
+`reviews.daily_time` (21:30), `reviews.weekly_day` (`sunday`), `reviews.daily_questions` (list), `reviews.weekly_questions` (list; also used by monthly reviews), `reviews.ai_summary` (true), `reviews.daily_heading` (`""` = the localized "Итоги дня"; the heading of the review section in the daily note). An empty question list means "use the localized built-in questions".
 
 ### AI (see docs/ai/)
 - Providers list (add/edit/reorder/enable/test/delete), plus a "Add free provider" wizard with presets.
@@ -85,7 +85,7 @@ The UI is a settings page with a left section list and a search box that filters
 - Usage panel: requests and tokens per provider today and this month, plus current cooldowns.
 
 ### Hotkeys
-A table of all actions → shortcut, with rebind, reset, and conflict warnings.
+A table of all actions → shortcut, with rebind, reset, and conflict warnings. `hotkeys.bindings` stores only changes (action id → combo, `""` = unbound); the action list and defaults are in `src/domain/hotkeyCatalog.ts`. Global shortcuts show their registration error.
 
 ### Privacy & security
 - `privacy.app_lock` (false) + PIN set/change, `privacy.lock_after_minutes` (15)

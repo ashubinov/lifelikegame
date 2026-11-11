@@ -12,7 +12,11 @@
     "notes": "Notes & Obsidian",
     "notes_folders": "Vault folders and daily notes",
     "editor": "Notes editor",
-    "dashboard": "Home and stats"
+    "dashboard": "Home and stats",
+    "notifications": "Notifications",
+    "focus": "Focus",
+    "reviews": "Reviews and journal",
+    "hotkeys": "Hotkeys"
   },
   "appearance": {
     "theme": {
@@ -44,6 +48,15 @@
       "label": "Getting started",
       "description": "Go through the first-run setup again.",
       "button": "Run again"
+    },
+    "autostart": {
+      "label": "Start with Windows",
+      "description": "The app starts when you sign in.",
+      "failed": "Could not change autostart"
+    },
+    "start_minimized": {
+      "label": "Start minimised to the tray",
+      "description": "On autostart the window stays closed — the app waits in the tray and sends reminders."
     }
   },
   "languages": {
@@ -118,6 +131,35 @@
     "unlock_all_cosmetics": {
       "label": "Unlock all cosmetics",
       "description": "Frames, titles, themes and backgrounds are available at once, without levels or achievements."
+    },
+    "penalties": {
+      "mode": {
+        "label": "Penalty mode",
+        "soft": "Soft",
+        "hard": "Hard",
+        "custom": "Custom",
+        "description_soft": "XP is never taken away. Streaks can break (freezes help).",
+        "description_hard": "Overdue tasks, missed habits and idle skills cost XP when the day closes.",
+        "description_custom": "Turn on and tune each penalty separately."
+      },
+      "days": "days",
+      "overdue": {
+        "label": "Penalty for overdue tasks",
+        "first": "First day overdue",
+        "first_description": "Share of the task's base XP. Each further day takes the share below, never more than 100 % in total.",
+        "daily": "Each further day"
+      },
+      "habit": {
+        "label": "Penalty for missed habits",
+        "pct": "Missed habit",
+        "description": "Share of the habit's base XP per miss. Logging that day later gives it back."
+      },
+      "decay": {
+        "label": "Skill decay",
+        "after": "Decay after being idle for",
+        "daily": "Loss per day",
+        "description": "Share of the XP inside the skill's current level. A skill's level never goes down."
+      }
     }
   },
   "difficulty": {
@@ -379,6 +421,172 @@
       "label": "Home layout",
       "description": "Put the widgets on the home screen back where they started. The options of the widgets themselves are kept.",
       "reset": "Reset the layout"
+    }
+  },
+  "weekdays": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  },
+  "notifications": {
+    "minutes": "min",
+    "paused": {
+      "label": "Notifications are paused",
+      "description": "Until {{until}}. Reminders are queued and arrive after the pause if they still matter.",
+      "resume": "Resume"
+    },
+    "task_reminder": {
+      "label": "Reminders for timed tasks",
+      "description": "Before a task that has a time."
+    },
+    "task_lead": {
+      "label": "Minutes before"
+    },
+    "deadline": {
+      "label": "Deadlines",
+      "description": "At 10:00 the day before and on the due day."
+    },
+    "habit": {
+      "label": "Habits",
+      "description": "At a habit's reminder time, if it is not logged yet."
+    },
+    "morning": {
+      "label": "Morning plan",
+      "description": "“N tasks for today”.",
+      "time": "Morning plan time"
+    },
+    "evening": {
+      "label": "Evening review",
+      "description": "At the daily review time, if not done yet."
+    },
+    "weekly": {
+      "label": "Weekly review",
+      "description": "On the weekly review day."
+    },
+    "streak": {
+      "label": "Streak at risk",
+      "description": "At 21:00 if nothing is done today and the streak is 3 days or more."
+    },
+    "celebrate": {
+      "label": "Achievements and levels while the window is hidden",
+      "description": "A short notification instead of the celebration screen."
+    },
+    "quiet": {
+      "label": "Quiet hours",
+      "description": "Notifications are held; afterwards only the ones that still matter arrive.",
+      "start": "Quiet hours start",
+      "end": "Quiet hours end"
+    }
+  },
+  "focus": {
+    "min": "min",
+    "length": "Focus session length",
+    "short_break": "Short break",
+    "long_break": "Long break",
+    "long_every": {
+      "label": "Long break after every",
+      "description": "Finished sessions before a long break."
+    },
+    "auto_breaks": {
+      "label": "Start breaks automatically",
+      "description": "Otherwise a session ends with an offer to start the break."
+    },
+    "sound_at_end": {
+      "label": "Sound at the end",
+      "description": "A soft chime at the end of a session and a break (uses the general sound volume)."
+    },
+    "strict": {
+      "label": "Strict mode",
+      "description": "Finishing a session early abandons it: no XP."
+    },
+    "overlay": {
+      "label": "Focus overlay on start",
+      "description": "Dim everything except the task and the timer when a session starts."
+    },
+    "ambient": {
+      "label": "Ambient sound",
+      "description": "Plays while a session runs. The built-in sounds are generated on the fly and take no space."
+    },
+    "sounds": {
+      "label": "Your own sounds",
+      "description": "Add an audio file (mp3, ogg, wav, m4a, flac) — it joins the ambient sounds.",
+      "add": "Add a file",
+      "remove": "Remove “{{name}}”",
+      "added": "Sound “{{name}}” added",
+      "failed": "Could not add the sound (mp3, ogg, wav, m4a, flac up to 40 MB)"
+    }
+  },
+  "reviews": {
+    "daily_time": {
+      "label": "Daily review time",
+      "description": "When to remind you to review the day."
+    },
+    "weekly_day": "Weekly review day",
+    "daily_questions": "Daily review questions",
+    "weekly_questions": "Weekly and monthly review questions",
+    "questions_description": "One question per line. Empty — the built-in questions.",
+    "heading": {
+      "label": "Heading in the daily note",
+      "description": "The review is written under this heading of the daily note; saving again replaces only this section."
+    },
+    "ai_summary": {
+      "label": "AI summary in weekly reviews",
+      "description": "An “Ask for a summary” button in weekly and monthly reviews (needs a connected AI)."
+    }
+  },
+  "hotkeys": {
+    "description": "Press the pencil, then the keys. A single key can start a sequence (G, then T). Esc cancels, Backspace removes the shortcut.",
+    "cheatsheet": "Keyboard shortcuts",
+    "cheatsheet_hint": "Change them in Settings → Hotkeys.",
+    "then": "then",
+    "fixed_escape": "Close a panel or dialog",
+    "recording": "Press the keys…",
+    "cancel": "Cancel",
+    "change": "Change shortcut",
+    "reset": "Back to default",
+    "reset_all": "Reset all shortcuts",
+    "none": "none",
+    "conflict": "conflict",
+    "global_needs_modifier": "A global shortcut needs Ctrl, Alt or Win",
+    "global_failed": "Could not register: {{error}}. Another program may own this shortcut.",
+    "groups": {
+      "general": "General",
+      "tasks": "Tasks and notes",
+      "focus": "Focus",
+      "navigation": "Go to",
+      "global": "Global (work in other programs too)"
+    },
+    "actions": {
+      "palette_toggle": "Command palette",
+      "right-panel_toggle": "AI panel",
+      "settings_open": "Settings",
+      "cheatsheet": "Shortcut cheat sheet",
+      "undo": "Undo",
+      "redo": "Redo",
+      "redo_y": "Redo (alternative)",
+      "task_new": "New task",
+      "task_new_mod": "New task (with Ctrl)",
+      "notes_daily": "Daily note",
+      "review_daily": "Daily review",
+      "focus_toggle": "Start or stop focus",
+      "focus_overlay": "Focus overlay",
+      "go_today": "Today",
+      "go_goals": "Goals",
+      "go_habits": "Habits",
+      "go_calendar": "Calendar",
+      "go_skills": "Skills",
+      "go_achievements": "Achievements",
+      "go_notes": "Notes",
+      "go_graph": "Graph",
+      "go_profile": "Profile",
+      "go_journal": "Journal",
+      "go_stats": "Stats",
+      "global_quick_add": "Quick task from any program",
+      "global_toggle_window": "Show or hide the window"
     }
   }
 }

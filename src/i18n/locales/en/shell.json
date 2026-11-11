@@ -43,7 +43,20 @@
   "tray": {
     "open": "Open",
     "quit": "Quit",
-    "tooltip": "LifeLikeGame"
+    "tooltip": "LifeLikeGame",
+    "quick_add": "Quick task…",
+    "focus": "Start focus",
+    "pause": "Pause notifications",
+    "pause_hour": "For 1 hour",
+    "pause_morning": "Until morning",
+    "resume": "Resume",
+    "tooltip_tasks_one": "LifeLikeGame — {{count}} task left",
+    "tooltip_tasks_other": "LifeLikeGame — {{count}} tasks left",
+    "tooltip_done": "LifeLikeGame — all done for today",
+    "tooltip_focus": "Focus: {{minutes}} min left",
+    "tooltip_break": "Break: {{minutes}} min left",
+    "hint_title": "LifeLikeGame keeps running in the tray",
+    "hint_body": "The window is closed, but reminders will still arrive. Click the tray icon to open it."
   },
   "error": {
     "title": "Something went wrong",
@@ -54,5 +67,38 @@
     "fatal_title": "The app could not start",
     "fatal_hint": "Your data is safe. Close the app and open it again. If the error repeats, copy the details and attach them to a bug report.",
     "reload": "Reload"
+  },
+  "notify": {
+    "task_time": "Starts at {{time}}",
+    "task_soon": "Starting soon",
+    "deadline_today": "Due today",
+    "deadline_tomorrow": "Due tomorrow",
+    "habit": "Time to log your habit",
+    "morning_title": "Plan for the day",
+    "morning_body_one": "{{count}} task for today",
+    "morning_body_other": "{{count}} tasks for today",
+    "evening_title": "Review your day",
+    "evening_body": "A couple of minutes: what went well, what got in the way, top 3 for tomorrow.",
+    "weekly_title": "Weekly review",
+    "weekly_body": "A good moment to look back at the week and choose next week's focus.",
+    "streak_title_one": "Your {{count}}-day streak is at risk",
+    "streak_title_other": "Your {{count}}-day streak is at risk",
+    "streak_body": "Nothing is done yet today.",
+    "snooze_10": "In 10 min",
+    "snooze_60": "In 1 h",
+    "snooze_tomorrow": "Tomorrow",
+    "snoozed": "Reminder snoozed",
+    "paused_hour": "Notifications paused for 1 hour",
+    "paused_morning": "Notifications paused until morning",
+    "resumed": "Notifications are back on",
+    "level_up": "New level: {{level}}",
+    "achievement": "Achievement unlocked"
+  },
+  "quick_add_window": {
+    "label": "Quick task",
+    "placeholder": "New task: “call mom tomorrow 18:00 !high”",
+    "hint": "Dates, times, difficulty and tags are recognised as in the task list",
+    "added": "Task added",
+    "failed": "Could not add the task — open the app"
   }
 }

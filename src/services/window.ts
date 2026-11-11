@@ -9,6 +9,19 @@ import { logger } from './logger';
 
 const available = (): boolean => isTauri();
 
+/** Every text of the tray menu (docs/features/notifications-tray-hotkeys.md "Tray"). */
+export interface TrayLabels {
+  open: string;
+  quickAdd: string;
+  focus: string;
+  pause: string;
+  pauseHour: string;
+  pauseMorning: string;
+  resume: string;
+  quit: string;
+  tooltip: string;
+}
+
 async function safely(action: string, task: () => Promise<unknown>): Promise<void> {
   if (!available()) return;
   try {
@@ -55,13 +68,17 @@ export const windowService = {
     };
   },
 
-  /** Reveals the (initially hidden) main window once the first frame is painted. */
-  appReady: () => safely('appReady', () => invoke('app_ready')),
+  /**
+   * Reveals the (initially hidden) main window once the first frame is painted. After an
+   * autostart it stays in the tray unless `startMinimized` is false.
+   */
+  appReady: (startMinimized?: boolean) =>
+    safely('appReady', () => invoke('app_ready', { startMinimized: startMinimized ?? null })),
 
   /** Keeps the Rust close handler in sync with `general.minimize_to_tray`. */
   setMinimizeToTray: (enabled: boolean) =>
     safely('setMinimizeToTray', () => invoke('set_minimize_to_tray', { enabled })),
 
-  setTrayLabels: (labels: { open: string; quit: string; tooltip: string }) =>
-    safely('setTrayLabels', () => invoke('set_tray_labels', labels)),
+  setTrayLabels: (labels: TrayLabels) =>
+    safely('setTrayLabels', () => invoke('set_tray_labels', { labels })),
 };

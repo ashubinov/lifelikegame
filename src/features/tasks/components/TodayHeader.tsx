@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { capacityOverflow } from '@/domain/tasks/views';
 import type { TodayView } from '@/domain/tasks/views';
 import type { LogicalDate } from '@/domain/time';
-import { Sparkles } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { NotebookPen, Sparkles } from 'lucide-react';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { aiEntries } from '../../ai/entries';
@@ -26,6 +27,7 @@ export function TodayHeader({
 }: TodayHeaderProps): ReactElement {
   const { t } = useTranslation('tasks');
   const f = useFormatters();
+  const navigate = useNavigate();
 
   const done = view?.done ?? 0;
   const planned = view?.planned ?? 0;
@@ -65,8 +67,20 @@ export function TodayHeader({
         </div>
       </div>
       <Button
-        variant="secondary"
+        variant="ghost"
         className="ml-auto"
+        onClick={() => {
+          void navigate({
+            to: '/journal/review/$type/$date',
+            params: { type: 'daily', date: today },
+          });
+        }}
+      >
+        <NotebookPen size={14} strokeWidth={1.75} aria-hidden="true" />
+        {t('today.review_day')}
+      </Button>
+      <Button
+        variant="secondary"
         onClick={() => {
           void aiEntries.planDay();
         }}

@@ -2,7 +2,8 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Switch } from '@/ui/Switch';
-import { useSettingBinding } from '../hooks';
+import { useSetting, useSettingBinding } from '../hooks';
+import { ChoiceSetting, NumberSetting, SwitchSetting } from './controls';
 import { Section } from './Section';
 import { reportFailure } from './reportFailure';
 import { SettingRow } from './SettingRow';
@@ -117,6 +118,95 @@ export function GamificationSettings(): ReactElement {
           />
         )}
       </SettingRow>
+
+      <PenaltySettings />
     </Section>
+  );
+}
+
+/** Penalty modes (docs/04-gamification.md §5): soft (default), hard, or custom per rule. */
+function PenaltySettings(): ReactElement {
+  const { t } = useTranslation('settings');
+  const mode = useSetting('gamification.penalty_mode');
+  const custom = mode === 'custom';
+  const overdue = useSetting('penalty.overdue_enabled');
+  const habitMiss = useSetting('penalty.habit_miss_enabled');
+  const decay = useSetting('skills.decay_enabled');
+  const p = 'gamification.penalties';
+  return (
+    <>
+      <ChoiceSetting
+        setting="gamification.penalty_mode"
+        label={t(`${p}.mode.label`)}
+        description={t(`${p}.mode.description_${mode}`)}
+        options={[
+          { value: 'soft', label: t(`${p}.mode.soft`) },
+          { value: 'hard', label: t(`${p}.mode.hard`) },
+          { value: 'custom', label: t(`${p}.mode.custom`) },
+        ]}
+      />
+      {mode !== 'soft' ? (
+        <>
+          {custom ? (
+            <SwitchSetting setting="penalty.overdue_enabled" label={t(`${p}.overdue.label`)} />
+          ) : null}
+          {!custom || overdue ? (
+            <>
+              <NumberSetting
+                setting="penalty.overdue_first_pct"
+                label={t(`${p}.overdue.first`)}
+                description={t(`${p}.overdue.first_description`)}
+                min={0}
+                max={100}
+                suffix="%"
+              />
+              <NumberSetting
+                setting="penalty.overdue_daily_pct"
+                label={t(`${p}.overdue.daily`)}
+                min={0}
+                max={100}
+                suffix="%"
+              />
+            </>
+          ) : null}
+          {custom ? (
+            <SwitchSetting setting="penalty.habit_miss_enabled" label={t(`${p}.habit.label`)} />
+          ) : null}
+          {!custom || habitMiss ? (
+            <NumberSetting
+              setting="penalty.habit_miss_pct"
+              label={t(`${p}.habit.pct`)}
+              description={t(`${p}.habit.description`)}
+              min={0}
+              max={100}
+              suffix="%"
+            />
+          ) : null}
+          {custom ? (
+            <SwitchSetting setting="skills.decay_enabled" label={t(`${p}.decay.label`)} />
+          ) : null}
+          {!custom || decay ? (
+            <>
+              <NumberSetting
+                setting="skills.decay_after_days"
+                label={t(`${p}.decay.after`)}
+                min={1}
+                max={365}
+                suffix={t(`${p}.days`)}
+              />
+              <NumberSetting
+                setting="skills.decay_daily_pct"
+                label={t(`${p}.decay.daily`)}
+                description={t(`${p}.decay.description`)}
+                min={0}
+                max={100}
+                step={0.5}
+                suffix="%"
+              />
+            </>
+          ) : null}
+        </>
+      ) : null}
+    </>
   );
 }

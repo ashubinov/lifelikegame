@@ -33,6 +33,13 @@ export default defineConfig({
     target: 'es2022',
     minify: !debugBuild,
     sourcemap: debugBuild,
+    // Two pages: the app, and the small global Quick Add window (docs/features/notifications-tray-hotkeys.md).
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        quickAdd: fileURLToPath(new URL('./quick-add.html', import.meta.url)),
+      },
+    },
   },
   test: {
     environment: 'node',

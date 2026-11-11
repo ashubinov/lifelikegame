@@ -60,7 +60,13 @@ describe('finishing', () => {
     h.clock.advanceMinutes(25);
     const result = await focus.finish('stop');
     // 25 min = 5 chunks × 1 XP + 5 for finishing.
-    expect(result).toEqual({ sessionId: session.id, minutes: 25, completed: true, xp: 10 });
+    expect(result).toEqual({
+      sessionId: session.id,
+      minutes: 25,
+      completed: true,
+      abandoned: false,
+      xp: 10,
+    });
     expect(sessions()[0]).toMatchObject({
       actual_minutes: 25,
       completed: 1,
@@ -119,6 +125,43 @@ describe('finishing', () => {
     await focus.start({});
     h.clock.advanceMinutes(25);
     expect((await focus.finish('stop'))?.xp).toBe(5 * 3 + 5);
+  });
+});
+
+describe('strict mode and skills (M9)', () => {
+  it('strict: stopping early abandons the session and pays nothing', async () => {
+    h.configure({ 'focus.strict': true });
+    await focus.start({});
+    h.clock.advanceMinutes(12);
+    const result = await focus.finish('stop');
+    expect(result).toMatchObject({ minutes: 12, completed: false, abandoned: true, xp: 0 });
+    expect(sessions()[0]).toMatchObject({ interrupted_reason: 'abandoned', completed: 0 });
+    expect(await h.repos.xp.totalProfileXp()).toBe(0);
+    expect(h.eventsOf('focus.session_ended')[0]).toMatchObject({ abandoned: true, xp: 0 });
+  });
+
+  it('strict does not touch a session that ran its time', async () => {
+    h.configure({ 'focus.strict': true });
+    await focus.start({});
+    h.clock.advanceMinutes(25);
+    expect(await focus.finish('timer')).toMatchObject({
+      completed: true,
+      abandoned: false,
+      xp: 10,
+    });
+  });
+
+  it("focus XP is shared with the linked task's skills", async () => {
+    const tree = await h.skills.createTree({ name: 'Rust' });
+    const skill = await h.skills.createSkill(tree.id, { name: 'Ownership' });
+    const task = await h.service.createTask({ title: 'read the book' });
+    await h.repos.skills.setTaskSkills(task.id, [{ skillId: skill.id, weight: 1 }]);
+    await focus.start({ taskId: task.id });
+    h.clock.advanceMinutes(25);
+    await focus.finish('timer');
+    expect((await h.repos.skills.xpTotals()).get(skill.id)).toBe(10);
+    expect(await h.repos.xp.totalProfileXp()).toBe(10);
+    expect(h.eventsOf('skill.xp_gained')).toHaveLength(1);
   });
 });
 

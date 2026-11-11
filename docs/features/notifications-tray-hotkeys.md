@@ -47,7 +47,18 @@ All rebindable. Registration failures (the shortcut is taken) are shown in setti
 The hotkey system is a small registry (`src/services/hotkeys.ts`) with scope awareness: shortcuts are disabled inside text inputs unless they use a modifier.
 
 ## Acceptance criteria
-- [ ] Reminders fire at the correct times while the app is in the tray, including after sleep/resume (re-check on resume).
-- [ ] Quiet hours respected.
-- [ ] The global quick-add window works from any app and parses NL input.
-- [ ] Hotkeys can be rebound. Conflicts are detected.
+- [x] Reminders fire at the correct times while the app is in the tray, including after sleep/resume (re-check on resume).
+- [x] Quiet hours respected.
+- [x] The global quick-add window works from any app and parses NL input.
+- [x] Hotkeys can be rebound. Conflicts are detected.
+
+## Implementation notes (M9)
+
+- **Notifications.** Windows toasts through a custom `notify_show` command over `tauri-winrt-notification` (see decisions.md): body click → focus the window and open the reminder's route; buttons «Через 10 мин» / «Через 1 ч» / «Завтра» snooze. Pausing from the tray stores `notifications.paused_until` (1 hour, or until the end of the quiet hours) and holds reminders like quiet hours; Settings → Уведомления shows the pause with «Возобновить».
+- **Scheduler.** `src/services/scheduler.ts` + `src/domain/reminders/plan.ts` over the `reminders` table (migration 0007): re-plans on start, after task / habit / review / day / relevant settings changes (debounced) and after a sleep (a tick gap over 2 minutes); delivers every 30 s and on focus / visibility. Rules in decisions.md (2026-11-11).
+- **Kinds and texts.** Task time (lead `notifications.task_lead_minutes`), deadline (10:00 the day before and on the day), habit (its reminder time, only if not logged), morning plan (only when there are tasks), evening review (only if not written), weekly review, streak at risk (21:00, streak ≥ 3, nothing done today). Celebrations while hidden (`notifications.celebrate_when_hidden`): level-ups and achievements.
+- **Tray.** Menu Открыть · Быстрая задача… · Начать фокус · Пауза уведомлений (1 ч / до утра / возобновить) · Выход; tooltip "LifeLikeGame — 3 задачи осталось", or the focus / break minutes left. The first close into the tray shows a one-time toast.
+- **Autostart.** `general.autostart` → `autostart_set`; launched with `--minimized`, the window stays hidden unless `general.start_minimized` is off.
+- **Global hotkeys.** Registered in Rust from the bindings (`global.quick_add` Ctrl+Shift+Space, `global.toggle_window` Ctrl+Shift+L); failures are shown next to the binding in Settings → Горячие клавиши.
+- **Quick Add window.** `quick-add.html` / `src/quickAdd/`, window label `quick-add` (capability `quick-add.json`). Enter adds, Esc or leaving the window hides it.
+- **In-app hotkeys.** Catalog `src/domain/hotkeyCatalog.ts`, registry `src/services/hotkeys.ts` (sequences, scopes), cheat sheet on `?`, rebinding with a recorder (Esc cancels, Backspace unbinds, a bare key waits 0.9 s for a second key), conflict warnings, per-row and global reset. Also: G J → Journal, G X → Stats, «Итоги дня» and «Режим концентрации» (unbound by default).

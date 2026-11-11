@@ -33,6 +33,29 @@ export function createActivityRepo(db: DbExecutor, clock: Clock) {
       );
     },
 
+    /** Entries of the given types whose logical date is in `[from, to]`, oldest first. */
+    async listBetween(
+      types: readonly string[],
+      from: LogicalDate,
+      to: LogicalDate,
+    ): Promise<ActivityEntry[]> {
+      if (types.length === 0) return [];
+      const rows = await db.select(
+        `SELECT * FROM activity_log
+          WHERE type IN (${types.map(() => '?').join(', ')}) AND logical_date BETWEEN ? AND ?
+          ORDER BY created_at, id`,
+        [...types, from, to],
+        activityRow,
+      );
+      return rows.map((row) => ({
+        id: row.id,
+        type: row.type,
+        payload: JSON.parse(row.payload) as Record<string, unknown>,
+        logicalDate: row.logical_date,
+        createdAt: row.created_at,
+      }));
+    },
+
     async list(options: { type?: string; limit?: number } = {}): Promise<ActivityEntry[]> {
       const rows = await db.select(
         options.type

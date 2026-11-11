@@ -302,6 +302,10 @@ const defs = {
   'notifications.quiet_hours_enabled': def(z.boolean(), true),
   'notifications.quiet_start': def(timeOfDay, '23:00'),
   'notifications.quiet_end': def(timeOfDay, '08:00'),
+  /** Internal: notifications paused from the tray until this ISO instant. */
+  'notifications.paused_until': def(z.string().nullable(), null),
+  /** Internal: the one-time "still running in the tray" hint was shown. */
+  'notifications.tray_hint_shown': def(z.boolean(), false),
 
   // Focus
   'focus.length_minutes': def(z.number().int().min(1).max(180), 25),
@@ -313,6 +317,34 @@ const defs = {
   'focus.strict': def(z.boolean(), false),
   'focus.ambient_sound': def(z.string(), 'off'),
   'focus.ambient_volume': def(unit, 0.5),
+  /** User-added ambient sounds (files copied into the app data folder). */
+  'focus.custom_sounds': def(
+    z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          name: z.string().min(1).max(80),
+          file: z.string().min(1),
+        }),
+      )
+      .max(20),
+    [],
+  ),
+  /** Show the dimming focus overlay when a session starts. */
+  'focus.overlay_on_start': def(z.boolean(), false),
+  /** Internal: the running break (timestamps, so it survives a hidden window or a restart). */
+  'focus.break': def(
+    z
+      .object({
+        kind: z.enum(['short', 'long']),
+        startedAt: z.string(),
+        minutes: z.number().int().min(1).max(120),
+      })
+      .nullable(),
+    null,
+  ),
+  /** Internal: focus sessions completed since the last long break (the long-break cycle). */
+  'focus.cycle_count': def(z.number().int().min(0).max(100), 0),
 
   // Reviews (empty question lists mean "use the localized built-in questions")
   'reviews.daily_time': def(timeOfDay, '21:30'),
@@ -323,6 +355,8 @@ const defs = {
   'reviews.daily_questions': def(z.array(z.string()), []),
   'reviews.weekly_questions': def(z.array(z.string()), []),
   'reviews.ai_summary': def(z.boolean(), true),
+  // The heading of the daily review section in the day's note; empty = the localized default.
+  'reviews.daily_heading': def(z.string().max(80), ''),
 
   // AI
   'ai.fallback_enabled': def(z.boolean(), true),

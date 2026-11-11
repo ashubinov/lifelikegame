@@ -1,0 +1,49 @@
+{
+  "no_task": "No task",
+  "stop": "Finish",
+  "progress": "Focus session progress",
+  "done_title": "Focus session finished",
+  "stopped_title": "Focus stopped",
+  "done_detail": "{{minutes}} min, +{{xp}} XP",
+  "done_detail_no_xp": "{{minutes}} min",
+  "abandoned_title": "Session abandoned",
+  "abandoned_detail": "Strict mode: an abandoned session earns no XP.",
+  "strict": {
+    "confirm": "Abandon",
+    "keep": "Keep going",
+    "hint": "Strict mode: finishing early does not count the session."
+  },
+  "pill": {
+    "label": "Focus, {{time}} left",
+    "break_label": "Break, {{time}} left",
+    "focusing": "Focusing on"
+  },
+  "overlay": {
+    "open": "Focus overlay",
+    "close": "Minimise",
+    "label": "Focus overlay"
+  },
+  "break": {
+    "offer_short": "Short break — {{minutes}} min",
+    "offer_long": "Long break — {{minutes}} min",
+    "start": "Start the break",
+    "short": "Short break",
+    "long": "Long break",
+    "skip": "End the break",
+    "over": "The break is over",
+    "again": "Focus again"
+  },
+  "ambient": {
+    "label": "Ambient sound",
+    "off": "No sound",
+    "rain": "Rain",
+    "cafe": "Café",
+    "white": "White noise",
+    "forest": "Forest",
+    "volume": "Ambient volume"
+  },
+  "palette": {
+    "group": "Focus and reviews",
+    "toggle": "Start or stop focus"
+  }
+}

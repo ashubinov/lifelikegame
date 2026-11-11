@@ -54,6 +54,11 @@ const MIGRATIONS: &[(i64, &str, &str)] = &[
     ),
     (5, "notes", include_str!("../migrations/0005_notes.sql")),
     (6, "ai", include_str!("../migrations/0006_ai.sql")),
+    (
+        7,
+        "reminders",
+        include_str!("../migrations/0007_reminders.sql"),
+    ),
 ];
 
 pub fn all() -> Vec<Migration> {

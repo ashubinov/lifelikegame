@@ -5,7 +5,7 @@
  * Roots: `['tasks', …]` for task lists/details (and the calendar), `['goals', …]` for goals,
  * milestones and areas, `['habits', …]` for habits and their logs, `['skills', …]` for skill trees
  * and their XP, `['progress', …]` for XP, level and streak, `['achievements', …]` for achievements and cosmetics,
- * `['profile']` for the profile row, `['notes', …]` for the notes index (tree, backlinks, search, graph). A goal's progress is derived from its
+ * `['profile']` for the profile row, `['journal', …]` for reviews and the journal, `['notes', …]` for the notes index (tree, backlinks, search, graph). A goal's progress is derived from its
  * tasks, so every task event makes the goal queries stale too (and a skill lists its tasks).
  */
 import type { QueryClient } from '@tanstack/react-query';
@@ -20,6 +20,7 @@ export const ACHIEVEMENTS_ROOT = 'achievements';
 export const PROFILE_ROOT = 'profile';
 export const NOTES_ROOT = 'notes';
 export const AI_ROOT = 'ai';
+export const JOURNAL_ROOT = 'journal';
 
 /** Which query roots an event makes stale. */
 export function rootsFor(type: DomainEvent['type']): readonly string[] {
@@ -37,7 +38,7 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
     case 'recurrence.materialized':
       return [TASKS_ROOT];
     case 'day.closed':
-      return [TASKS_ROOT, HABITS_ROOT, PROGRESS_ROOT, SKILLS_ROOT];
+      return [TASKS_ROOT, HABITS_ROOT, PROGRESS_ROOT, SKILLS_ROOT, JOURNAL_ROOT];
     case 'focus.session_started':
     case 'focus.session_ended':
       // The running session and the totals the stats read live under the progress root.
@@ -102,6 +103,11 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
       return [NOTES_ROOT];
     case 'ai.changed':
       return [AI_ROOT];
+    case 'review.saved':
+      // The journal, the stats' mood chart and the XP of the first save.
+      return [JOURNAL_ROOT, PROGRESS_ROOT, TASKS_ROOT];
+    case 'review.summary_saved':
+      return [JOURNAL_ROOT];
     case 'ai.proposal_applied':
     case 'ai.proposal_reverted':
       // A proposal can touch almost everything the app shows.

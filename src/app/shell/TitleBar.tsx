@@ -7,6 +7,7 @@ import { windowService } from '@/services/window';
 import { IconButton } from '@/ui/IconButton';
 import { Kbd } from '@/ui/Kbd';
 import { ICON_STROKE, navIdForPath } from './navItems';
+import { FocusTimerPill } from '@/features/focus/components/FocusTimerPill';
 import { useShellStore } from './shellStore';
 
 /** The app mark: two ascending chevrons, same motif as the app icon. */
@@ -104,6 +105,7 @@ export function TitleBar(): ReactElement {
       </div>
 
       <div className="flex items-center gap-1 pr-1">
+        <FocusTimerPill />
         <button
           type="button"
           onClick={() => {

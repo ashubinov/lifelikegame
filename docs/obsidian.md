@@ -49,7 +49,7 @@ Skill notes follow the same pattern (`llg_type: skill`, `tree`, `level`, `max_le
 - Ignore `.obsidian/`, `.trash/`, and any folder listed in `vault.ignore` (glob list).
 
 ## Daily notes compatibility
-`vault.daily_folder` and `vault.daily_format` should match the user's Obsidian Daily Notes / Periodic Notes settings. The onboarding step tries to read `.obsidian/daily-notes.json` to prefill them. The review section is written under a configurable heading (default `## Итоги дня`), and the app replaces only that section on re-save.
+`vault.daily_folder` and `vault.daily_format` should match the user's Obsidian Daily Notes / Periodic Notes settings. The onboarding step tries to read `.obsidian/daily-notes.json` to prefill them. The review section is written under a configurable heading (default `## Итоги дня`, setting `reviews.daily_heading`), and the app replaces only that section on re-save: the section runs from its `## ` heading to the next `#` / `##` heading, questions are `### ` sub-headings, so the user's own sections before and after it are never touched. Weekly and monthly reviews are a `## Итоги недели` / `## Итоги месяца` section of `Journal/Weekly/YYYY-Www.md` / `Journal/Monthly/YYYY-MM.md` (created with a `# YYYY-Www` title). If the section was edited outside the app, the review page offers to load those answers.
 
 ## Opening in Obsidian
 "Open in Obsidian" buttons use `obsidian://open?vault=<name>&file=<path-without-.md>` (URL-encoded) through `tauri-plugin-opener`. The vault name is the vault folder name. If Obsidian is not installed, the URI fails, so catch the failure and offer to open the file in the default editor instead.

@@ -514,6 +514,20 @@ export function createTasksRepo(db: DbExecutor, clock: Clock) {
       );
     },
 
+    /**
+     * Open tasks (subtasks included) whose deadline is before `date`: the overdue penalty's
+     * candidates (docs/04-gamification.md §5.1). Series templates are not tasks.
+     */
+    async listOverdueOpen(date: LogicalDate): Promise<Task[]> {
+      return hydrate(
+        `SELECT * FROM tasks
+          WHERE deleted_at IS NULL AND recurrence IS NULL AND status IN ${OPEN}
+            AND due_date IS NOT NULL AND due_date < ?
+          ORDER BY due_date, created_at`,
+        [date],
+      );
+    },
+
     async applyRollover(updates: readonly RolloverUpdate[]): Promise<void> {
       const at = nowIso();
       for (const update of updates) {

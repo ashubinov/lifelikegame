@@ -450,4 +450,67 @@ Verified automatically on 2026-11-10: `pnpm lint`, `pnpm typecheck`, `pnpm test`
 - A proposal's note files are written after the database commit: if a file fails, the rest stays applied and the card says which note failed.
 - The skill-tree picture in the card is an SVG layout by prerequisite depth, not the interactive React Flow canvas.
 - Summaries of very long conversations are kept in memory only (rebuilt after a restart).
-- Reviews (M9) do not exist yet: `get_reviews` returns nothing, and the weekly summary works from statistics alone.
+- (Updated in M9) Reviews exist now: `get_reviews` returns them (when «Отправлять ответы обзоров» is on), and the weekly review page has its own «Попросить резюме».
+
+## M9 — Reviews, journal, focus, notifications, hotkeys
+
+Run with a throwaway database (`LLG_DB=m9-check.db pnpm tauri dev`) or the demo data (`pnpm seed:demo --install`, then `LLG_DB=demo.db pnpm tauri dev`). ★ = needs the real desktop app (toasts, tray, global keys, autostart cannot be checked in a browser).
+
+### Reviews
+- [ ] «Сегодня» → «Подвести итоги дня»: the page shows tiles (tasks done / planned, XP, habits, focus), the mood and energy bars (click a bar again to clear it; arrows move it), three questions, «Топ-3 на завтра», and the open tasks of the day with «На завтра / дата / Без даты / Отменить».
+- [ ] Type a new title and pick an existing task in «Топ-3», answer a question, Ctrl+Enter: toast «Итоги сохранены · +10 XP», the journal opens; tomorrow (Upcoming) has the new task and the picked one.
+- [ ] Open the same day again, change the mood, «Обновить итоги»: the toast has no XP; the XP bar did not grow.
+- [ ] The daily note (Заметки → Journal/<date>.md) has a «## Итоги дня» section with «Настроение: 4/5 · Энергия: …», the facts, the answers under «###» and the top 3 as a checklist. Add your own line above and a «## Вечер» section below it, save the review again: only the review section changed.
+- [ ] ★ Edit an answer inside that section in Obsidian (or the app's editor), reopen the review: a blue bar «Итоги в заметке изменены…» → «Загрузить из заметки» fills the form.
+- [ ] Switch to «Неделя» (or ‹ ›): week tiles, XP and tasks per day, the habit grid, goal progress (needs a few closed days — the demo data has them), highlights (level-ups, achievements, milestones). Save: +40 XP and `Journal/Weekly/2026-W46.md`. «Месяц»: +100 XP, `Journal/Monthly/2026-11.md`.
+- [ ] ★ With an AI provider: «Попросить резюме» on the week → the AI panel shows the conversation, the summary appears in the block and in the weekly note under «### Итоги от ИИ». Without a provider the block says «ИИ не подключён» and saving still works.
+- [ ] Settings → «Итоги и журнал»: own questions (one per line) replace the built-in ones on the next review; old answers to removed questions are still shown; «Заголовок в заметке дня» changes the section heading.
+
+### Journal
+- [ ] Sidebar «Журнал»: a strip of 35 days coloured by mood (today outlined), a legend, buttons for the three reviews, the feed (reviews with mood, energy and the first answer; daily notes with word counts). Click a day in the strip → that day's review; click a daily note → it opens in Notes.
+- [ ] Filters: «Недели» shows only weekly reviews; mood 4–5 hides lower moods and daily notes.
+
+### Focus
+- [ ] Start focus (F with the window focused, or «Фокус на задаче» in a task's ⋯ menu, or the widget): the title bar shows a pill with the countdown; its popover has the task, the ambient sound, «Режим концентрации» and «Завершить».
+- [ ] «Режим концентрации»: everything dims except the task and a big timer; Esc closes the overlay, the session continues.
+- [ ] Ambient: pick «Дождь», «Кафе», «Белый шум», «Лес» in the popover — each sounds different and loops without a gap; the volume slider works; the sound stops when the session ends.
+- [ ] Settings → «Фокус» → «Свои звуки» ★: add an mp3 — it appears in the list of sounds and plays; remove it.
+- [ ] Set «Длина фокус-сессии» to 1 minute: at the end a soft chime (if «Сигнал в конце» is on), the toast «Фокус-сессия завершена · +5 XP», and a toast offering «Короткий перерыв — 5 мин» → «Начать перерыв»: the pill turns into a break countdown. After the 4th session the offer is «Длинный перерыв». With «Начинать перерыв автоматически» the break starts by itself.
+- [ ] «Строгий режим» on: «Завершить» asks «Прервать / Продолжить»; «Прервать» → «Сессия прервана» without XP.
+- [ ] A task linked to a skill: a finished session also adds XP to that skill (Навыки).
+- [ ] Hide the window during a 2-minute session: it still ends on time (the toast appears when you come back; the tray tooltip shows the minutes left ★).
+
+### Notifications ★
+- [ ] Create a task for today at now + 12 minutes (default lead 10): about 2 minutes later a Windows toast with the task title and «Начало в HH:mm». Clicking it opens the app on «Сегодня». The buttons «Через 10 мин / Через 1 ч / Завтра» bring it back later.
+- [ ] Complete a task before its reminder: no toast.
+- [ ] A habit with a reminder time 2 minutes ahead: toast; log the habit before the time on another day: no toast.
+- [ ] Quiet hours: set them to cover the next 5 minutes and plan a task reminder inside them: nothing during the window; when it ends the toast arrives (if the task has not started more than 30 minutes ago).
+- [ ] Sleep the computer across a reminder for < 15 minutes and wake it: the reminder arrives; after a longer sleep it is skipped silently.
+- [ ] Tray → «Пауза уведомлений» → «На 1 час»: Settings → Уведомления shows the pause with «Возобновить».
+- [ ] «Достижения и уровни, когда окно скрыто» on, window in the tray, complete a task from the quick-add window that levels you up (or unlock an achievement): a toast instead of the overlay.
+- [ ] In dev mode toasts come from "Windows PowerShell" — expected (see README).
+
+### Tray, autostart, global keys ★
+- [ ] Close the window: it hides; the first time a toast says the app keeps running in the tray. Right-click the tray icon: Открыть · Быстрая задача… · Начать фокус · Пауза уведомлений ▸ · Выход. Hover: «LifeLikeGame — N задач осталось» (or the focus minutes).
+- [ ] «Начать фокус» from the tray starts a session without a task (the pill appears when you open the window).
+- [ ] Settings → Общие → «Запускать вместе с Windows»: check «Автозагрузка» in Task Manager lists LifeLikeGame; sign out and in — the app starts in the tray (with «Запускать свёрнутым в трей» off the window opens). (Use an installed build for this; in dev mode the entry points to the dev binary.)
+- [ ] In another program press Ctrl+Shift+Space: a small window «Быстрая задача» on top; type «купить хлеб завтра 18:00 !высокий» — chips show the recognised words; Enter → «Задача добавлена», the window hides, the task is in Upcoming for tomorrow 18:00. Esc or clicking elsewhere hides it.
+- [ ] Ctrl+Shift+L shows / hides the main window from any program.
+
+### Hotkeys
+- [ ] `?` opens the cheat sheet (groups, current keys; Esc closes). G then T / G / H / C / S / A / N / R / P / J / X navigate; Ctrl+, opens Settings.
+- [ ] Settings → «Горячие клавиши»: the pencil on «Палитра команд», press Ctrl+P → the palette opens with Ctrl+P (not Ctrl+K). Rebind «Новая задача» to G → both it and the «G then …» rows show «конфликт». Backspace while recording removes a shortcut; Esc cancels; the reset arrows and «Сбросить все сочетания» restore the defaults.
+- [ ] ★ Rebind «Быстрая задача из любой программы» to a combo another program owns (e.g. one of your own global shortcuts): the row shows the registration error. A bare key is refused with «должно включать Ctrl, Alt или Win».
+- [ ] F on a focused task row starts focus on that task; F again stops it. F inside a text field types "f".
+
+### Penalties (hard / custom mode)
+- [ ] Settings → «XP и уровни» → «Режим штрафов» «Жёсткий»: the values appear. With a throwaway DB: a task with a deadline yesterday (or the day before) — after the day closes (restart the app after the day-start hour, or wait for the next day) the XP total dropped by 50 % of the task's base XP and a toast says «Штрафы: −N XP · 1 просроченная задача». A habit missed yesterday costs 50 % of its base XP; logging that day afterwards gives it back.
+- [ ] «Мягкий» (default): nothing is ever taken, no toast.
+- [ ] The total XP never goes below 0 (a fresh profile with an overdue epic task stays at 0).
+
+### Known limitations of M9 (by design)
+- Toasts in dev mode carry the PowerShell name and icon; a click on an old toast in the Action Centre may not reach the app (the click works while the toast is on screen).
+- The built-in ambient sounds are synthesised (Web Audio), not recordings.
+- Reminders are planned three days ahead and kept a week; nothing fires while the app is not running (missed ones older than 15 minutes are skipped by design).
+- The weekly AI summary stores the agent's last answer as is; its optional proposal stays in the AI panel as a normal proposal card.
+- A `times_per_week` habit's missed-week penalty is not given back by a later backfill (it is charged on the week's last day).

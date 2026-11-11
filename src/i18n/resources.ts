@@ -3,9 +3,11 @@ import enAi from './locales/en/ai.json';
 import enCalendar from './locales/en/calendar.json';
 import enCommon from './locales/en/common.json';
 import enDashboard from './locales/en/dashboard.json';
+import enFocus from './locales/en/focus.json';
 import enGamification from './locales/en/gamification.json';
 import enGoals from './locales/en/goals.json';
 import enHabits from './locales/en/habits.json';
+import enJournal from './locales/en/journal.json';
 import enNav from './locales/en/nav.json';
 import enNotes from './locales/en/notes.json';
 import enProfile from './locales/en/profile.json';
@@ -19,9 +21,11 @@ import ruAi from './locales/ru/ai.json';
 import ruCalendar from './locales/ru/calendar.json';
 import ruCommon from './locales/ru/common.json';
 import ruDashboard from './locales/ru/dashboard.json';
+import ruFocus from './locales/ru/focus.json';
 import ruGamification from './locales/ru/gamification.json';
 import ruGoals from './locales/ru/goals.json';
 import ruHabits from './locales/ru/habits.json';
+import ruJournal from './locales/ru/journal.json';
 import ruNav from './locales/ru/nav.json';
 import ruNotes from './locales/ru/notes.json';
 import ruProfile from './locales/ru/profile.json';
@@ -39,9 +43,11 @@ export const resources = {
     calendar: ruCalendar,
     common: ruCommon,
     dashboard: ruDashboard,
+    focus: ruFocus,
     gamification: ruGamification,
     goals: ruGoals,
     habits: ruHabits,
+    journal: ruJournal,
     nav: ruNav,
     notes: ruNotes,
     profile: ruProfile,
@@ -57,9 +63,11 @@ export const resources = {
     calendar: enCalendar,
     common: enCommon,
     dashboard: enDashboard,
+    focus: enFocus,
     gamification: enGamification,
     goals: enGoals,
     habits: enHabits,
+    journal: enJournal,
     nav: enNav,
     notes: enNotes,
     profile: enProfile,
@@ -81,9 +89,11 @@ export const NAMESPACES = [
   'calendar',
   'common',
   'dashboard',
+  'focus',
   'gamification',
   'goals',
   'habits',
+  'journal',
   'nav',
   'notes',
   'profile',

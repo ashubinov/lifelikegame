@@ -16,6 +16,12 @@ pub fn show_main_window(app: &AppHandle) {
     }
 }
 
+/// Whether `app_ready` reveals the window: always on a normal start; after an autostart
+/// (`--minimized`) only when the user turned `general.start_minimized` off.
+pub fn should_show_on_ready(launched_minimized: bool, start_minimized: Option<bool>) -> bool {
+    !launched_minimized || start_minimized == Some(false)
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum TrayClickAction {
     Hide,
@@ -50,6 +56,15 @@ pub fn toggle_main_window(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn autostart_stays_in_the_tray_unless_start_minimized_is_off() {
+        assert!(should_show_on_ready(false, None));
+        assert!(should_show_on_ready(false, Some(true)));
+        assert!(!should_show_on_ready(true, None));
+        assert!(!should_show_on_ready(true, Some(true)));
+        assert!(should_show_on_ready(true, Some(false)));
+    }
 
     #[test]
     fn visible_window_is_hidden_by_a_tray_click() {

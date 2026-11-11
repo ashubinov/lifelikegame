@@ -14,6 +14,8 @@ import { GoalDetailPage } from '@/features/goals/components/GoalDetailPage';
 import { GoalsPage } from '@/features/goals/components/GoalsPage';
 import { HabitDetailPage } from '@/features/habits/components/HabitDetailPage';
 import { HabitsPage } from '@/features/habits/components/HabitsPage';
+import { JournalPage } from '@/features/reviews/components/JournalPage';
+import { ReviewPage } from '@/features/reviews/components/ReviewPage';
 import { SettingsPage } from '@/features/settings/components/SettingsPage';
 import { AllTasksPage } from '@/features/tasks/components/AllTasksPage';
 import { InboxPage } from '@/features/tasks/components/InboxPage';
@@ -21,7 +23,6 @@ import { TodayPage } from '@/features/tasks/components/TodayPage';
 import { UpcomingPage } from '@/features/tasks/components/UpcomingPage';
 import { ErrorFallback } from './ErrorFallback';
 import { NAV_PATHS } from './shell/navItems';
-import { ComingSoonPage } from './shell/ComingSoonPage';
 import { Shell } from './shell/Shell';
 
 const rootRoute = createRootRoute({ component: Shell });
@@ -35,6 +36,7 @@ function pageFor(id: NavItemId) {
   if (id === 'achievements') return AchievementsPage;
   if (id === 'profile') return ProfilePage;
   if (id === 'ai') return AiPage;
+  if (id === 'journal') return JournalPage;
   // FullCalendar is heavy: it is fetched the first time the calendar is opened.
   if (id === 'calendar') {
     return lazyRouteComponent(
@@ -54,16 +56,10 @@ function pageFor(id: NavItemId) {
     return lazyRouteComponent(() => import('@/features/stats/components/StatsPage'), 'StatsPage');
   }
   // React Flow and elkjs are heavy: they are fetched the first time the skills page is opened.
-  if (id === 'skills') {
-    return lazyRouteComponent(
-      () => import('@/features/skills/components/SkillsPage'),
-      'SkillsPage',
-    );
-  }
-  return () => <ComingSoonPage id={id} />;
+  return lazyRouteComponent(() => import('@/features/skills/components/SkillsPage'), 'SkillsPage');
 }
 
-/** One route per main screen. Settings, Dashboard, Today, Goals, Habits, Calendar, Skills, Achievements, Notes, Graph, Stats, AI and Profile are real pages; the rest are placeholders. */
+/** One route per main screen. Settings, Dashboard, Today, Goals, Habits, Calendar, Skills, Achievements, Notes, Graph, Stats, Journal, AI and Profile: every screen is a real page now. */
 const routes: AnyRoute[] = NAV_ITEM_IDS.map((id) =>
   createRoute({ getParentRoute: () => rootRoute, path: NAV_PATHS[id], component: pageFor(id) }),
 );
@@ -97,11 +93,21 @@ const habitRoutes: AnyRoute[] = [
   }),
 ];
 
+/** Writing a review: `/journal/review/daily/2026-11-11`; it shares the "Журнал" sidebar item. */
+const journalRoutes: AnyRoute[] = [
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/journal/review/$type/$date',
+    component: ReviewPage,
+  }),
+];
+
 const routeTree = rootRoute.addChildren([
   ...routes,
   ...taskListRoutes,
   ...goalRoutes,
   ...habitRoutes,
+  ...journalRoutes,
 ]);
 
 export const router = createRouter({

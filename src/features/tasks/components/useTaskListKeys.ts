@@ -1,6 +1,8 @@
 import { useCallback, type KeyboardEvent, type RefObject } from 'react';
 import { DIFFICULTIES, type Task } from '@/domain/tasks/types';
 import { rememberXpOrigin } from '../../gamification/xpOrigin';
+import { matchesAction } from '@/services/hotkeys';
+import { focusActions } from '../../focus/actions';
 import { taskActions } from '../actions';
 import { useTasksUi } from '../store';
 import { useDeleteTask } from './useDeleteTask';
@@ -24,7 +26,8 @@ const rowElements = (container: HTMLElement | null): HTMLElement[] => [
 /**
  * The keyboard model of a task list (docs/features/today-and-tasks.md "Task row"):
  * ↑/↓ move, Space toggles, Enter opens details, E renames, D / T set date / time, 1–5 set the
- * difficulty, Del deletes, Ctrl+↑/↓ reorders, Tab / Shift+Tab indent / outdent.
+ * difficulty, Del deletes, Ctrl+↑/↓ reorders, Tab / Shift+Tab indent / outdent, F starts or stops
+ * a focus session on the task (rebindable).
  *
  * Letters are matched by physical key (`event.code`) so they work on the Russian layout too.
  * Only keys pressed on the row itself are handled; typing inside a row's inputs is untouched.
@@ -63,6 +66,13 @@ export function useTaskListKeys({ container, rows, sortable }: Options) {
         } else {
           rowElements(container.current)[index + step]?.focus();
         }
+        return;
+      }
+
+      // F (rebindable): focus on this task, or stop its running session.
+      if (!modifier && matchesAction('focus.toggle', event)) {
+        handled();
+        void focusActions.toggleForTask(task.id);
         return;
       }
 

@@ -42,8 +42,19 @@ export const daySummarySchema = z.object({
   tasksDone: z.number().int().min(0),
   xpEarned: z.number().int(),
   rolledOver: z.number().int().min(0),
-  /** XP removed by penalties (hard mode, M9). Always 0 until then. */
+  /** Profile XP removed by penalties when the day closed (hard / custom mode). */
   penaltyXp: z.number().int().min(0).default(0),
+  /** What the penalties were for (M9); skill decay is not profile XP, so not in `penaltyXp`. */
+  penalties: z
+    .object({
+      overdueTasks: z.number().int().min(0),
+      overdueXp: z.number().int().min(0),
+      missedHabits: z.number().int().min(0),
+      habitXp: z.number().int().min(0),
+      decayedSkills: z.number().int().min(0),
+      decayXp: z.number().int().min(0),
+    })
+    .optional(),
   /** Habit logs with status `done` on that day. */
   habitsDone: z.number().int().min(0).default(0),
   /** Habits whose streak a freeze token protected when the day closed. */

@@ -400,6 +400,22 @@ export function createSkillsRepo(db: DbExecutor, clock: Clock) {
       return new Map(rows.map((row) => [row.skill_id, row.total]));
     },
 
+    /**
+     * The last logical date each skill earned XP (decay events and reverted ones left out), for
+     * skill decay (docs/04-gamification.md §5.3).
+     */
+    async lastXpDates(): Promise<Map<string, LogicalDate>> {
+      const rows = await db.select(
+        `SELECT skill_id, MAX(logical_date) AS date FROM xp_events
+          WHERE skill_id IS NOT NULL AND reverted_at IS NULL AND amount > 0
+            AND reason <> 'skill_decay'
+          GROUP BY skill_id`,
+        [],
+        z.object({ skill_id: z.string(), date: z.string() }),
+      );
+      return new Map(rows.map((row) => [row.skill_id, row.date]));
+    },
+
     /** Net XP per logical date of one skill (the mini chart), oldest first. */
     async xpHistory(skillId: string, from?: LogicalDate): Promise<{ date: string; xp: number }[]> {
       const rows = await db.select(

@@ -23,6 +23,8 @@ tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-http = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
 # keyring 4 needs Rust 1.88 and a split store-crate API; 3.x is what the project's MSRV (1.80) allows.
 keyring = { version = "3", features = ["windows-native"] }
 notify = "8"
@@ -30,6 +32,11 @@ percent-encoding = "2"
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# Toasts with click and button callbacks (tauri-plugin-notification cannot report them on desktop).
+# 0.7 is the line that fits the MSRV (0.8 needs Rust 1.82).
+[target.'cfg(windows)'.dependencies]
+tauri-winrt-notification = "0.7"
 
 [dev-dependencies]
 tempfile = "3"

@@ -44,6 +44,7 @@ import {
   type SkillAwardResult,
 } from '../gamification/skillAward';
 import { loadActiveDays } from '../gamification/streakData';
+import { HABIT_PENALTY_SOURCE, habitPenaltySourceId } from '../gamification/penalties';
 import { assertSkillsLinkable } from '../skills/links';
 
 export type HabitErrorCode =
@@ -503,6 +504,8 @@ export function createHabitService(deps: HabitServiceDeps) {
       await r.habits.updateLog(logId, { value, status, note });
     } else {
       logId = await r.habits.insertLog({ habitId: habit.id, date, value, status, note });
+      // A day backfilled after it was closed as missed gives its penalty back (hard / custom mode).
+      await r.xp.revertBySource(HABIT_PENALTY_SOURCE, habitPenaltySourceId(habit.id, date));
     }
     const log = (await r.habits.getLog(habit.id, date)) ?? null;
     const after: LogMap = await logsOf(r, habit.id);

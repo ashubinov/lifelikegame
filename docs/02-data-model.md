@@ -277,17 +277,21 @@ Known limitation (verified in `tests/db/migrations.test.ts`): `unicode61` folds 
 ### `reviews`
 | id | type `daily` \| `weekly` \| `monthly` | period_start | period_end | mood 1..5 NULL | energy 1..5 NULL | answers JSON (question key → text) | top3_next JSON | ai_summary TEXT NULL | note_path NULL | xp_event_id NULL | created_at, updated_at | UNIQUE(type, period_start) |
 
+Written by `features/reviews` (M9). `answers` keys are built-in question ids (`went_well`, `main_win`, …) or `q:<question text>` for the user's own questions; `top3_next` is `[{"taskId": "…" | null, "title": "…"}]`; `xp_event_id` is the review XP event of the period (set once, so editing never pays again); `note_path` is the note the section was written to.
+
 ### `focus_sessions`
 | id | task_id NULL FK SET NULL | skill_id NULL | planned_minutes | started_at | ended_at NULL | actual_minutes | completed 0/1 | interrupted_reason NULL |
 
-A row with `ended_at IS NULL` is the session that is running right now (at most one). Both ends are timestamps, so the timer never drifts. `actual_minutes` is whole minutes and never exceeds `planned_minutes`; `completed = 1` means the planned time ran out, `interrupted_reason = 'stopped'` that the user stopped early. Written by `features/focus` (M7); read by the Stats page (focus hours, time by goal / area / skill) and the focus achievements.
+A row with `ended_at IS NULL` is the session that is running right now (at most one). Both ends are timestamps, so the timer never drifts. `actual_minutes` is whole minutes and never exceeds `planned_minutes`; `completed = 1` means the planned time ran out, `interrupted_reason = 'stopped'` that the user stopped early, `'abandoned'` that they stopped early with `focus.strict` on (no XP, M9). Written by `features/focus` (M7); read by the Stats page (focus hours, time by goal / area / skill) and the focus achievements.
 
 ---
 
 ## Reminders & activity
 
 ### `reminders`
-| id | entity_type `task` \| `habit` \| `review` \| `custom` | entity_id NULL | title | body | fire_at (UTC) | repeat JSON NULL | delivered_at NULL | snoozed_until NULL | created_at |
+| id | entity_type `task` \| `habit` \| `review` \| `custom` | entity_id NULL | title | body | fire_at (UTC) | repeat JSON NULL | delivered_at NULL | snoozed_until NULL | created_at | kind (`0007`) | status (`0007`) | dedupe_key (`0007`, unique) | payload JSON (`0007`) |
+
+Migration `0007_reminders` (M9) adds what the scheduler needs: `kind` (`task_time` \| `deadline` \| `habit` \| `morning_plan` \| `evening_review` \| `weekly_review` \| `streak_risk` \| `custom`), `status` (`pending` \| `delivered` \| `skipped` — missed by more than 15 minutes \| `dropped` — stale after quiet hours or no longer relevant), `dedupe_key` (identity of a generated reminder, so planning again never duplicates one and a delivered one is never generated again) and `payload` (`{"route", "staleAt", "date"}`). `title` / `body` hold the text that was shown. Handled rows are pruned after a week.
 
 ### `activity_log`
 | id | type (DomainEvent type) | payload JSON | logical_date | created_at |

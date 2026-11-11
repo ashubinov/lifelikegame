@@ -6,6 +6,7 @@ import { AchievementEffects } from '@/features/achievements/AchievementEffects';
 import { AskAiDialog } from '@/features/ai/components/AskAiDialog';
 import { OnboardingWizard } from '@/features/profile/components/OnboardingWizard';
 import { FocusEffects } from '@/features/focus/FocusEffects';
+import { FocusOverlay } from '@/features/focus/components/FocusOverlay';
 import { XpEffects } from '@/features/gamification/components/XpEffects';
 import { GoalCompletedOverlay } from '@/features/goals/components/GoalCompletedOverlay';
 import { GoalEffects } from '@/features/goals/GoalEffects';
@@ -16,7 +17,11 @@ import { taskActions } from '@/features/tasks/actions';
 import { DeleteConfirm } from '@/features/tasks/components/DeleteConfirm';
 import { UiEffects } from '@/features/tasks/components/UiEffects';
 import { useTasksUi } from '@/features/tasks/store';
+import { focusActions } from '@/features/focus/actions';
+import { useFocusMode } from '@/features/focus/modeStore';
+import { getReviewService } from '@/features/reviews/actions';
 import { registerHotkey } from '@/services/hotkeys';
+import { CheatSheet } from './CheatSheet';
 import { ToastViewport } from '@/ui/toast/ToastViewport';
 import { CommandPalette } from './CommandPalette';
 import { RightPanel } from './RightPanel';
@@ -24,7 +29,25 @@ import { Sidebar } from './Sidebar';
 import { TitleBar } from './TitleBar';
 import { useShellStore } from './shellStore';
 
-/** Global in-app shortcuts that belong to the shell itself. */
+/** Where the "G then X" shortcuts go. */
+const GO_TARGETS: Record<string, string> = {
+  'go.today': '/today',
+  'go.goals': '/goals',
+  'go.habits': '/habits',
+  'go.calendar': '/calendar',
+  'go.skills': '/skills',
+  'go.achievements': '/achievements',
+  'go.notes': '/notes',
+  'go.graph': '/graph',
+  'go.profile': '/profile',
+  'go.journal': '/journal',
+  'go.stats': '/stats',
+};
+
+/**
+ * Global in-app shortcuts that belong to the shell itself. The keys come from the hotkey catalog
+ * and the user's bindings (Settings → Горячие клавиши); only the handlers live here.
+ */
 function useShellHotkeys(): void {
   const navigate = useNavigate();
 
@@ -43,32 +66,66 @@ function useShellHotkeys(): void {
     const offs = [
       registerHotkey({
         id: 'palette.toggle',
-        combo: 'mod+k',
         handler: () => {
           useShellStore.getState().togglePalette();
         },
       }),
       registerHotkey({
         id: 'right-panel.toggle',
-        combo: 'mod+j',
         handler: () => {
           useShellStore.getState().toggleRightPanel();
+        },
+      }),
+      registerHotkey({
+        id: 'settings.open',
+        handler: () => {
+          void navigate({ to: '/settings' });
+        },
+      }),
+      registerHotkey({
+        id: 'cheatsheet',
+        handler: () => {
+          useShellStore.getState().setCheatSheetOpen(true);
         },
       }),
       // Today's daily note (Obsidian's Daily Notes habit), from anywhere in the app.
       registerHotkey({
         id: 'notes.daily',
-        combo: 'mod+d',
         handler: () => {
           void openDailyNote(navigate);
         },
       }),
-      registerHotkey({ id: 'task.new', combo: 'n', handler: newTask }),
-      registerHotkey({ id: 'task.new.mod', combo: 'mod+n', handler: newTask }),
+      registerHotkey({
+        id: 'review.daily',
+        handler: () => {
+          void navigate({ to: '/journal' }).then(() =>
+            navigate({
+              to: '/journal/review/$type/$date',
+              params: { type: 'daily', date: getReviewService().today() },
+            }),
+          );
+        },
+      }),
+      registerHotkey({ id: 'task.new', handler: newTask }),
+      registerHotkey({ id: 'task.new.mod', handler: newTask }),
+      // F on a focused task row is handled by the row (it knows the task); elsewhere F stops the
+      // running session or starts one without a task.
+      registerHotkey({
+        id: 'focus.toggle',
+        handler: () => {
+          void focusActions.toggleForTask(null);
+        },
+      }),
+      registerHotkey({
+        id: 'focus.overlay',
+        handler: () => {
+          const mode = useFocusMode.getState();
+          mode.setOverlay(!mode.overlayOpen);
+        },
+      }),
       // Inside a text field Ctrl+Z belongs to the field's own undo.
       registerHotkey({
         id: 'undo',
-        combo: 'mod+z',
         skipInInput: true,
         handler: () => {
           void taskActions.undo();
@@ -76,7 +133,6 @@ function useShellHotkeys(): void {
       }),
       registerHotkey({
         id: 'redo',
-        combo: 'mod+shift+z',
         skipInInput: true,
         handler: () => {
           void taskActions.redo();
@@ -84,12 +140,19 @@ function useShellHotkeys(): void {
       }),
       registerHotkey({
         id: 'redo.y',
-        combo: 'mod+y',
         skipInInput: true,
         handler: () => {
           void taskActions.redo();
         },
       }),
+      ...Object.entries(GO_TARGETS).map(([id, to]) =>
+        registerHotkey({
+          id,
+          handler: () => {
+            void navigate({ to });
+          },
+        }),
+      ),
     ];
     return () => {
       for (const off of offs) off();
@@ -132,6 +195,7 @@ export function Shell(): ReactElement {
         <RightPanel />
       </div>
       <CommandPalette />
+      <CheatSheet />
       <AskAiDialog />
       <DeleteConfirm />
       <LevelUpOverlay />
@@ -143,6 +207,7 @@ export function Shell(): ReactElement {
       <NotesEffects />
       <AchievementEffects />
       <FocusEffects />
+      <FocusOverlay />
       <OnboardingWizard />
       <ToastViewport />
     </div>

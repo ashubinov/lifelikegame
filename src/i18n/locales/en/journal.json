@@ -1,0 +1,148 @@
+{
+  "title": "Journal",
+  "saved": "Review saved",
+  "saved_xp": "+{{xp}} XP",
+  "errors": {
+    "note_failed": "Could not write the note to the vault; the review is saved in the app.",
+    "save_failed": "Could not save the review",
+    "future_period": "This period has not started yet",
+    "invalid_scale": "The rating must be from 1 to 5"
+  },
+  "questions": {
+    "went_well": "What went well today?",
+    "blocked": "What got in the way?",
+    "learned": "What did I learn?",
+    "main_win": "Main win",
+    "not_worked": "What did not work",
+    "next_focus": "Focus for the next period"
+  },
+  "markdown": {
+    "heading_daily": "Daily review",
+    "heading_weekly": "Weekly review",
+    "heading_monthly": "Monthly review",
+    "mood": "Mood",
+    "energy": "Energy",
+    "top3": "Top 3 for tomorrow",
+    "ai": "AI summary",
+    "fact_tasks": "Tasks: {{done}} of {{planned}}",
+    "fact_xp": "XP: {{xp}}",
+    "fact_habits_one": "Habits: {{count}} log",
+    "fact_habits_other": "Habits: {{count}} logs",
+    "fact_focus": "Focus: {{minutes}} min",
+    "fact_achievements_one": "{{count}} achievement",
+    "fact_achievements_other": "{{count}} achievements"
+  },
+  "ai": {
+    "conversation_title": "Week {{start}} — {{end}}",
+    "prompt": "Review my week from {{start}} to {{end}}. My answers are in review {{id}} (get_reviews). Give: 1) a summary in 5–8 sentences; 2) the patterns you notice; 3) three concrete suggestions. If it helps, propose changes for next week with propose_*.",
+    "failed": "The AI did not answer — the review is saved without a summary",
+    "saved": "The AI summary was added to the review",
+    "title": "AI summary",
+    "ask": "Ask for a summary",
+    "again": "Refresh the summary",
+    "working": "The AI is thinking…",
+    "empty": "The AI reads the week and your answers and suggests conclusions and advice.",
+    "save_first": "Save the review first — the AI reads it through its tools.",
+    "no_provider": "No AI connected. Reviews work without it; add a provider in Settings."
+  },
+  "types": {
+    "daily": "Day",
+    "weekly": "Week",
+    "monthly": "Month"
+  },
+  "actions": {
+    "daily": "Daily review",
+    "weekly": "Weekly review",
+    "monthly": "Monthly review"
+  },
+  "strip": {
+    "label": "Mood by day",
+    "mood": "mood {{mood}}/5",
+    "legend": "Mood:"
+  },
+  "filters": {
+    "type": "Entry type",
+    "all": "All",
+    "daily": "Days",
+    "weekly": "Weeks",
+    "monthly": "Months",
+    "notes": "Notes",
+    "mood": "Mood",
+    "mood_min": "Mood from",
+    "mood_max": "Mood to"
+  },
+  "empty": {
+    "title": "The journal is empty",
+    "hint": "Review your day — entries, mood and daily notes will appear here."
+  },
+  "card": {
+    "mood": "mood {{mood}}",
+    "energy": "energy {{energy}}",
+    "daily_note": "Daily note",
+    "words_one": "{{count}} word",
+    "words_other": "{{count}} words"
+  },
+  "review": {
+    "type": "Period",
+    "to_journal": "To the journal",
+    "previous": "Previous period",
+    "next": "Next period",
+    "title_daily": "Daily review",
+    "title_weekly": "Weekly review",
+    "title_monthly": "Monthly review",
+    "save": "Save review",
+    "update": "Update review",
+    "open_note": "Open the note",
+    "shortcut": "Ctrl+Enter to save",
+    "note_edited": "The review in the note was changed outside the app.",
+    "load_from_note": "Load from the note"
+  },
+  "scale": {
+    "mood": "Mood",
+    "energy": "Energy",
+    "step_1": "1 — very low",
+    "step_2": "2 — low",
+    "step_3": "3 — average",
+    "step_4": "4 — good",
+    "step_5": "5 — great"
+  },
+  "summary": {
+    "title": "Period summary",
+    "tasks": "Tasks",
+    "tasks_value": "{{done}} / {{planned}}",
+    "xp": "XP",
+    "habits": "Habits",
+    "habits_due_one": "of {{count}} planned",
+    "habits_due_other": "of {{count}} planned",
+    "focus": "Focus",
+    "xp_by_day": "XP by day",
+    "tasks_by_day": "Tasks done by day",
+    "habit_grid": "Habits",
+    "goal_deltas": "Goal progress",
+    "highlights": "Highlights",
+    "level": "Level {{level}}",
+    "cell": {
+      "done": "done",
+      "partial": "partly",
+      "frozen": "protected",
+      "skipped": "skipped on purpose",
+      "missed": "not logged",
+      "none": "not planned"
+    }
+  },
+  "top3": {
+    "title": "Top 3 for tomorrow",
+    "hint": "Pick a task from the list or type a new one — it will be planned for tomorrow.",
+    "item": "Task {{n}}",
+    "placeholder": "What matters most tomorrow?",
+    "existing": "existing task"
+  },
+  "unfinished": {
+    "title_one": "{{count}} task not finished",
+    "title_other": "{{count}} tasks not finished",
+    "tomorrow": "Tomorrow",
+    "pick_date": "Move to a date",
+    "no_date": "No date",
+    "cancel": "Cancel"
+  }
+}

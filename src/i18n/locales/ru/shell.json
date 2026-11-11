@@ -43,7 +43,22 @@
   "tray": {
     "open": "Открыть",
     "quit": "Выход",
-    "tooltip": "LifeLikeGame"
+    "tooltip": "LifeLikeGame",
+    "quick_add": "Быстрая задача…",
+    "focus": "Начать фокус",
+    "pause": "Пауза уведомлений",
+    "pause_hour": "На 1 час",
+    "pause_morning": "До утра",
+    "resume": "Возобновить",
+    "tooltip_tasks_one": "LifeLikeGame — {{count}} задача осталась",
+    "tooltip_tasks_few": "LifeLikeGame — {{count}} задачи осталось",
+    "tooltip_tasks_many": "LifeLikeGame — {{count}} задач осталось",
+    "tooltip_tasks_other": "LifeLikeGame — {{count}} задачи осталось",
+    "tooltip_done": "LifeLikeGame — на сегодня всё",
+    "tooltip_focus": "Фокус: {{minutes}} мин осталось",
+    "tooltip_break": "Перерыв: {{minutes}} мин осталось",
+    "hint_title": "LifeLikeGame работает в трее",
+    "hint_body": "Окно закрыто, но напоминания продолжат приходить. Открыть — щелчок по значку в трее."
   },
   "error": {
     "title": "Что-то пошло не так",
@@ -54,5 +69,42 @@
     "fatal_title": "Не удалось запустить приложение",
     "fatal_hint": "Данные не потеряны. Закройте приложение и откройте его снова. Если ошибка повторяется, скопируйте подробности и приложите их к сообщению об ошибке.",
     "reload": "Перезагрузить"
+  },
+  "notify": {
+    "task_time": "Начало в {{time}}",
+    "task_soon": "Скоро начало",
+    "deadline_today": "Срок — сегодня",
+    "deadline_tomorrow": "Срок — завтра",
+    "habit": "Пора отметить привычку",
+    "morning_title": "План на день",
+    "morning_body_one": "На сегодня {{count}} задача",
+    "morning_body_few": "На сегодня {{count}} задачи",
+    "morning_body_many": "На сегодня {{count}} задач",
+    "morning_body_other": "На сегодня {{count}} задачи",
+    "evening_title": "Подведите итоги дня",
+    "evening_body": "Пара минут: что получилось, что помешало, топ-3 на завтра.",
+    "weekly_title": "Итоги недели",
+    "weekly_body": "Самое время оглянуться на неделю и выбрать фокус на следующую.",
+    "streak_title_one": "Серия {{count}} день под угрозой",
+    "streak_title_few": "Серия {{count}} дня под угрозой",
+    "streak_title_many": "Серия {{count}} дней под угрозой",
+    "streak_title_other": "Серия {{count}} дня под угрозой",
+    "streak_body": "Сегодня ещё нет ни одного выполненного дела.",
+    "snooze_10": "Через 10 мин",
+    "snooze_60": "Через 1 ч",
+    "snooze_tomorrow": "Завтра",
+    "snoozed": "Напоминание отложено",
+    "paused_hour": "Уведомления на паузе на 1 час",
+    "paused_morning": "Уведомления на паузе до утра",
+    "resumed": "Уведомления снова включены",
+    "level_up": "Новый уровень: {{level}}",
+    "achievement": "Достижение получено"
+  },
+  "quick_add_window": {
+    "label": "Быстрая задача",
+    "placeholder": "Новая задача: «позвонить маме завтра 18:00 !высокий»",
+    "hint": "Даты, время, сложность и теги распознаются, как в списке задач",
+    "added": "Задача добавлена",
+    "failed": "Не удалось добавить задачу — откройте приложение"
   }
 }

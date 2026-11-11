@@ -3,7 +3,9 @@ import { Command } from 'cmdk';
 import {
   ChartColumn,
   Inbox,
+  Keyboard,
   ListChecks,
+  Maximize2,
   ListPlus,
   ListTodo,
   PanelLeft,
@@ -20,6 +22,7 @@ import {
   Network,
   NotebookPen,
   Target,
+  Timer,
   Waypoints,
 } from 'lucide-react';
 import { useMemo, useState, type ReactElement, type ReactNode } from 'react';
@@ -49,6 +52,8 @@ import { useToday } from '@/features/tasks/useToday';
 import { logger } from '@/services/logger';
 import { Kbd } from '@/ui/Kbd';
 import { ICON_STROKE, NAV_ICONS, NAV_PATHS } from './navItems';
+import { focusActions } from '@/features/focus/actions';
+import { useFocusMode } from '@/features/focus/modeStore';
 import { useShellStore } from './shellStore';
 
 const itemClass =
@@ -80,6 +85,8 @@ export function CommandPalette(): ReactElement {
     'habits',
     'skills',
     'notes',
+    'focus',
+    'journal',
   ]);
   const today = useToday();
   const cosmetics = useCosmetics();
@@ -199,6 +206,64 @@ export function CommandPalette(): ReactElement {
             </Command.Item>
           </Command.Group>
         ) : null}
+
+        <Command.Group heading={t('focus:palette.group')} className={groupClass}>
+          {item(
+            'focus-toggle',
+            t('focus:palette.toggle'),
+            <Timer size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              void focusActions.toggleForTask(null);
+            },
+            ['pomodoro', 'помидор', 'фокус'],
+          )}
+          {item(
+            'focus-overlay',
+            t('focus:overlay.open'),
+            <Maximize2 size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              useFocusMode.getState().setOverlay(true);
+            },
+          )}
+          {item(
+            'review-daily',
+            t('journal:actions.daily'),
+            <NotebookPen size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              navigate({
+                to: '/journal/review/$type/$date',
+                params: { type: 'daily', date: today },
+              }).catch(report('navigate review'));
+            },
+            ['review', 'итоги'],
+          )}
+          {item(
+            'review-weekly',
+            t('journal:actions.weekly'),
+            <CalendarRange size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              navigate({
+                to: '/journal/review/$type/$date',
+                params: { type: 'weekly', date: today },
+              }).catch(report('navigate review'));
+            },
+            ['review', 'итоги'],
+          )}
+          {item(
+            'cheatsheet',
+            t('settings:hotkeys.cheatsheet'),
+            <Keyboard size={16} strokeWidth={ICON_STROKE} />,
+            () => {
+              close();
+              useShellStore.getState().setCheatSheetOpen(true);
+            },
+            ['hotkeys', 'клавиши', 'shortcuts'],
+          )}
+        </Command.Group>
 
         <Command.Group heading={t('tasks:palette.group')} className={groupClass}>
           {item(

@@ -8,6 +8,7 @@ import {
   Pencil,
   Play,
   RotateCcw,
+  Timer,
   Trash2,
 } from 'lucide-react';
 import type { ReactElement } from 'react';
@@ -15,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import type { Task } from '@/domain/tasks/types';
 import { IconButton } from '@/ui/IconButton';
 import { MenuContent, MenuItem, MenuRoot, MenuSeparator, MenuTrigger } from '@/ui/DropdownMenu';
+import { focusActions } from '../../focus/actions';
 import type { RowEditor } from '../store';
 
 interface RowMenuProps {
@@ -95,6 +97,17 @@ export function RowMenu({
             </>
           ) : null}
           <MenuSeparator />
+          {open ? (
+            <MenuItem
+              icon={<Timer {...ICON} />}
+              shortcut="F"
+              onSelect={() => {
+                void focusActions.toggleForTask(task.id);
+              }}
+            >
+              {t('row.focus')}
+            </MenuItem>
+          ) : null}
           {task.status === 'todo' ? (
             <MenuItem
               icon={<Play {...ICON} />}

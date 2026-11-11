@@ -23,5 +23,20 @@
     "unlocked": "Открыто",
     "continue": "Продолжить",
     "toast": "Новый уровень: {{level}}"
+  },
+  "penalty": {
+    "toast": "Штрафы: −{{xp}} XP",
+    "overdue_tasks_one": "{{count}} просроченная задача",
+    "overdue_tasks_few": "{{count}} просроченные задачи",
+    "overdue_tasks_many": "{{count}} просроченных задач",
+    "overdue_tasks_other": "{{count}} просроченной задачи",
+    "missed_habits_one": "{{count}} пропущенная привычка",
+    "missed_habits_few": "{{count}} пропущенные привычки",
+    "missed_habits_many": "{{count}} пропущенных привычек",
+    "missed_habits_other": "{{count}} пропущенной привычки",
+    "decayed_skills_one": "{{count}} навык теряет XP",
+    "decayed_skills_few": "{{count}} навыка теряют XP",
+    "decayed_skills_many": "{{count}} навыков теряют XP",
+    "decayed_skills_other": "{{count}} навыка теряют XP"
   }
 }

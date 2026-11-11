@@ -16,6 +16,11 @@ import { CalendarSettings } from './CalendarSettings';
 import { GoalsSettings } from './GoalsSettings';
 import { HabitsSettings } from './HabitsSettings';
 import { NotesSettings } from './NotesSettings';
+import { FocusSettings } from './FocusSettings';
+import { HotkeysSettings } from './HotkeysSettings';
+import { NotificationsSettings } from './NotificationsSettings';
+import { ReviewsSettings } from './ReviewsSettings';
+import { SwitchSetting } from './controls';
 import { SkillsSettings } from './SkillsSettings';
 import { Section } from './Section';
 import { reportFailure } from './reportFailure';
@@ -30,6 +35,7 @@ export function SettingsPage(): ReactElement {
   const language = useSettingBinding('general.language');
   const tray = useSettingBinding('general.minimize_to_tray');
   const animatedAvatar = useSettingBinding('profile.animated_avatar');
+  const autostart = useSettingBinding('general.autostart').value;
   const rerunOnboarding = useOnboardingUi((state) => state.open);
   const hash = useRouterState({ select: (state) => state.location.hash });
 
@@ -141,6 +147,19 @@ export function SettingsPage(): ReactElement {
           )}
         </SettingRow>
 
+        <SwitchSetting
+          setting="general.autostart"
+          label={t('settings:general.autostart.label')}
+          description={t('settings:general.autostart.description')}
+        />
+        {autostart ? (
+          <SwitchSetting
+            setting="general.start_minimized"
+            label={t('settings:general.start_minimized.label')}
+            description={t('settings:general.start_minimized.description')}
+          />
+        ) : null}
+
         <SettingRow
           label={t('settings:general.animated_avatar.label')}
           description={t('settings:general.animated_avatar.description')}
@@ -181,6 +200,10 @@ export function SettingsPage(): ReactElement {
       <CalendarSettings />
       <DashboardSettings />
       <NotesSettings />
+      <ReviewsSettings />
+      <FocusSettings />
+      <NotificationsSettings />
+      <HotkeysSettings />
       <GamificationSettings />
       <AiSettings />
     </div>

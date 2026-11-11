@@ -224,9 +224,22 @@ export interface DomainEventMap {
     minutes: number;
     /** The planned time ran out (as opposed to stopping early). */
     completed: boolean;
+    /** Stopped early with `focus.strict` on (no XP). */
+    abandoned: boolean;
     xp: number;
     logicalDate: LogicalDate;
   };
+
+  // Reviews & journal (M9)
+  'review.saved': {
+    reviewId: string;
+    reviewType: 'daily' | 'weekly' | 'monthly';
+    periodStart: LogicalDate;
+    /** XP paid by this save (only the first save of a period pays). */
+    xp: number;
+  };
+  /** A review's AI summary was stored or cleared. */
+  'review.summary_saved': { reviewId: string };
 
   // Undo
   'undo.pushed': { kind: UndoKind; params: Record<string, string | number> };

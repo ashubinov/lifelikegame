@@ -1,11 +1,10 @@
-import { Play, Square } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   MAX_PLANNED_MINUTES,
   MIN_PLANNED_MINUTES,
   clampPlannedMinutes,
-  elapsedMinutes,
   formatCountdown,
   remainingSeconds,
 } from '@/domain/focus/rules';
@@ -13,6 +12,7 @@ import { Button } from '@/ui/Button';
 import { NativeSelect, TextInput } from '@/ui/Input';
 import { ProgressRing } from '@/ui/ProgressRing';
 import { focusActions } from '../../../focus/actions';
+import { StopFocusButton } from '../../../focus/components/StopFocusButton';
 import { useActiveFocus, useNowMs } from '../../../focus/hooks';
 import { useSetting } from '../../../settings/hooks';
 import { useTasksOverview, useTodayView } from '../../../tasks/hooks';
@@ -46,17 +46,7 @@ export function FocusTimerWidget(): ReactElement {
         <p className="max-w-full truncate text-[13px] text-text-muted">
           {task?.title ?? t('focus.no_task')}
         </p>
-        <Button
-          size="sm"
-          onClick={() => {
-            void focusActions.stop();
-          }}
-        >
-          <Square size={13} strokeWidth={1.75} aria-hidden="true" />
-          {elapsedMinutes(started, now, active.plannedMinutes) < MIN_PLANNED_MINUTES
-            ? t('focus.cancel')
-            : t('focus.stop')}
-        </Button>
+        <StopFocusButton />
       </div>
     );
   }

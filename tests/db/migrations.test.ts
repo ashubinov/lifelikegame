@@ -258,6 +258,10 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     'delivered_at',
     'snoozed_until',
     'created_at',
+    'kind', // added by 0007_reminders
+    'status', // added by 0007_reminders
+    'dedupe_key', // added by 0007_reminders
+    'payload', // added by 0007_reminders
   ],
   activity_log: ['id', 'type', 'payload', 'logical_date', 'created_at'],
   ai_providers: [
