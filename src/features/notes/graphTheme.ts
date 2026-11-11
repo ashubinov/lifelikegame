@@ -5,58 +5,83 @@ import {
   type GraphNode,
   type GraphNodeType,
 } from '@/domain/notes/graph';
-import { useSetting } from '../settings/hooks';
+import { BUILTIN_THEMES } from '@/domain/theme/builtin';
+import { deriveAccentTokens, isHexColor } from '@/domain/theme/color';
+import { groupTint } from '@/domain/theme/graphColors';
+import { pickEffectiveTheme, resolveThemeTokens } from '@/domain/theme/resolve';
+import type { ThemeMode, TokenKey } from '@/domain/theme/tokens';
+import { useSetting, useSystemScheme } from '../settings/hooks';
 import type { GraphPalette } from './components/GraphCanvas';
 
-function token(name: string, fallback: string): string {
-  if (typeof document === 'undefined') return fallback;
-  const value = getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
-  return value === '' ? fallback : value;
-}
-
-const TYPE_TOKEN: Record<GraphNodeType, string> = {
+const TYPE_TOKEN: Record<GraphNodeType, TokenKey> = {
   note: 'graph-node-note',
-  daily: 'text-muted',
+  daily: 'graph-node-daily',
   goal: 'graph-node-goal',
   skill: 'graph-node-skill',
   skill_tree: 'graph-node-skill',
   task: 'graph-node-task',
-  tag: 'text-faint',
-  attachment: 'text-faint',
+  tag: 'graph-node-tag',
+  attachment: 'graph-node-attachment',
 };
+
+/** The surface the graph is drawn on: the Graph page uses `bg`, the local graph `bg-sunken`. */
+export type GraphSurface = 'bg' | 'bg-sunken';
 
 export interface GraphTheme {
   palette: GraphPalette;
+  mode: ThemeMode;
   colorOf: (node: GraphNode) => string;
   /** Colour of a node type (for the legend). */
   typeColor: (type: GraphNodeType) => string;
+  /** The colour a new colour group starts with (`index` = how many groups exist already). */
+  groupColorAt: (index: number) => string;
 }
 
 /**
- * Graph colours come from the theme tokens (`--graph-node-*`) or, with "colour by groups", from
- * the first matching group. Recomputed when the theme changes.
+ * Graph colours come from the theme tokens (`graph-*`) or, with "colour by groups", from the first
+ * matching group.
+ *
+ * The tokens are computed here from the same settings the ThemeProvider uses, not read back from
+ * the DOM: the provider writes the CSS variables in a layout effect, i.e. after this hook has
+ * rendered, so a DOM read would return the colours of the previous theme.
  */
-export function useGraphTheme(): GraphTheme {
+export function useGraphTheme(surface: GraphSurface = 'bg'): GraphTheme {
   const themeId = useSetting('appearance.theme_id');
-  const mode = useSetting('appearance.mode');
-  const accent = useSetting('appearance.accent_override');
+  const modeSetting = useSetting('appearance.mode');
+  const accentOverride = useSetting('appearance.accent_override');
+  const systemScheme = useSystemScheme();
   const colorBy = useSetting('graph.color_by');
   const groups = useSetting('graph.groups');
-  const themeKey = `${themeId}|${mode}|${accent ?? ''}`;
 
   return useMemo(() => {
-    // `themeKey` makes this re-run when the theme changes; the colours are read from the DOM.
+    const theme = pickEffectiveTheme({
+      themeId,
+      mode: modeSetting,
+      systemScheme,
+      themes: BUILTIN_THEMES, // user-made themes join this list in M10, as in the ThemeProvider
+    });
+    const tokens = resolveThemeTokens(theme);
+    if (accentOverride && isHexColor(accentOverride)) {
+      Object.assign(tokens, deriveAccentTokens(accentOverride, theme.mode));
+    }
     const palette: GraphPalette = {
-      edge: token('graph-edge', '#3a3f4a'),
-      label: token('graph-label', '#c9ccd3'),
-      bg: token('bg', '#0e0f11'),
-      dim: token('border', '#2a2d34'),
-      themeKey,
+      edge: tokens['graph-edge'],
+      label: tokens['graph-label'],
+      text: tokens.text,
+      accent: tokens.accent,
+      bg: tokens[surface],
+      themeKey: `${theme.id}|${tokens.accent}|${surface}`,
     };
-    const typeColor = (type: GraphNodeType): string => token(TYPE_TOKEN[type], '#8a94a6');
+    const typeColor = (type: GraphNodeType): string => tokens[TYPE_TOKEN[type]];
     const rules: readonly GraphGroup[] = groups;
     const colorOf = (node: GraphNode): string =>
       (colorBy === 'groups' ? groupColor(node, rules) : null) ?? typeColor(node.type);
-    return { palette, colorOf, typeColor };
-  }, [themeKey, colorBy, groups]);
+    return {
+      palette,
+      mode: theme.mode,
+      colorOf,
+      typeColor,
+      groupColorAt: (index: number) => groupTint(theme.mode, index),
+    };
+  }, [themeId, modeSetting, systemScheme, accentOverride, surface, colorBy, groups]);
 }

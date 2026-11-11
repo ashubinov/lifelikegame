@@ -18,7 +18,7 @@ Every token is customizable in the theme editor. Tailwind v4 maps them with `@th
 | Status | `--success`, `--warning`, `--danger`, `--info` (+ `-soft` variants) |
 | Rarity | `--rarity-common` (gray), `--rarity-uncommon` (green), `--rarity-rare` (blue), `--rarity-epic` (violet), `--rarity-legendary` (amber/gold) |
 | XP | `--xp-bar-from`, `--xp-bar-to` (gradient), `--xp-glow` |
-| Graph | `--graph-node-note`, `--graph-node-goal`, `--graph-node-skill`, `--graph-node-task`, `--graph-edge`, `--graph-label` |
+| Graph | `--graph-node-note`, `--graph-node-daily`, `--graph-node-goal`, `--graph-node-skill`, `--graph-node-task`, `--graph-node-tag`, `--graph-node-attachment`, `--graph-edge`, `--graph-label`. Built-in themes derive them (`src/domain/theme/graphColors.ts`): neutrals (note, daily, attachment, edge, label) are the theme's text colour mixed into `--bg`; goal / skill / task / tag are tints of one OKLCH lightness and chroma that differ only in hue. All are opaque hex. Hover and selection use `--accent`. |
 | Shape | `--radius-sm` (6px), `--radius-md` (10px), `--radius-lg` (14px), `--radius-xl` (20px) |
 | Elevation | `--shadow-sm`, `--shadow-md`, `--shadow-lg` (soft, low-opacity, slightly tinted by bg) |
 | Glass | `--glass-opacity` (0–1), `--glass-blur` (px) — applied to panels when a background image is used |

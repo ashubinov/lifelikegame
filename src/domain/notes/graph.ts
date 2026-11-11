@@ -308,6 +308,153 @@ export function nodeSize(degree: number, scale = 1): number {
   return Math.min(16, 3 + Math.sqrt(Math.max(0, degree)) * 2) * scale;
 }
 
+/** Longest label drawn on the canvas; longer titles end with an ellipsis. */
+export const MAX_LABEL_CHARS = 32;
+
+export function clipLabel(label: string, max = MAX_LABEL_CHARS): string {
+  // By code point, so a surrogate pair is never cut in half.
+  const chars = Array.from(label);
+  return chars.length > max
+    ? `${chars
+        .slice(0, max - 1)
+        .join('')
+        .trimEnd()}…`
+    : label;
+}
+
+/** Labels fade in over this many pixels of node size above the threshold, instead of popping. */
+export const LABEL_FADE_RANGE = 4;
+
+/** Opacity (0..1) of a label for a node drawn `size` px large, given the label threshold. */
+export function labelOpacity(size: number, threshold: number): number {
+  return Math.min(1, Math.max(0, (size - threshold) / LABEL_FADE_RANGE));
+}
+
+// ---- Where new nodes appear ----------------------------------------------------------------------------
+
+export interface GraphPoint {
+  x: number;
+  y: number;
+}
+
+/** A new node appears this far from the neighbour it grows out of (graph units). */
+const SEED_NEAR_MIN = 10;
+const SEED_NEAR_MAX = 20;
+
+/**
+ * Starting positions for the nodes that have none yet. A node with an already placed neighbour
+ * starts right next to it, so a changed filter makes the graph grow instead of exploding from
+ * scratch; a node without one starts somewhere in a disc around the middle of the placed nodes.
+ * `centerId` (the local graph's centre) starts exactly in the middle.
+ */
+export function seedPositions(args: {
+  nodes: readonly { id: string }[];
+  edges: readonly { source: string; target: string }[];
+  known: ReadonlyMap<string, GraphPoint>;
+  centerId?: string | null;
+  random?: () => number;
+}): Map<string, GraphPoint> {
+  const { nodes, edges, known, centerId = null } = args;
+  const random = args.random ?? Math.random;
+  const placed = new Map<string, GraphPoint>();
+  const pending = new Set<string>();
+  for (const node of nodes) {
+    const at = known.get(node.id);
+    if (at) placed.set(node.id, at);
+    else pending.add(node.id);
+  }
+  const seeded = new Map<string, GraphPoint>();
+  if (pending.size === 0) return seeded;
+
+  let middle: GraphPoint = { x: 0, y: 0 };
+  if (placed.size > 0) {
+    let sumX = 0;
+    let sumY = 0;
+    for (const point of placed.values()) {
+      sumX += point.x;
+      sumY += point.y;
+    }
+    middle = { x: sumX / placed.size, y: sumY / placed.size };
+  }
+  const put = (id: string, point: GraphPoint): void => {
+    placed.set(id, point);
+    seeded.set(id, point);
+    pending.delete(id);
+  };
+  if (centerId !== null && pending.has(centerId)) put(centerId, middle);
+
+  const adjacent = new Map<string, string[]>();
+  for (const edge of edges) {
+    for (const [from, to] of [
+      [edge.source, edge.target],
+      [edge.target, edge.source],
+    ] as const) {
+      const list = adjacent.get(from);
+      if (list) list.push(to);
+      else adjacent.set(from, [to]);
+    }
+  }
+
+  const beside = (origin: GraphPoint): GraphPoint => {
+    const angle = random() * Math.PI * 2;
+    const distance = SEED_NEAR_MIN + random() * (SEED_NEAR_MAX - SEED_NEAR_MIN);
+    return { x: origin.x + Math.cos(angle) * distance, y: origin.y + Math.sin(angle) * distance };
+  };
+  /** Breadth-first from `start`: each unplaced node lands beside the neighbour that reached it first. */
+  const grow = (start: string[]): void => {
+    let frontier = start;
+    while (frontier.length > 0 && pending.size > 0) {
+      const next: string[] = [];
+      for (const id of frontier) {
+        const origin = placed.get(id);
+        if (!origin) continue;
+        for (const other of adjacent.get(id) ?? []) {
+          if (!pending.has(other)) continue;
+          put(other, beside(origin));
+          next.push(other);
+        }
+      }
+      frontier = next;
+    }
+  };
+  grow([...placed.keys()]);
+
+  // Whatever is still unplaced has no link to the rest: scatter it around the middle, then let
+  // its own neighbours grow out of it.
+  const spread = Math.sqrt(Math.max(1, nodes.length)) * 8;
+  for (const id of [...pending]) {
+    if (!pending.has(id)) continue;
+    const angle = random() * Math.PI * 2;
+    const radius = Math.sqrt(random()) * spread;
+    put(id, { x: middle.x + Math.cos(angle) * radius, y: middle.y + Math.sin(angle) * radius });
+    grow([id]);
+  }
+  return seeded;
+}
+
+// ---- Highlight transition ----------------------------------------------------------------------------
+
+/** How long a node takes to fade out of (or back into) focus on hover and search. */
+export const HIGHLIGHT_FADE_MS = 160;
+/** Fade levels are rounded to this many steps, so only a handful of colours are ever mixed. */
+export const HIGHLIGHT_FADE_STEPS = 16;
+
+/** Moves `current` towards `target` by at most `delta` (all in 0..1), without overshooting. */
+export function stepToward(current: number, target: number, delta: number): number {
+  if (!(delta > 0) || current === target) return current;
+  return current < target ? Math.min(target, current + delta) : Math.max(target, current - delta);
+}
+
+/**
+ * The visible fade (0 = normal, 1 = fully dimmed) for a linear progress 0..1: eased at both ends
+ * and rounded to `HIGHLIGHT_FADE_STEPS`.
+ */
+export function fadeLevel(progress: number): number {
+  const p = Math.min(1, Math.max(0, progress));
+  const eased = p * p * (3 - 2 * p);
+  return Math.round(eased * HIGHLIGHT_FADE_STEPS) / HIGHLIGHT_FADE_STEPS;
+}
+
 // ---- Groups and search ---------------------------------------------------------------------------
 
 export interface GraphGroup {

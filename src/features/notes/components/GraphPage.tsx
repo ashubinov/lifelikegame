@@ -58,6 +58,7 @@ function Slider({
   min,
   max,
   step,
+  onLive,
 }: {
   label: string;
   settingKey:
@@ -69,10 +70,17 @@ function Slider({
   min: number;
   max: number;
   step: number;
+  /** The value under the thumb while it is being dragged (`null` once it is let go). */
+  onLive?: (value: number | null) => void;
 }): ReactElement {
   const value = useSetting(settingKey);
-  // While dragging the thumb the number follows the pointer; the setting is saved on release.
-  const [dragging, setDragging] = useState<number | null>(null);
+  // While dragging the thumb the number (and, through `onLive`, the graph) follows the pointer;
+  // the setting is saved on release.
+  const [dragging, setDraggingState] = useState<number | null>(null);
+  const setDragging = (next: number | null): void => {
+    setDraggingState(next);
+    onLive?.(next);
+  };
   const draft = dragging ?? value;
   return (
     <label className="flex flex-col gap-1 text-[12px] text-text-muted">
@@ -140,6 +148,20 @@ export function GraphPage(): ReactElement {
   const [local, setLocal] = useState<string | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [newGroup, setNewGroup] = useState('');
+  // Force values under a slider thumb that is still being dragged: the graph follows them at once.
+  const [liveForces, setLiveForces] = useState<{
+    repulsion?: number;
+    gravity?: number;
+    linkDistance?: number;
+  }>({});
+  const liveForce =
+    (name: 'repulsion' | 'gravity' | 'linkDistance') =>
+    (value: number | null): void => {
+      setLiveForces((current) => {
+        const { [name]: _dropped, ...rest } = current;
+        return value === null ? rest : { ...rest, [name]: value };
+      });
+    };
 
   const full = useGraphData({
     scope,
@@ -339,7 +361,8 @@ export function GraphPage(): ReactElement {
               setNewGroup('');
               void setSetting('graph.groups', [
                 ...groups,
-                { query: q, color: theme.typeColor('note') },
+                // Each new group starts with the next tint, so groups differ without any picking.
+                { query: q, color: theme.groupColorAt(groups.length) },
               ]);
             }}
           >
@@ -370,6 +393,7 @@ export function GraphPage(): ReactElement {
             min={1}
             max={100}
             step={1}
+            onLive={liveForce('repulsion')}
           />
           <Slider
             label={t('graph.gravity')}
@@ -377,6 +401,7 @@ export function GraphPage(): ReactElement {
             min={0}
             max={10}
             step={0.1}
+            onLive={liveForce('gravity')}
           />
           <Slider
             label={t('graph.link_distance')}
@@ -384,6 +409,7 @@ export function GraphPage(): ReactElement {
             min={1}
             max={50}
             step={1}
+            onLive={liveForce('linkDistance')}
           />
           <Slider
             label={t('graph.node_size')}
@@ -471,11 +497,19 @@ export function GraphPage(): ReactElement {
             data={data}
             colorOf={theme.colorOf}
             palette={theme.palette}
-            forces={{ repulsion, gravity, linkDistance, nodeSize, labelThreshold, animate }}
+            forces={{
+              repulsion: liveForces.repulsion ?? repulsion,
+              gravity: liveForces.gravity ?? gravity,
+              linkDistance: liveForces.linkDistance ?? linkDistance,
+              nodeSize,
+              labelThreshold,
+              animate,
+            }}
             highlight={highlight}
             selectedId={preview?.node.id ?? null}
             centerId={local}
             ariaLabel={t('graph.canvas_label')}
+            fitLabel={t('graph.fit')}
             onSelect={select}
             onOpen={open}
           />

@@ -47,7 +47,7 @@ Implement the milestones in order. Each milestone ends with: all acceptance crit
 ## M6 — Notes, Vault, Obsidian, Graph
 - Vault selection (built-in / Obsidian), app folder structure, indexer worker + FTS5, file watcher, the notes page with CodeMirror live preview, wikilinks/backlinks/tags/attachments, daily notes, templates.
 - Entity mirror notes with generated zones and two-way rules.
-- The graph page (sigma + graphology + FA2 worker) with filters, groups, local graph, and the entire-vault scope.
+- The graph page (sigma + graphology + force-layout worker) with filters, groups, local graph, and the entire-vault scope.
 - Docs: `features/notes-and-graph.md`, `obsidian.md`.
 
 ## M7 — Stats & Dashboard

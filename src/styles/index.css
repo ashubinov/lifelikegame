@@ -47,9 +47,12 @@
   --color-rarity-legendary: var(--rarity-legendary);
 
   --color-graph-node-note: var(--graph-node-note);
+  --color-graph-node-daily: var(--graph-node-daily);
   --color-graph-node-goal: var(--graph-node-goal);
   --color-graph-node-skill: var(--graph-node-skill);
   --color-graph-node-task: var(--graph-node-task);
+  --color-graph-node-tag: var(--graph-node-tag);
+  --color-graph-node-attachment: var(--graph-node-attachment);
   --color-graph-edge: var(--graph-edge);
   --color-graph-label: var(--graph-label);
 }

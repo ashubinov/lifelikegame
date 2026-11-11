@@ -27,7 +27,7 @@ This repository currently contains **only specifications**. Your job, as the cod
 | Database | **SQLite** via `tauri-plugin-sql` (sqlite feature), SQL migrations embedded in Rust |
 | Validation | **zod** for every DB row, settings object, AI tool input, import file |
 | Notes editor | **CodeMirror 6** (markdown, wikilink autocomplete) + `react-markdown` + `remark-gfm` for preview |
-| Note graph | **sigma.js + graphology** + `graphology-layout-forceatlas2` (web worker) |
+| Note graph | **sigma.js + graphology** + **d3-force** layout (web worker) |
 | Skill tree | **@xyflow/react** (React Flow) + **elkjs** auto-layout |
 | Charts | **Apache ECharts** (`echarts` + `echarts-for-react`) |
 | Calendar | **FullCalendar** (MIT packages: daygrid, timegrid, interaction, react) |

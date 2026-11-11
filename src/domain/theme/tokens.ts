@@ -50,9 +50,12 @@ export const TOKEN_KEYS = [
   'xp-glow',
   // Graph
   'graph-node-note',
+  'graph-node-daily',
   'graph-node-goal',
   'graph-node-skill',
   'graph-node-task',
+  'graph-node-tag',
+  'graph-node-attachment',
   'graph-edge',
   'graph-label',
   // Shape

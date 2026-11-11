@@ -7,6 +7,7 @@
  * with cosmetics in M5; until then every built-in theme is selectable.
  */
 import { deriveAccentTokens, withAlpha } from './color';
+import { deriveGraphColors, type GraphColors } from './graphColors';
 import type { ThemeDefinition, ThemeMode, ThemeTokens } from './tokens';
 
 interface Palette {
@@ -38,7 +39,8 @@ interface Palette {
     epic: string,
     legendary: string,
   ];
-  graph: { note: string; goal: string; skill: string; task: string; edge: string; label: string };
+  /** Overrides for the derived graph colours (see `graphColors.ts`). */
+  graph?: Partial<GraphColors>;
 }
 
 const SHARED_TOKENS = {
@@ -82,6 +84,10 @@ function fromPalette(p: Palette): ThemeTokens {
     accent['xp-bar-from'] = p.xp[0];
     accent['xp-bar-to'] = p.xp[1];
   }
+  const graph: GraphColors = {
+    ...deriveGraphColors({ mode: p.mode, bg: p.bg, muted: p.muted, faint: p.faint }),
+    ...p.graph,
+  };
 
   return {
     ...SHARED_TOKENS,
@@ -111,12 +117,15 @@ function fromPalette(p: Palette): ThemeTokens {
     'rarity-rare': p.rarity[2],
     'rarity-epic': p.rarity[3],
     'rarity-legendary': p.rarity[4],
-    'graph-node-note': p.graph.note,
-    'graph-node-goal': p.graph.goal,
-    'graph-node-skill': p.graph.skill,
-    'graph-node-task': p.graph.task,
-    'graph-edge': p.graph.edge,
-    'graph-label': p.graph.label,
+    'graph-node-note': graph.note,
+    'graph-node-daily': graph.daily,
+    'graph-node-goal': graph.goal,
+    'graph-node-skill': graph.skill,
+    'graph-node-task': graph.task,
+    'graph-node-tag': graph.tag,
+    'graph-node-attachment': graph.attachment,
+    'graph-edge': graph.edge,
+    'graph-label': graph.label,
   };
 }
 
@@ -134,23 +143,6 @@ const LIGHT_STATUS = {
   warning: '#955500',
   danger: '#C0262D',
   info: '#1D5FB0',
-} as const;
-
-const DARK_GRAPH = {
-  note: '#9AA3B2',
-  goal: '#F2B35C',
-  skill: '#5FD39A',
-  task: '#6CB6FF',
-  edge: 'rgba(160, 166, 177, 0.25)',
-  label: '#A3A9B4',
-} as const;
-const LIGHT_GRAPH = {
-  note: '#5F6675',
-  goal: '#955500',
-  skill: '#187A46',
-  task: '#1D5FB0',
-  edge: 'rgba(90, 96, 112, 0.35)',
-  label: '#4F5666',
 } as const;
 
 const PALETTES = {
@@ -172,7 +164,6 @@ const PALETTES = {
     onAccent: '#0B0C14',
     ...DARK_STATUS,
     rarity: DARK_RARITY,
-    graph: DARK_GRAPH,
   },
   midnight: {
     mode: 'dark',
@@ -192,7 +183,6 @@ const PALETTES = {
     onAccent: '#04141A',
     ...DARK_STATUS,
     rarity: DARK_RARITY,
-    graph: { ...DARK_GRAPH, note: '#8FA3C0', label: '#9FB0C8' },
   },
   forest: {
     mode: 'dark',
@@ -212,7 +202,6 @@ const PALETTES = {
     onAccent: '#06130D',
     ...DARK_STATUS,
     rarity: DARK_RARITY,
-    graph: { ...DARK_GRAPH, note: '#93A89B', label: '#9FB0A5' },
   },
   ember: {
     mode: 'dark',
@@ -232,7 +221,6 @@ const PALETTES = {
     onAccent: '#1A1004',
     ...DARK_STATUS,
     rarity: DARK_RARITY,
-    graph: { ...DARK_GRAPH, note: '#A89D94', label: '#B0A59C' },
   },
   mono: {
     mode: 'dark',
@@ -253,7 +241,6 @@ const PALETTES = {
     xp: ['#8A8A8A', '#FFFFFF'],
     ...DARK_STATUS,
     rarity: DARK_RARITY,
-    graph: { ...DARK_GRAPH, note: '#A8A8A8', label: '#A8A8A8' },
   },
   paper: {
     mode: 'light',
@@ -273,7 +260,6 @@ const PALETTES = {
     onAccent: '#FFFFFF',
     ...LIGHT_STATUS,
     rarity: LIGHT_RARITY,
-    graph: LIGHT_GRAPH,
   },
   daylight: {
     mode: 'light',
@@ -293,7 +279,6 @@ const PALETTES = {
     onAccent: '#FFFFFF',
     ...LIGHT_STATUS,
     rarity: LIGHT_RARITY,
-    graph: LIGHT_GRAPH,
   },
   'high-contrast': {
     mode: 'dark',
@@ -316,12 +301,16 @@ const PALETTES = {
     danger: '#FF6B6B',
     info: '#66C2FF',
     rarity: ['#C8C8C8', '#4DFF9A', '#66C2FF', '#C4A8FF', '#FFD60A'],
+    // Full-strength colours: this theme trades calm for contrast.
     graph: {
       note: '#E0E0E0',
+      daily: '#B0B0B0',
       goal: '#FFD60A',
       skill: '#4DFF9A',
       task: '#66C2FF',
-      edge: 'rgba(255, 255, 255, 0.45)',
+      tag: '#C4A8FF',
+      attachment: '#9A9A9A',
+      edge: '#737373',
       label: '#FFFFFF',
     },
   },

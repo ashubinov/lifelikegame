@@ -57,6 +57,29 @@ export function mixHex(a: string, b: string, t: number): string {
   return toHex({ r: x.r + (y.r - x.r) * w, g: x.g + (y.g - x.g) * w, b: x.b + (y.b - x.b) * w });
 }
 
+/**
+ * OKLCH → sRGB hex (`l` 0..1, `c` chroma, `h` hue in degrees). OKLCH is perceptually even: colours
+ * that share `l` and `c` look equally bright and equally vivid, whatever their hue. Channels that
+ * fall outside sRGB are clamped.
+ */
+export function oklchToHex(l: number, c: number, h: number): string {
+  const angle = (h * Math.PI) / 180;
+  const a = c * Math.cos(angle);
+  const b = c * Math.sin(angle);
+  const lc = (l + 0.396_337_777_4 * a + 0.215_803_757_3 * b) ** 3;
+  const mc = (l - 0.105_561_345_8 * a - 0.063_854_172_8 * b) ** 3;
+  const sc = (l - 0.089_484_177_5 * a - 1.291_485_548 * b) ** 3;
+  const gamma = (linear: number): number => {
+    const x = clamp(linear, 0, 1);
+    return (x <= 0.003_130_8 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055) * 255;
+  };
+  return toHex({
+    r: gamma(4.076_741_662_1 * lc - 3.307_711_591_3 * mc + 0.230_969_929_2 * sc),
+    g: gamma(-1.268_438_004_6 * lc + 2.609_757_401_1 * mc - 0.341_319_396_5 * sc),
+    b: gamma(-0.004_196_086_3 * lc - 0.703_418_614_7 * mc + 1.707_614_701 * sc),
+  });
+}
+
 /** `#RRGGBB` + alpha → `rgba(r, g, b, a)`. */
 export function withAlpha(hex: string, alpha: number): string {
   const { r, g, b } = parseHex(hex);

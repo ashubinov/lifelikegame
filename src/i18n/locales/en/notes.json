@@ -186,6 +186,7 @@
     "label_threshold": "Label threshold (labels appear on zoom)",
     "animate": "Animate the layout",
     "reset_forces": "Reset values",
+    "fit": "Fit the graph to the view",
     "local": "Local graph",
     "local_on": "Around the open note",
     "local_off": "Show everything",
