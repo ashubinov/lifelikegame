@@ -206,3 +206,35 @@ export function leavesOf(criteria: Criteria): Exclude<Criteria, { type: 'all' | 
   }
   return [criteria];
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * Repairs two shapes models often send for AI-proposed criteria before they are validated:
+ * the whole object encoded as a JSON string, and a metric written as the node type
+ * (`{ type: "tasks_completed", gte: 10 }` instead of `{ type: "metric", metric: "tasks_completed", … }`).
+ * Anything else is returned unchanged, so the strict schema still decides what is valid.
+ */
+export function normalizeCriteriaInput(value: unknown): unknown {
+  if (typeof value === 'string') {
+    const text = value.trim();
+    if (!text.startsWith('{')) return value;
+    try {
+      return normalizeCriteriaInput(JSON.parse(text) as unknown);
+    } catch {
+      return value;
+    }
+  }
+  if (!isRecord(value)) return value;
+  const { type, ...rest } = value;
+  if (type === 'all' || type === 'any') {
+    return Array.isArray(rest.of)
+      ? { ...value, of: rest.of.map((child) => normalizeCriteriaInput(child)) }
+      : value;
+  }
+  if (typeof type === 'string' && (METRIC_NAMES as readonly string[]).includes(type)) {
+    return { type: 'metric', metric: type, ...rest };
+  }
+  return value;
+}

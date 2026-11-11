@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AI_MODES } from '@/domain/ai/types';
-import { ProposalDraft, runTool, toolDefinition, type ToolEnv } from '@/services/ai/tools/registry';
+import {
+  ProposalDraft,
+  WIRE_TITLE_KEY,
+  runTool,
+  toolDefinition,
+  type ToolEnv,
+} from '@/services/ai/tools/registry';
 import { READ_TOOLS } from '@/services/ai/tools/readTools';
 import { PROPOSE_TOOLS } from '@/services/ai/tools/proposeTools';
 import { MAX_TOOLS, findTool, toolsFor } from '@/services/ai/tools/toolsets';
@@ -36,6 +42,8 @@ describe('tool definitions', () => {
       expect(definition.parameters.type).toBe('object');
       expect(definition.parameters.$schema).toBeUndefined();
       expect(() => JSON.stringify(definition)).not.toThrow();
+      // No property may be called `title` on the wire (see WIRE_TITLE_KEY).
+      expect(JSON.stringify(definition.parameters), spec.name).not.toMatch(/"title":\{/);
     }
   });
 
@@ -44,7 +52,7 @@ describe('tool definitions', () => {
       required?: string[];
       properties: Record<string, unknown>;
     };
-    expect(goal.required).toEqual(expect.arrayContaining(['tempId', 'title']));
+    expect(goal.required).toEqual(expect.arrayContaining(['tempId', WIRE_TITLE_KEY]));
     expect(goal.required).not.toContain('why');
     expect(Object.keys(goal.properties)).toEqual(
       expect.arrayContaining(['why', 'targetDate', 'areaName']),
@@ -207,6 +215,46 @@ describe('proposal tools', () => {
     const malformed = await run('propose_create_tasks', { tasks: 'oops' }, e);
     expect(malformed.ok).toBe(false);
     expect(malformed.content).toContain('Invalid arguments');
+  });
+
+  it('accept the wire name for titles (Gemini drops `title` from schemas) and plain titles', async () => {
+    const e = env();
+    const wire = await run('propose_create_goal', { tempId: '$g1', [WIRE_TITLE_KEY]: 'Блюз' }, e);
+    expect(wire.ok).toBe(true);
+    const plain = await run(
+      'propose_create_milestones',
+      { milestones: [{ tempId: '$m1', goalRef: '$g1', title: 'Шаффл' }] },
+      e,
+    );
+    expect(plain.ok).toBe(true);
+    expect(e.draft.ops.map((op) => (op as { title?: string }).title)).toEqual(['Блюз', 'Шаффл']);
+  });
+
+  it('repair criteria sent as a JSON string or with the metric as the node type', async () => {
+    const e = env();
+    const outcome = await run(
+      'propose_create_achievements',
+      {
+        achievements: [
+          {
+            title: 'Десять задач',
+            rarity: 'common',
+            criteria: JSON.stringify({ type: 'metric', metric: 'tasks_completed', gte: 10 }),
+          },
+          {
+            title: 'Двадцать задач',
+            rarity: 'common',
+            criteria: { type: 'tasks_completed', gte: 20 },
+          },
+        ],
+      },
+      e,
+    );
+    expect(outcome.ok, outcome.content).toBe(true);
+    expect(e.draft.ops.map((op) => (op as { criteria?: unknown }).criteria)).toEqual([
+      { type: 'metric', metric: 'tasks_completed', gte: 10 },
+      { type: 'metric', metric: 'tasks_completed', gte: 20 },
+    ]);
   });
 
   it('never write to the database', async () => {

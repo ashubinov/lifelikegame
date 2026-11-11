@@ -7,7 +7,7 @@
  * an existing entity.
  */
 import { z } from 'zod';
-import { criteriaSchema, type Criteria } from '../achievements/dsl';
+import { criteriaSchema, normalizeCriteriaInput, type Criteria } from '../achievements/dsl';
 import {
   ACHIEVEMENT_CATEGORIES,
   MAX_ACHIEVEMENT_DESCRIPTION,
@@ -202,7 +202,7 @@ export const achievementItem = z.object({
   rarity: z.enum(RARITIES),
   category: z.enum(ACHIEVEMENT_CATEGORIES).optional(),
   criteria: z
-    .unknown()
+    .preprocess(normalizeCriteriaInput, z.unknown())
     .describe('A criteria DSL object, exactly as documented in the system prompt'),
   hidden: z.boolean().optional(),
   xpReward: optional(int(0, MAX_XP_REWARD)),

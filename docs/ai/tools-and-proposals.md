@@ -24,6 +24,8 @@ Tool definitions are generated from zod schemas (`zod-to-json-schema`) so the va
 ## Proposal (write) tools
 Every created entity gets a **temp id** chosen by the model (`"$g1"`, `"$m2"`, `"$s5"`) so later operations in the same proposal can reference it.
 
+On the wire every `title` field is called `titleText` (Gemini drops properties named `title` from function schemas); `runTool` maps it back, and a plain `title` is accepted too. Achievement `criteria` sent as a JSON string, or with a metric name as `type`, is normalised before the DSL check.
+
 | tool | creates operation |
 |---|---|
 | `propose_create_goal` | `{op:'create_goal', tempId, title, why?, description?, areaName?, size, priority?, startDate?, targetDate?, progressMode, metric?}` |
