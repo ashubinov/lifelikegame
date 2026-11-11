@@ -50,6 +50,8 @@ interface CalendarGridProps {
 }
 
 const FIRST_DAY = { monday: 1, sunday: 0, saturday: 6 } as const;
+/** The narrowest a day column gets in week and month views before the grid scrolls sideways. */
+export const MIN_DAY_WIDTH = 120;
 
 /** FullCalendar wired to the app: drag, drop, resize and click all go through the task actions. */
 export function CalendarGrid({
@@ -84,7 +86,9 @@ export function CalendarGrid({
     onCommit: onColumnWidthChange,
   });
   const width = liveWidth ?? columnWidth;
-  const minWidth = width > 0 && days > 1 ? axis + days * width : undefined;
+  // "Fit the window" never squeezes a day below MIN_DAY_WIDTH: past that the grid scrolls sideways
+  // (a narrow window, the AI panel and the unscheduled list together left ~45 px per day).
+  const minWidth = days > 1 ? axis + days * Math.max(width, MIN_DAY_WIDTH) : undefined;
   useEffect(() => {
     calendarRef.current?.getApi().updateSize();
   }, [calendarRef, minWidth]);

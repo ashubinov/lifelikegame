@@ -551,6 +551,40 @@ export function createAgent(deps: AgentDeps) {
     let partial = '';
     let providerId: string | null = null;
     let model: string | null = null;
+    /** The last assistant message stored in this turn: a cut-off turn hangs its proposal there. */
+    let lastAssistantId: string | null = null;
+
+    /**
+     * A turn that ends in an error or a stop still keeps what the model had proposed so far:
+     * the propose_* calls were validated one by one, so the draft is a usable proposal on its own.
+     * Without this a provider failing after the propose calls (a free-tier limit, say) loses them.
+     */
+    const conversationId = conversation.id;
+    async function* keepDraft(messageId: string | null, text: string): AsyncGenerator<AgentEvent> {
+      if (draft.isEmpty) return;
+      let target = messageId;
+      if (target === null) {
+        const message = await repos.ai.insertMessage({
+          conversationId,
+          role: 'assistant',
+          content: text,
+          providerId,
+          model,
+          promptVersion: PROMPT_VERSION,
+        });
+        yield { type: 'message', message };
+        target = message.id;
+      }
+      const proposal = await repos.ai.insertProposal({
+        conversationId,
+        title: draft.title,
+        summary: parseQuickReplies(text).text.slice(0, 4000),
+        operations: draft.ops,
+      });
+      await repos.ai.setMessageProposal(target, proposal.id);
+      logger.info('ai proposal kept after an interrupted turn', { ops: draft.ops.length });
+      yield { type: 'proposal', proposal };
+    }
 
     try {
       const records = await repos.ai.listMessages(conversation.id);
@@ -560,7 +594,7 @@ export function createAgent(deps: AgentDeps) {
       const hooks: Hooks = {
         assistant: (message) =>
           repos.ai.insertMessage({
-            conversationId: conversation.id,
+            conversationId,
             role: 'assistant',
             content: message.content,
             toolCalls: message.toolCalls ?? null,
@@ -592,6 +626,9 @@ export function createAgent(deps: AgentDeps) {
         outcome = await generator.next();
         if (outcome.done) break;
         if (outcome.value.type === 'text') partial = outcome.value.text;
+        if (outcome.value.type === 'message' && outcome.value.message.role === 'assistant') {
+          lastAssistantId = outcome.value.message.id;
+        }
         if (outcome.value.type === 'attempt') {
           providerId = outcome.value.provider.id;
           model = outcome.value.provider.model;
@@ -613,6 +650,7 @@ export function createAgent(deps: AgentDeps) {
     } catch (error) {
       if (error instanceof ProviderError && error.code === 'aborted') {
         // Stop pressed: keep what had streamed so far, so nothing the user saw is lost.
+        let kept = lastAssistantId;
         if (partial.trim() !== '') {
           const message = await repos.ai.insertMessage({
             conversationId: conversation.id,
@@ -623,7 +661,9 @@ export function createAgent(deps: AgentDeps) {
             promptVersion: PROMPT_VERSION,
           });
           yield { type: 'message', message };
+          kept = message.id;
         }
+        yield* keepDraft(kept, partial);
         yield { type: 'stopped' };
       } else {
         // Reasons only (codes, statuses, provider names): never the prompt or a key.
@@ -634,6 +674,7 @@ export function createAgent(deps: AgentDeps) {
             : {}),
           ...(error instanceof AllProvidersFailedError ? { failures: error.failures } : {}),
         });
+        yield* keepDraft(lastAssistantId, partial);
         yield {
           type: 'error',
           error: error instanceof Error ? error : new Error('The assistant failed'),

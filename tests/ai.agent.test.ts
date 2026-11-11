@@ -254,6 +254,52 @@ describe('proposals', () => {
     expect((await h.repos.tasks.listOpenTopLevel()).length).toBe(0);
   });
 
+  it('keeps what was proposed when every provider fails later in the turn', async () => {
+    const fake = fakeRouter([
+      call('propose_create_goal', { tempId: '$g1', title: 'Learn Rust' }, 'c1'),
+      [
+        { type: 'text', delta: 'Первая часть отправлена! Теперь задачи:' },
+        ...call('propose_create_tasks', {
+          tasks: [{ title: 'Read chapter 1', goalRef: '$g1', scheduledDate: '2026-11-09' }],
+        }),
+      ],
+      new AllProvidersFailedError([], null, false),
+    ]);
+    const { events, conversationId } = await run(fake, { mode: 'goal_interview', text: 'rust' });
+
+    expect(types(events)).toContain('error');
+    const proposals = await h.repos.ai.listProposals(conversationId);
+    expect(proposals).toHaveLength(1);
+    expect(proposals[0]?.status).toBe('pending');
+    expect(proposals[0]?.operations.map((o) => o.op)).toEqual(['create_goal', 'create_task']);
+    // The card hangs on the last assistant message, so the transcript shows it.
+    const messages = await h.repos.ai.listMessages(conversationId);
+    const owner = messages.find((m) => m.proposalId === proposals[0]?.id);
+    expect(owner?.role).toBe('assistant');
+    expect(events.findIndex((e) => e.type === 'proposal')).toBeLessThan(
+      events.findIndex((e) => e.type === 'error'),
+    );
+  });
+
+  it('keeps what was proposed when the user presses stop', async () => {
+    const controller = new AbortController();
+    const fake = fakeRouter([
+      call('propose_create_goal', { tempId: '$g1', title: 'Learn Rust' }, 'c1'),
+      () => {
+        controller.abort();
+        return new ProviderError('aborted', 'stopped');
+      },
+    ]);
+    const { events, conversationId } = await run(fake, {
+      mode: 'goal_interview',
+      text: 'rust',
+      signal: controller.signal,
+    });
+    expect(types(events)).toContain('stopped');
+    const proposals = await h.repos.ai.listProposals(conversationId);
+    expect(proposals[0]?.operations.map((o) => o.op)).toEqual(['create_goal']);
+  });
+
   it('sends validation errors back to the model, which fixes the call in the same turn', async () => {
     const fake = fakeRouter([
       tasksCall([{ title: 'Orphan', milestoneRef: '$m9' }]),
