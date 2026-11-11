@@ -1,211 +1,184 @@
 import { useRouterState } from '@tanstack/react-router';
-import { useEffect, type ReactElement } from 'react';
+import { Search } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LANGUAGES, type Language } from '@/i18n';
-import { Button } from '@/ui/Button';
-import { SegmentedControl } from '@/ui/SegmentedControl';
-import { Switch } from '@/ui/Switch';
-import { useOnboardingUi } from '../../profile/onboardingStore';
-import { resetSetting } from '../actions';
-import { useSettingBinding } from '../hooks';
-import { chooseTheme } from '../themeActions';
+import { cn } from '@/lib/cn';
+import { TextInput } from '@/ui/Input';
+import { AboutSettings } from './AboutSettings';
 import { AiSettings } from './AiSettings';
-import { DashboardSettings } from './DashboardSettings';
-import { GamificationSettings } from './GamificationSettings';
+import { AppearanceSettings } from './AppearanceSettings';
 import { CalendarSettings } from './CalendarSettings';
+import { DashboardSettings } from './DashboardSettings';
+import { DataSettings } from './DataSettings';
+import { FocusSettings } from './FocusSettings';
+import { GamificationSettings } from './GamificationSettings';
+import { GeneralSettings } from './GeneralSettings';
 import { GoalsSettings } from './GoalsSettings';
 import { HabitsSettings } from './HabitsSettings';
-import { NotesSettings } from './NotesSettings';
-import { FocusSettings } from './FocusSettings';
 import { HotkeysSettings } from './HotkeysSettings';
+import { LayoutSettings } from './LayoutSettings';
+import { NotesSettings } from './NotesSettings';
 import { NotificationsSettings } from './NotificationsSettings';
+import { PrivacySettings } from './PrivacySettings';
 import { ReviewsSettings } from './ReviewsSettings';
-import { SwitchSetting } from './controls';
+import { normalizeSearch, SettingsSearchContext } from './search';
 import { SkillsSettings } from './SkillsSettings';
-import { Section } from './Section';
-import { reportFailure } from './reportFailure';
-import { SettingRow } from './SettingRow';
 import { TasksSettings } from './TasksSettings';
-import { ThemePicker } from './ThemePicker';
 
-export function SettingsPage(): ReactElement {
-  const { t } = useTranslation(['settings', 'common']);
-  const theme = useSettingBinding('appearance.theme_id');
-  const mode = useSettingBinding('appearance.mode');
-  const language = useSettingBinding('general.language');
-  const tray = useSettingBinding('general.minimize_to_tray');
-  const animatedAvatar = useSettingBinding('profile.animated_avatar');
-  const autostart = useSettingBinding('general.autostart').value;
-  const rerunOnboarding = useOnboardingUi((state) => state.open);
-  const hash = useRouterState({ select: (state) => state.location.hash });
+/** The page's sections, in order: the left list and the anchors come from this. */
+const SECTIONS: readonly { id: string; render: () => ReactNode }[] = [
+  { id: 'general', render: () => <GeneralSettings /> },
+  { id: 'appearance', render: () => <AppearanceSettings /> },
+  { id: 'layout', render: () => <LayoutSettings /> },
+  { id: 'tasks', render: () => <TasksSettings /> },
+  { id: 'goals', render: () => <GoalsSettings /> },
+  { id: 'habits', render: () => <HabitsSettings /> },
+  { id: 'skills', render: () => <SkillsSettings /> },
+  { id: 'calendar', render: () => <CalendarSettings /> },
+  { id: 'dashboard', render: () => <DashboardSettings /> },
+  { id: 'notes', render: () => <NotesSettings /> },
+  { id: 'reviews', render: () => <ReviewsSettings /> },
+  { id: 'focus', render: () => <FocusSettings /> },
+  { id: 'notifications', render: () => <NotificationsSettings /> },
+  { id: 'hotkeys', render: () => <HotkeysSettings /> },
+  { id: 'gamification', render: () => <GamificationSettings /> },
+  { id: 'ai', render: () => <AiSettings /> },
+  { id: 'privacy', render: () => <PrivacySettings /> },
+  { id: 'data', render: () => <DataSettings /> },
+  { id: 'about', render: () => <AboutSettings /> },
+];
 
-  // `/settings#ai` (from the AI panel and the onboarding step) scrolls to the AI block.
+type SectionId = (typeof SECTIONS)[number]['id'];
+
+const anchorId = (id: string): string => `settings-section-${id}`;
+
+/** Highlights the section at the top of the scroll area. */
+function useActiveSection(ids: readonly string[]): [string, (id: string) => void] {
+  const [active, setActive] = useState(ids[0] ?? '');
   useEffect(() => {
-    if (hash !== 'ai') return;
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        const id = visible?.target.getAttribute('data-section-id');
+        if (id) setActive(id);
+      },
+      { rootMargin: '0px 0px -70% 0px' },
+    );
+    for (const id of ids) {
+      const node = document.getElementById(anchorId(id));
+      if (node) observer.observe(node);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  }, [ids]);
+  return [active, setActive];
+}
+
+const SECTION_IDS = SECTIONS.map((section) => section.id);
+
+/**
+ * Settings (docs/features/settings.md): a list of sections on the left, a search box that filters
+ * individual settings by label, and every section below. Changes apply live.
+ */
+export function SettingsPage(): ReactElement {
+  const { t } = useTranslation('settings');
+  const hash = useRouterState({ select: (state) => state.location.hash });
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useActiveSection(SECTION_IDS);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const normalized = normalizeSearch(query);
+
+  // `/settings#ai` (from the AI panel and the onboarding step) and `#data`, `#privacy`… scroll
+  // to that block.
+  useEffect(() => {
+    if (!hash) return;
     const frame = requestAnimationFrame(() => {
-      document.getElementById('settings-ai')?.scrollIntoView({ block: 'start' });
+      const target =
+        document.getElementById(hash === 'ai' ? 'settings-ai' : anchorId(hash)) ??
+        document.getElementById(anchorId(hash));
+      target?.scrollIntoView({ block: 'start' });
     });
     return () => {
       cancelAnimationFrame(frame);
     };
   }, [hash]);
 
-  const resetAppearance = (): void => {
-    Promise.all([resetSetting('appearance.theme_id'), resetSetting('appearance.mode')]).catch(
-      reportFailure('appearance'),
-    );
+  const jump = (id: SectionId): void => {
+    if (query) setQuery('');
+    setActive(id);
+    requestAnimationFrame(() => {
+      document.getElementById(anchorId(id))?.scrollIntoView({ block: 'start' });
+    });
   };
 
   return (
-    <div>
-      <h1 className="mb-6 text-[24px] text-text">{t('settings:title')}</h1>
+    <div className="grid grid-cols-[168px_minmax(0,1fr)] gap-8">
+      <nav
+        aria-label={t('nav_label')}
+        className="sticky top-0 flex max-h-[calc(100vh-6rem)] flex-col gap-0.5 self-start overflow-y-auto pt-12"
+      >
+        {SECTIONS.map(({ id }) => (
+          <button
+            key={id}
+            type="button"
+            aria-current={active === id && !query ? 'true' : undefined}
+            onClick={() => {
+              jump(id);
+            }}
+            className={cn(
+              'rounded-md px-2.5 py-1 text-left text-[13px] text-text-muted transition-colors duration-(--motion-fast)',
+              'hover:bg-bg-hover hover:text-text',
+              active === id && !query && 'bg-bg-active text-text',
+            )}
+          >
+            {t(`sections.${id}` as 'sections.general')}
+          </button>
+        ))}
+      </nav>
 
-      <Section title={t('settings:sections.appearance')}>
-        <SettingRow
-          stacked
-          label={t('settings:appearance.theme.label')}
-          description={t('settings:appearance.theme.description')}
-          canReset={!theme.isDefault || !mode.isDefault}
-          onReset={resetAppearance}
-        >
-          {(labelId) => (
-            <ThemePicker
-              aria-labelledby={labelId}
-              selectedId={theme.value}
-              onSelect={(id) => {
-                chooseTheme(id).catch(reportFailure('theme'));
-              }}
+      <div data-settings-root="" {...(normalized ? { 'data-searching': '' } : {})}>
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h1 className="text-[24px] text-text">{t('title')}</h1>
+          <label className="relative w-64">
+            <Search
+              size={14}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-text-faint"
             />
-          )}
-        </SettingRow>
-
-        <SettingRow
-          label={t('settings:appearance.mode.label')}
-          description={t('settings:appearance.mode.description')}
-          canReset={!mode.isDefault}
-          onReset={() => {
-            mode.reset().catch(reportFailure('mode'));
-          }}
-        >
-          {() => (
-            <SegmentedControl
-              aria-label={t('settings:appearance.mode.label')}
-              value={mode.value}
-              onValueChange={(next) => {
-                mode.set(next).catch(reportFailure('mode'));
+            <TextInput
+              ref={searchInput}
+              type="search"
+              aria-label={t('search.label')}
+              placeholder={t('search.placeholder')}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
               }}
-              options={[
-                { value: 'dark', label: t('settings:appearance.mode.dark') },
-                { value: 'light', label: t('settings:appearance.mode.light') },
-                { value: 'system', label: t('settings:appearance.mode.system') },
-              ]}
-            />
-          )}
-        </SettingRow>
-      </Section>
-
-      <Section title={t('settings:sections.general')}>
-        <SettingRow
-          label={t('settings:general.language.label')}
-          description={t('settings:general.language.description')}
-          canReset={!language.isDefault}
-          onReset={() => {
-            language.reset().catch(reportFailure('language'));
-          }}
-        >
-          {() => (
-            <SegmentedControl<Language>
-              aria-label={t('settings:general.language.label')}
-              value={language.value}
-              onValueChange={(next) => {
-                language.set(next).catch(reportFailure('language'));
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setQuery('');
               }}
-              options={LANGUAGES.map((code) => ({
-                value: code,
-                label: t(`settings:languages.${code}`),
-              }))}
+              className="pl-8"
             />
-          )}
-        </SettingRow>
+          </label>
+        </div>
 
-        <SettingRow
-          label={t('settings:general.minimize_to_tray.label')}
-          description={t('settings:general.minimize_to_tray.description')}
-          canReset={!tray.isDefault}
-          onReset={() => {
-            tray.reset().catch(reportFailure('minimize_to_tray'));
-          }}
-        >
-          {(labelId) => (
-            <Switch
-              aria-labelledby={labelId}
-              checked={tray.value}
-              onCheckedChange={(next) => {
-                tray.set(next).catch(reportFailure('minimize_to_tray'));
-              }}
-            />
-          )}
-        </SettingRow>
+        <SettingsSearchContext.Provider value={{ query: normalized, sectionMatched: false }}>
+          {SECTIONS.map(({ id, render }) => (
+            <div key={id} id={anchorId(id)} data-section-id={id} className="scroll-mt-4">
+              {render()}
+            </div>
+          ))}
+        </SettingsSearchContext.Provider>
 
-        <SwitchSetting
-          setting="general.autostart"
-          label={t('settings:general.autostart.label')}
-          description={t('settings:general.autostart.description')}
-        />
-        {autostart ? (
-          <SwitchSetting
-            setting="general.start_minimized"
-            label={t('settings:general.start_minimized.label')}
-            description={t('settings:general.start_minimized.description')}
-          />
-        ) : null}
-
-        <SettingRow
-          label={t('settings:general.animated_avatar.label')}
-          description={t('settings:general.animated_avatar.description')}
-          canReset={!animatedAvatar.isDefault}
-          onReset={() => {
-            animatedAvatar.reset().catch(reportFailure('animated_avatar'));
-          }}
-        >
-          {(labelId) => (
-            <Switch
-              aria-labelledby={labelId}
-              checked={animatedAvatar.value}
-              onCheckedChange={(next) => {
-                animatedAvatar.set(next).catch(reportFailure('animated_avatar'));
-              }}
-            />
-          )}
-        </SettingRow>
-
-        <SettingRow
-          label={t('settings:general.rerun_onboarding.label')}
-          description={t('settings:general.rerun_onboarding.description')}
-          canReset={false}
-          onReset={() => undefined}
-        >
-          {() => (
-            <Button onClick={rerunOnboarding}>
-              {t('settings:general.rerun_onboarding.button')}
-            </Button>
-          )}
-        </SettingRow>
-      </Section>
-
-      <TasksSettings />
-      <GoalsSettings />
-      <HabitsSettings />
-      <SkillsSettings />
-      <CalendarSettings />
-      <DashboardSettings />
-      <NotesSettings />
-      <ReviewsSettings />
-      <FocusSettings />
-      <NotificationsSettings />
-      <HotkeysSettings />
-      <GamificationSettings />
-      <AiSettings />
+        <p data-settings-empty="" className="py-12 text-center text-[13px] text-text-muted">
+          {t('search.empty', { query })}
+        </p>
+      </div>
     </div>
   );
 }

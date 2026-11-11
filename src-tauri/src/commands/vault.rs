@@ -20,6 +20,13 @@ pub struct VaultState {
 }
 
 impl VaultState {
+    /// (root, app folder prefix) of the open vault, for the optional vault copy in backups.
+    pub fn backup_source(&self) -> Option<(PathBuf, String)> {
+        let guard = self.config.lock().ok()?;
+        let config = guard.as_ref()?;
+        Some((config.root.clone(), config.write_prefix.clone()))
+    }
+
     fn config(&self) -> Result<VaultConfig, String> {
         self.config
             .lock()

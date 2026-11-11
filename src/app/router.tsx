@@ -102,7 +102,20 @@ const journalRoutes: AnyRoute[] = [
   }),
 ];
 
+/** Settings → Внешний вид → Редактор тем; it shares the "Настройки" sidebar item. */
+const settingsRoutes: AnyRoute[] = [
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/settings/themes',
+    component: lazyRouteComponent(
+      () => import('@/features/themes/components/ThemeEditorPage'),
+      'ThemeEditorPage',
+    ),
+  }),
+];
+
 const routeTree = rootRoute.addChildren([
+  ...settingsRoutes,
   ...routes,
   ...taskListRoutes,
   ...goalRoutes,

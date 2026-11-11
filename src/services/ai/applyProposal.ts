@@ -792,8 +792,9 @@ export function createProposalService(deps: ProposalServiceDeps) {
         await repos.inTx(work);
       } catch (error) {
         if (!isStuckTransactionError(error)) throw error;
-        // The database was locked mid-way (a statement reached another pooled connection, or a
-        // leftover transaction): everything was rolled back, so one more try starts clean.
+        // The database was locked mid-way (another process held the file, or a transaction was
+        // left over by a reloaded page). The app runs on one connection, so the ROLLBACK really
+        // undid everything and one more try starts clean.
         logger.warn('proposal apply hit a database lock, trying once more', {
           detail: error instanceof Error ? error.message : String(error),
         });

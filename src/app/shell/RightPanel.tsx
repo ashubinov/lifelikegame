@@ -103,7 +103,7 @@ export function RightPanel(): ReactElement | null {
       aria-label={detailId ? t('tasks:detail.title') : t('shell:right_panel.title')}
       style={{ width }}
       className={cn(
-        'relative flex shrink-0 flex-col border-l border-border bg-bg-elevated',
+        'glass-surface-raised relative flex shrink-0 flex-col border-l border-border bg-bg-elevated',
         overlay && 'absolute inset-y-0 right-0 z-30 shadow-lg',
       )}
     >

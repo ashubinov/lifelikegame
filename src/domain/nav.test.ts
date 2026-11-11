@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSidebarItems, NAV_ITEM_IDS, resolveSidebarItems, type SidebarItem } from './nav';
+import {
+  defaultSidebarItems,
+  moveSidebarItem,
+  NAV_ITEM_IDS,
+  resolveSidebarItems,
+  type SidebarItem,
+} from './nav';
 
 describe('sidebar items', () => {
   it('defaults to every screen, visible, in the documented order', () => {
@@ -38,5 +44,26 @@ describe('sidebar items', () => {
 
   it('resolves an empty layout to the default one', () => {
     expect(resolveSidebarItems([])).toEqual(defaultSidebarItems());
+  });
+});
+
+describe('moveSidebarItem', () => {
+  it('moves an item to its final index and clamps out-of-range targets', () => {
+    const items = defaultSidebarItems().slice(0, 3);
+    expect(moveSidebarItem(items, 'goals', 0).map((item) => item.id)).toEqual([
+      'goals',
+      'dashboard',
+      'today',
+    ]);
+    expect(moveSidebarItem(items, 'dashboard', 99).map((item) => item.id)).toEqual([
+      'today',
+      'goals',
+      'dashboard',
+    ]);
+    expect(moveSidebarItem(items, 'dashboard', -1).map((item) => item.id)).toEqual([
+      'dashboard',
+      'today',
+      'goals',
+    ]);
   });
 });

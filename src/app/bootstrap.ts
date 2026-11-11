@@ -10,6 +10,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { initDatabase, type Repositories } from '@/db/instance';
 import { verifyConnectionAffinity } from '@/db/diagnostics';
 import { useSettingsStore } from '@/features/settings/store';
+import { loadUserThemes } from '@/features/themes/actions';
 import { DEFAULT_LANGUAGE, initI18n, setLanguage } from '@/i18n';
 import { getBuiltinTheme, DEFAULT_THEME_ID } from '@/domain/theme/builtin';
 import { buildCssVariables } from '@/domain/theme/resolve';
@@ -67,6 +68,10 @@ export async function bootstrap(): Promise<BootResult> {
     });
   }
   useSettingsStore.getState().hydrate(loaded.settings);
+  // The user's own themes, before the first render, so a custom theme never flashes the default.
+  await loadUserThemes().catch((error: unknown) => {
+    logger.error('loading user themes failed', error);
+  });
 
   if (loaded.settings['general.language'] !== DEFAULT_LANGUAGE) {
     await setLanguage(loaded.settings['general.language']);
@@ -75,7 +80,7 @@ export async function bootstrap(): Promise<BootResult> {
   await Promise.all([syncMinimizeToTray(), syncTrayLabels()]);
 
   if (import.meta.env.DEV) {
-    // The SQL plugin pools connections; prove that our BEGIN…COMMIT stays on one of them.
+    // The app runs on one connection; this proves BEGIN…COMMIT stays on it (a regression guard).
     void verifyConnectionAffinity(repos.db).then((report) => {
       if (report.ok)
         logger.info('db connection-affinity check passed', { iterations: report.iterations });

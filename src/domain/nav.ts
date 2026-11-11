@@ -53,3 +53,17 @@ export function resolveSidebarItems(saved: readonly SidebarItem[]): SidebarItem[
   }
   return result;
 }
+
+/** Moves one item to `targetIndex` (its final position, clamped); returns a new list. */
+export function moveSidebarItem(
+  items: readonly SidebarItem[],
+  id: NavItemId,
+  targetIndex: number,
+): SidebarItem[] {
+  const moved = items.find((item) => item.id === id);
+  if (!moved) return [...items];
+  const next = items.filter((item) => item.id !== id);
+  const at = Math.max(0, Math.min(next.length, targetIndex));
+  next.splice(at, 0, moved);
+  return next;
+}

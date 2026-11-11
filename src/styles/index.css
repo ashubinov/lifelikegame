@@ -307,3 +307,56 @@
     animation: level-new 900ms var(--ease) both;
   }
 }
+
+/*
+ * Backgrounds (docs/03-design-system.md §8). While something is drawn behind the app, the frame and
+ * the panels turn into glass: the surface colour at --glass-opacity with a backdrop blur. Unlayered
+ * on purpose, so it wins over the `bg-*` utilities of those elements.
+ */
+html[data-backdrop='on'] body,
+html[data-backdrop='on'] .app-shell {
+  background-color: transparent;
+}
+
+html[data-backdrop='on'] .glass-surface {
+  background-color: color-mix(in srgb, var(--bg) calc(var(--glass-opacity) * 100%), transparent);
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+html[data-backdrop='on'] .glass-surface-raised {
+  background-color: color-mix(
+    in srgb,
+    var(--bg-elevated) calc(var(--glass-opacity) * 100%),
+    transparent
+  );
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+@keyframes bg-drift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+.bg-drift {
+  background-size: 200% 200%;
+  animation: bg-drift 40s ease-in-out infinite alternate;
+}
+
+html:not([data-motion='full']) .bg-drift {
+  animation: none;
+}
+
+/* Settings search: a section with no matching row disappears. */
+[data-searching] [data-settings-section]:not(:has([data-setting-row])) {
+  display: none;
+}
+
+/* "Nothing found" shows only while no settings row is rendered. */
+[data-settings-root]:not([data-searching]) [data-settings-empty],
+[data-settings-root]:has([data-setting-row]) [data-settings-empty] {
+  display: none;
+}

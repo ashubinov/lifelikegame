@@ -2,6 +2,7 @@ import { RotateCcw } from 'lucide-react';
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/ui/IconButton';
+import { matchesSearch, useSettingsSearch } from './search';
 
 interface SettingRowProps {
   label: string;
@@ -11,6 +12,8 @@ interface SettingRowProps {
   onReset?: () => void;
   /** Controls that are wide (theme grid) stack under the label instead of sitting beside it. */
   stacked?: boolean;
+  /** Extra words the settings search should find this row by. */
+  keywords?: string;
   children: (labelId: string) => ReactNode;
 }
 
@@ -21,12 +24,22 @@ export function SettingRow({
   canReset,
   onReset,
   stacked,
+  keywords,
   children,
-}: SettingRowProps): ReactElement {
+}: SettingRowProps): ReactElement | null {
   const { t } = useTranslation('common');
   const labelId = useId();
+  const search = useSettingsSearch();
+  if (
+    search.query &&
+    !search.sectionMatched &&
+    !matchesSearch(search.query, label, description, keywords)
+  ) {
+    return null;
+  }
   return (
     <div
+      data-setting-row=""
       className={
         stacked
           ? 'flex flex-col gap-3 border-b border-border py-4 last:border-b-0'

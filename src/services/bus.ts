@@ -72,6 +72,11 @@ export type UndoKind =
 export interface DomainEventMap {
   'settings.changed': { key: string };
   'theme.changed': { themeId: string };
+  /** The user's own themes were created, edited, imported or deleted (theme editor, M10). */
+  'themes.changed': object;
+  /** Rows changed outside the usual actions (trash restore/purge, import): refresh everything. */
+  'data.changed': object;
+  'data.backup_created': { name: string };
 
   // Tasks
   'task.created': { taskId: string; parentTaskId: string | null };

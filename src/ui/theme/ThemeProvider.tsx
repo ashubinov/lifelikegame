@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useAppearance, usePrefersReducedMotion, useSystemScheme } from '@/features/settings/hooks';
-import { BUILTIN_THEMES } from '@/domain/theme/builtin';
+import { useAllThemes } from '@/features/themes/store';
 import { buildCssVariables, effectiveMotion, pickEffectiveTheme } from '@/domain/theme/resolve';
 import { bus } from '@/services/bus';
 import { applyTheme } from './applyTheme';
@@ -23,6 +23,7 @@ export function ThemeProvider({ children }: { children: ReactNode }): ReactEleme
   const appearance = useAppearance();
   const systemScheme = useSystemScheme();
   const prefersReducedMotion = usePrefersReducedMotion();
+  const themes = useAllThemes();
 
   const theme = useMemo(
     () =>
@@ -30,9 +31,9 @@ export function ThemeProvider({ children }: { children: ReactNode }): ReactEleme
         themeId: appearance.themeId,
         mode: appearance.mode,
         systemScheme,
-        themes: BUILTIN_THEMES, // user-made themes join this list in M10
+        themes,
       }),
-    [appearance.themeId, appearance.mode, systemScheme],
+    [appearance.themeId, appearance.mode, systemScheme, themes],
   );
 
   const variables = useMemo(

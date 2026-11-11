@@ -1,10 +1,10 @@
 /**
- * Runtime self-check for the connection-affinity risk of `tauri-plugin-sql`
- * (docs/decisions.md, "DB transactions go through a single async mutex").
+ * Runtime self-check that a transaction stays on one connection (docs/decisions.md).
  *
- * SQLite TEMP tables exist only on the connection that created them. If the pool hands
- * two statements of one transaction to different connections, the second one fails with
- * "no such table". We exercise that pattern, with competing plain queries, many times.
+ * The app's driver has a single connection, so this must always pass; the check stays as a guard
+ * against a driver that pools. SQLite TEMP tables exist only on the connection that created them:
+ * if two statements of one transaction reached different connections, the second one would fail
+ * with "no such table". We exercise that pattern, with competing plain queries, many times.
  */
 import { z } from 'zod';
 import type { DbClient } from './client';

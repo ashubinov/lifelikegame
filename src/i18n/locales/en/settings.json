@@ -16,7 +16,12 @@
     "notifications": "Notifications",
     "focus": "Focus",
     "reviews": "Reviews and journal",
-    "hotkeys": "Hotkeys"
+    "hotkeys": "Hotkeys",
+    "layout": "Menu & panels",
+    "privacy": "Privacy & security",
+    "data": "Data",
+    "about": "About",
+    "ai": "AI"
   },
   "appearance": {
     "theme": {
@@ -29,6 +34,92 @@
       "dark": "Dark",
       "light": "Light",
       "system": "System"
+    },
+    "theme_editor": {
+      "open": "Theme editor"
+    },
+    "accent": {
+      "label": "Accent colour",
+      "description": "Replaces the theme's accent: buttons, selection, the XP bar.",
+      "from_theme": "from the theme"
+    },
+    "font": {
+      "label": "Font",
+      "description": "The bundled Inter or any installed font — type its name."
+    },
+    "font_size": "Text size",
+    "line_height": "Line height",
+    "radius": "Corner rounding",
+    "density": {
+      "label": "Density",
+      "description": "Spacing in lists and cards.",
+      "compact": "Compact",
+      "default": "Default",
+      "comfortable": "Comfortable"
+    },
+    "motion": {
+      "label": "Motion",
+      "description": "“System” follows the Windows “Animation effects” setting.",
+      "system": "System",
+      "full": "Full",
+      "reduced": "Reduced",
+      "none": "None"
+    },
+    "glass_opacity": "Panel opacity",
+    "glass_hint": "Panels turn to glass when a background is drawn behind them.",
+    "glass_blur": "Blur under panels",
+    "sounds": {
+      "label": "Sounds",
+      "description": "A quiet click when you check a task, a soft chime on a level-up and an achievement.",
+      "volume": "Sound volume",
+      "try": "Play"
+    },
+    "background": {
+      "label": "Background",
+      "description": "What shows behind the app. Animation stops while the window is hidden.",
+      "types": {
+        "solid": "Solid",
+        "gradient": "Gradient",
+        "mesh": "Aurora",
+        "particles": "Particles",
+        "image": "Image",
+        "video": "Video"
+      },
+      "remove_color": "Remove colour",
+      "add_color": "Add colour",
+      "color_n": "Colour {{n}}",
+      "colors": "Colours",
+      "angle": "Angle",
+      "animated": "Slow drift",
+      "animated_hint": "The gradient moves barely noticeably.",
+      "speed": "Speed",
+      "density": "Density",
+      "file_image": "Image",
+      "file_video": "Video",
+      "file_set": "The file was copied into the app's data folder.",
+      "file_missing": "No file chosen yet.",
+      "choose_file": "Choose file…",
+      "blur": "Blur",
+      "dim": "Dim",
+      "fit": "Fit",
+      "fits": {
+        "cover": "Cover",
+        "contain": "Contain",
+        "fill": "Stretch"
+      },
+      "position": "Position",
+      "positions": {
+        "center": "Centre",
+        "top": "Top",
+        "bottom": "Bottom",
+        "left": "Left",
+        "right": "Right"
+      },
+      "save_power": "Save power",
+      "save_power_hint": "Pause the video while the window is not focused.",
+      "too_large": "The file is too large (up to 120 MB)",
+      "desktop_only": "Files can be chosen only in the desktop app",
+      "upload_failed": "Could not save the background file"
     }
   },
   "general": {
@@ -57,6 +148,24 @@
     "start_minimized": {
       "label": "Start minimised to the tray",
       "description": "On autostart the window stays closed — the app waits in the tray and sends reminders."
+    },
+    "week_start": {
+      "label": "First day of the week",
+      "description": "For the calendar, weekly reviews and stats."
+    },
+    "day_start_hour": {
+      "label": "Day starts at",
+      "description": "Until this hour it is still yesterday — handy if you go to bed late.",
+      "suffix": "h"
+    },
+    "date_format": {
+      "label": "Date format",
+      "description": "How dates appear in lists and cards."
+    },
+    "time_format": {
+      "label": "Time format",
+      "24h": "24-hour",
+      "12h": "12-hour (AM/PM)"
     }
   },
   "languages": {
@@ -587,6 +696,270 @@
       "go_stats": "Stats",
       "global_quick_add": "Quick task from any program",
       "global_toggle_window": "Show or hide the window"
+    }
+  },
+  "nav_label": "Settings sections",
+  "search": {
+    "label": "Search settings",
+    "placeholder": "Search settings…",
+    "empty": "Nothing matches “{{query}}”"
+  },
+  "layout": {
+    "move_up": "Move “{{name}}” up",
+    "move_down": "Move “{{name}}” down",
+    "show_item": "Show “{{name}}” in the menu",
+    "sidebar_items": {
+      "label": "Menu items",
+      "description": "Drag by the handle or use the arrows. “Settings” cannot be hidden."
+    },
+    "sidebar_collapsed": {
+      "label": "Collapse the menu",
+      "description": "Icons only. In a narrow window the menu collapses by itself."
+    },
+    "sidebar_counters": {
+      "label": "Menu counters",
+      "description": "Tasks and habits left for today."
+    },
+    "right_panel_width": {
+      "label": "Right panel width",
+      "description": "The AI panel and task cards. You can also drag its edge."
+    }
+  },
+  "privacy": {
+    "lock_screen": {
+      "title": "LifeLikeGame is locked",
+      "hint": "Enter your PIN to continue.",
+      "pin": "PIN",
+      "unlock": "Unlock",
+      "wrong": "Wrong PIN",
+      "wait_one": "Too many attempts. Wait {{count}} second.",
+      "wait_other": "Too many attempts. Wait {{count}} seconds."
+    },
+    "app_lock": {
+      "label": "PIN lock",
+      "description": "At start and after inactivity the app is covered by a PIN screen. This keeps prying eyes out; it is not encryption — the data files stay ordinary files."
+    },
+    "lock_after": {
+      "label": "Lock after inactivity",
+      "description": "No mouse or keyboard input.",
+      "suffix": "min"
+    },
+    "pin": {
+      "change_label": "PIN",
+      "change": "Change PIN",
+      "invalid": "A PIN is {{min}}–{{max}} digits",
+      "mismatch": "The PINs do not match",
+      "wrong": "Wrong current PIN",
+      "disabled": "Lock turned off",
+      "enabled": "Lock turned on",
+      "changed": "PIN changed",
+      "failed": "Could not save the PIN",
+      "current": "Current PIN",
+      "new": "New PIN",
+      "repeat": "Repeat the PIN",
+      "cancel": "Cancel",
+      "submit_enable": "Turn on",
+      "submit_change": "Change",
+      "submit_disable": "Turn off",
+      "title_enable": "Turn on the lock",
+      "title_change": "Change the PIN",
+      "title_disable": "Turn off the lock",
+      "enable_hint": "Only a hash of the PIN is kept, in the Windows Credential Manager. If you forget it, delete the “app-lock-pin” entry there."
+    },
+    "lock_now": "Lock now",
+    "logs": {
+      "label": "Logs",
+      "description": "Technical logs for troubleshooting. They contain no keys and no note text.",
+      "open": "Open folder",
+      "clear": "Clear",
+      "cleared_one": "{{count}} old file deleted, the current log emptied",
+      "cleared_other": "{{count}} old files deleted, the current log emptied",
+      "failed": "Could not clear the logs"
+    }
+  },
+  "data": {
+    "saved": "File saved",
+    "desktop_only": "Backups are available only in the desktop app.",
+    "restore": {
+      "done": "Data restored from the backup",
+      "vault_copy": "The notes from the backup are in {{path}} — your Obsidian vault was not touched."
+    },
+    "preview": {
+      "title_zip": "Restore from the backup?",
+      "title_json": "Import the data?",
+      "source": "Backup from {{date}}, app version {{version}}.",
+      "tables": {
+        "goals": "Goals",
+        "tasks": "Tasks",
+        "habits": "Habits",
+        "skills": "Skills",
+        "achievements": "Achievements",
+        "notes": "Notes",
+        "reviews": "Reviews",
+        "xp_events": "XP records"
+      },
+      "vault_builtin": "The backup has notes: the built-in vault will be replaced (the old one stays in the backups folder).",
+      "vault_obsidian": "The backup has an Obsidian notes folder: it is unpacked next to the data; your vault stays as is.",
+      "warning_zip": "Your current data will be replaced. A safety backup is made first, then the app restarts.",
+      "warning_json": "All current data will be replaced by the file. A safety backup is made first.",
+      "cancel": "Cancel",
+      "confirm": "Replace data",
+      "working": "Please wait…"
+    },
+    "trash": {
+      "label": "Trash",
+      "description": "Deleted goals, tasks, habits, skills and your own achievements. Deleted notes are in the vault’s .trash folder.",
+      "failed": "That did not work — see the log for details",
+      "types": {
+        "goal": "Goal",
+        "milestone": "Milestone",
+        "task": "Task",
+        "habit": "Habit",
+        "skill_tree": "Skill tree",
+        "skill": "Skill",
+        "achievement": "Achievement"
+      },
+      "empty": "The trash is empty.",
+      "deleted_at": "deleted {{date}}",
+      "restore": "Restore “{{title}}”",
+      "purge": "Delete “{{title}}” forever",
+      "restored": "Restored",
+      "purged": "Deleted forever",
+      "empty_all": "Empty the trash",
+      "empty_title": "Empty the trash?",
+      "empty_confirm_one": "{{count}} item will be deleted forever. This cannot be undone; XP earned for it stays.",
+      "empty_confirm_other": "{{count}} items will be deleted forever. This cannot be undone; XP earned for them stays.",
+      "emptied": "Trash emptied",
+      "auto_purge": "Keep in the trash for",
+      "days": "days"
+    },
+    "errors": {
+      "not_a_backup": "This is not a LifeLikeGame backup",
+      "newer_schema": "The backup was made by a newer version — update the app first",
+      "too_large": "The file is too large",
+      "backup_folder_missing": "The backup folder is not available — choose another or reset it",
+      "nothing_inspected": "Choose a backup first",
+      "generic": "That did not work — see the log for details",
+      "not_json": "The file is not JSON",
+      "not_an_export": "This is not a LifeLikeGame export"
+    },
+    "backup_now": {
+      "label": "Backup",
+      "description": "A .zip archive: the database, avatars, sounds, backgrounds and (optionally) notes.",
+      "include_vault": "With notes",
+      "done": "Backup created",
+      "button": "Back up now",
+      "export": "Save as…"
+    },
+    "export_json": {
+      "label": "Export to JSON",
+      "description": "All data in one versioned file — to move it or to read it with other tools.",
+      "button": "Export…"
+    },
+    "import": {
+      "label": "Restore & import",
+      "description": "From a .zip backup or a JSON export. You see what is inside first.",
+      "zip": "From a .zip backup…",
+      "json": "From JSON…"
+    },
+    "auto": {
+      "label": "Automatic backups",
+      "description": "Back up in the background on a schedule.",
+      "interval": "Every",
+      "hours": "h",
+      "keep": "Keep",
+      "keep_hint": "Older automatic backups are deleted; manual ones stay.",
+      "copies": "backups"
+    },
+    "folder": {
+      "label": "Backup folder",
+      "default": "backups in the app's data folder",
+      "choose": "Choose folder…",
+      "open": "Open the backup folder"
+    },
+    "list": {
+      "label": "Recent backups",
+      "empty": "No backups yet.",
+      "kinds": {
+        "auto": "automatic",
+        "manual": "manual",
+        "safety": "before a restore"
+      },
+      "restore": "Restore…"
+    },
+    "data_folder": {
+      "label": "Data folder",
+      "open": "Show in Explorer"
+    }
+  },
+  "about": {
+    "loading": "Loading…",
+    "licenses_filter": "Find a package or licence",
+    "groups": {
+      "javascript_one": "Interface: {{count}} package",
+      "javascript_other": "Interface: {{count}} packages",
+      "rust_one": "Native part: {{count}} crate",
+      "rust_other": "Native part: {{count}} crates"
+    },
+    "version": "Version",
+    "version_value": "{{version}} · data schema {{schema}}",
+    "dev_build": "development build",
+    "updates": {
+      "label": "Updates",
+      "description": "The app never goes online by itself. Install a new version over the old one — your data stays.",
+      "off": "checking is off"
+    },
+    "docs": {
+      "label": "Documentation",
+      "description": "README.md and the docs/ folder next to the sources: install, build, where data lives."
+    },
+    "licenses": "Open-source licences",
+    "licenses_hint": "The open-source packages the app is built from.",
+    "show_licenses": "Show the list"
+  },
+  "theme_editor": {
+    "title": "Theme editor",
+    "back": "Settings",
+    "list": "Themes",
+    "import": "Import…",
+    "imported": "Theme “{{name}}” added",
+    "import_invalid": "The file has no usable theme",
+    "exported": "Theme saved",
+    "duplicate": "Copy “{{name}}”",
+    "export": "Export “{{name}}”",
+    "delete": "Delete “{{name}}”",
+    "delete_title": "Delete the theme?",
+    "delete_confirm": "Theme “{{name}}” will be deleted. If it is in use, the default theme comes back.",
+    "delete_button": "Delete",
+    "copy_name": "{{name}} — copy",
+    "builtin_hint": "Built-in themes do not change. Make a copy and edit any colour, radius or font.",
+    "duplicate_to_edit": "Make a copy to edit",
+    "failed": "That did not work — see the log for details",
+    "save_failed": "Could not save the theme",
+    "name": "Name",
+    "mode": "Theme mode",
+    "use": "Use this theme",
+    "in_use": "In use",
+    "contrast_ok": "Text contrast is fine (WCAG AA).",
+    "contrast_fail": "Low contrast: {{pairs}}. Text may be hard to read.",
+    "groups": {
+      "surfaces": "Surfaces",
+      "borders": "Borders & focus",
+      "text": "Text",
+      "accent": "Accent",
+      "status": "Status",
+      "rarity": "Rarity",
+      "xp": "XP bar",
+      "graph": "Note graph",
+      "other": "Shape, shadows, fonts, motion"
+    },
+    "preview": {
+      "title": "This is how a card looks",
+      "muted": "Secondary text",
+      "faint": "A hint",
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "danger": "Delete"
     }
   }
 }

@@ -4,6 +4,8 @@ Settings are a typed zod schema with defaults: `src/domain/settings/schema.ts`. 
 
 The UI is a settings page with a left section list and a search box that filters individual settings by label. Each setting has a label, a short description, and a "reset to default" icon when changed.
 
+Implementation (M10): `SettingsPage` keeps the section order in one list (Общие, Внешний вид, Меню и панели, Задачи, Цели, Привычки, Навыки, Календарь, Главная и статистика, Заметки и Obsidian, Итоги и журнал, Фокус, Уведомления, Горячие клавиши, Опыт и уровни, ИИ, Приватность и безопасность, Данные, О программе). The left list is sticky and highlights the section in view; `/settings#<id>` scrolls to a section (`#ai`, `#data`, `#appearance`…). Search matches a row's label, description and hidden keywords (case- and «ё»-insensitive, all words); a section whose title matches shows all its rows; empty sections and the «ничего не нашлось» line are handled in CSS.
+
 ## Sections & keys (defaults in parentheses)
 
 ### General
@@ -23,11 +25,13 @@ The UI is a settings page with a left section list and a search box that filters
 - `appearance.background` (`{type:'solid'}` | gradient | mesh | particles | image | video, with params), `appearance.glass_opacity` (0.72), `appearance.glass_blur` (16)
 - `appearance.motion` (`system` | `full` | `reduced` | `none`, default `system` = follows the OS `prefers-reduced-motion`). `reduced` keeps 80 ms fades and drops movement; `none` removes animation entirely.
 - `appearance.celebration` (`subtle`), `appearance.xp_particles` (true), `appearance.sounds` (false), `appearance.sound_volume` (0.5)
-- Theme editor (opens a sub-page)
+- Theme editor (opens a sub-page `/settings/themes`, see design system §3)
+- The font field is free text with a list of the fonts Windows 11 ships (no font enumeration; decisions.md). Background types show their own controls (stops/colours, angle, drift; speed, density; file, blur, dim, fit, position, «Экономить энергию»); the glass sliders appear only while a background is drawn. Sounds: switch, volume, «Прослушать».
 
 ### Layout
 - `layout.sidebar_items` (ordered list with `visible` flags), `layout.sidebar_collapsed` (false), `layout.sidebar_counters` (true)
 - `layout.right_panel_width` (360)
+- Section «Меню и панели» (M10): the sidebar items editor (grip drag, ↑/↓ buttons, a visibility switch per item; «Настройки» cannot be hidden), collapsed, counters, the right panel width.
 - `dashboard.layout` (managed by the dashboard editor): `{ [breakpoint]: [{i, x, y, w, h}] }`, `{}` = the default arrangement
 - `dashboard.widgets` (the options of each widget: `today_tasks.limit` 7 / `include_overdue` true, `active_goals.limit` 5, `upcoming.days` 14, `xp_chart.days` 30, `skill_focus.limit` 3, `quote.rotation` `daily`), `dashboard.quotes` (`[]`, the quote widget's own list) — edited in each widget's popover
 
@@ -90,6 +94,7 @@ A table of all actions → shortcut, with rebind, reset, and conflict warnings. 
 ### Privacy & security
 - `privacy.app_lock` (false) + PIN set/change, `privacy.lock_after_minutes` (15)
 - Logs: open the log folder, clear logs.
+- M10: switching the lock on asks for a new PIN twice (4–8 digits); off asks for the current one. Only a PBKDF2 hash goes to the Windows Credential Manager (`app-lock-pin`). «Сменить PIN», «Заблокировать сейчас». The lock screen covers the whole window, suspends in-app hotkeys, and pauses after 5 wrong PINs. «Очистить» deletes rotated log files and empties the current one.
 
 ### Data
 - Export: full backup `.zip` (DB + assets + optional vault copy) and a JSON export of everything (versioned schema) for portability.
@@ -97,6 +102,9 @@ A table of all actions → shortcut, with rebind, reset, and conflict warnings. 
 - Auto-backup: `backup.enabled` (true), `backup.interval_hours` (24), `backup.keep` (14), `backup.folder` (default appData/backups, or the user may choose e.g. a cloud-synced folder).
 - Trash: restore or purge soft-deleted items. `trash.auto_purge_days` (30).
 - Show data folder in Explorer.
+- M10 layout of the section: «Резервная копия» (switch «С заметками», «Создать сейчас», «Сохранить как…»), «Экспорт в JSON», «Восстановление и импорт» (from a .zip / from JSON → a preview dialog with the source date, version and counts → «Заменить данные»), auto-backup switch + interval + keep, the backup folder (choose / reset / open), the 8 latest backups with «Восстановить…», the trash (restore / delete forever per item, «Очистить корзину» with a confirmation), «Хранить в корзине», «Папка данных». The trash auto-purge runs a minute after start; the auto-backup check then and hourly.
 
 ### About
 Version, check for updates (if the updater is enabled), licenses of open-source packages (generated list), and links to docs.
+
+M10: version and schema version from the `data_paths` command; «Обновления: проверка выключена» (the updater is not shipped); the docs pointer (README.md and docs/ next to the sources); «Показать список» loads `src/assets/licenses.json` lazily, with a filter.

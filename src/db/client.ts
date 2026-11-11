@@ -6,11 +6,12 @@
  * - `createDbClient` adds what the app needs on top: zod-validated rows, parameter
  *   normalisation, and transactions.
  *
- * Transactions: `tauri-plugin-sql` talks to a connection *pool*, so `BEGIN … COMMIT`
- * sent as separate calls is only safe when nothing else uses the database in between.
- * Every operation therefore goes through one async mutex, and `transaction()` holds it
- * for its whole duration. Inside the callback you MUST use the `tx` executor you are
- * given; calling the outer client from within would wait for the mutex forever.
+ * Transactions: the app's driver runs every statement on ONE connection (see
+ * `tauriDriver.ts` and `src-tauri/src/db.rs`), so `BEGIN … COMMIT` sent as separate calls is
+ * a real transaction — as long as nothing else slips a statement in between. Every operation
+ * therefore goes through one async mutex, and `transaction()` holds it for its whole
+ * duration. Inside the callback you MUST use the `tx` executor you are given; calling the
+ * outer client from within would wait for the mutex forever.
  */
 import type { ZodType } from 'zod';
 import { AsyncMutex } from '@/lib/mutex';
@@ -64,8 +65,9 @@ export class DbRowError extends Error {
 
 /**
  * A transaction left open by a page that was reloaded (a hot reload, F5, a crash) stays open on
- * its pooled connection: the next `BEGIN` then fails with "cannot start a transaction within a
- * transaction", or — when the pool handed out another connection — with "database is locked".
+ * the connection, which outlives the page: the next `BEGIN` then fails with "cannot start a
+ * transaction within a transaction". "database is locked" means another process holds the file
+ * (it was also what a stray pooled connection produced before the app had a single one).
  */
 export function isStuckTransactionError(error: unknown): boolean {
   const text = error instanceof Error ? error.message : String(error);
@@ -74,8 +76,8 @@ export function isStuckTransactionError(error: unknown): boolean {
 
 /**
  * Rolls back whatever transaction a previous page left open. `ROLLBACK` on a connection without a
- * transaction fails harmlessly; the pool hands connections out in turn, so a few attempts reach
- * every one of them.
+ * transaction fails harmlessly. One attempt is enough for the app's single connection; the default
+ * of a few is kept for drivers that pool.
  */
 export async function clearOrphanedTransactions(driver: SqlDriver, attempts = 4): Promise<void> {
   for (let i = 0; i < attempts; i += 1) {
@@ -161,8 +163,8 @@ export function createDbClient(driver: SqlDriver): DbClient {
             // The original error is the interesting one; a failed rollback usually
             // means the transaction was already aborted by SQLite.
           }
-          // A lock error inside a transaction means a statement reached another pooled connection,
-          // so the ROLLBACK above may have hit the wrong one and left the write lock behind.
+          // Belt and braces for a driver that pools: there the ROLLBACK above may have hit another
+          // connection than the one holding the write lock. On a single connection this is a no-op.
           if (isStuckTransactionError(error)) await clearOrphanedTransactions(driver);
           throw error;
         }

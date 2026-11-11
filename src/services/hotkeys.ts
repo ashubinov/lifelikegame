@@ -98,6 +98,7 @@ function allowed(definition: HotkeyDefinition, first: KeyCombo, typing: boolean)
 
 function onKeyDown(event: KeyboardEvent): void {
   if (event.defaultPrevented || event.isComposing) return;
+  if (isSuspended()) return;
   if (['Control', 'Shift', 'Alt', 'Meta'].includes(event.key)) return;
   const typing = isTypingTarget(event.target as HTMLElement | null);
   const now = Date.now();
@@ -156,6 +157,13 @@ function onKeyDown(event: KeyboardEvent): void {
     event.preventDefault();
     pending = { chords: [starts.chords[0]], at: now };
   }
+}
+
+let isSuspended: () => boolean = () => false;
+
+/** While `gate()` is true no in-app shortcut fires (the app-lock screen is up). */
+export function setHotkeyGate(gate: () => boolean): void {
+  isSuspended = gate;
 }
 
 function sync(): void {

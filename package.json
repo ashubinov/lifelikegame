@@ -1,7 +1,7 @@
 {
   "name": "lifelikegame",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "LifeLikeGame: a calm, local-first RPG for your goals, tasks, habits and notes.",
   "scripts": {
@@ -17,7 +17,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "seed:demo": "tsx scripts/seed-demo.ts",
-    "ai:eval": "tsx scripts/ai-eval.ts"
+    "ai:eval": "tsx scripts/ai-eval.ts",
+    "licenses:gen": "tsx scripts/gen-licenses.ts",
+    "version:bump": "tsx scripts/version-bump.ts"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

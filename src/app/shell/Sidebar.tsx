@@ -42,7 +42,7 @@ export function Sidebar(): ReactElement {
   return (
     <aside
       style={{ width: collapsed ? 56 : 220 }}
-      className="flex shrink-0 flex-col border-r border-border bg-bg transition-[width] duration-(--motion-base) ease-app select-none"
+      className="glass-surface flex shrink-0 flex-col border-r border-border bg-bg transition-[width] duration-(--motion-base) ease-app select-none"
     >
       <nav
         aria-label={t('shell:sidebar.label')}

@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BUILTIN_THEMES } from '@/domain/theme/builtin';
+import { isBuiltinThemeId } from '@/domain/theme/userThemes';
+import { useAllThemes } from '@/features/themes/store';
 import { resolveThemeTokens } from '@/domain/theme/resolve';
 import { cn } from '@/lib/cn';
 import { Lock } from 'lucide-react';
@@ -25,6 +26,7 @@ export function ThemePicker({
   const cosmetics = useCosmetics();
   const stateOf = useCosmeticState();
   const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const themes = useAllThemes();
   // A theme is selectable unless its cosmetic is still locked; the one already in use stays
   // selected even if it is locked (it was chosen before levels gated themes).
   const lockedBy = (themeId: string): number | null => {
@@ -32,9 +34,9 @@ export function ThemePicker({
     if (!cosmetic || stateOf(cosmetic).unlocked) return null;
     return cosmetic.unlock.type === 'level' ? cosmetic.unlock.gte : 0;
   };
-  const ids = BUILTIN_THEMES.filter(
-    (theme) => theme.id === selectedId || lockedBy(theme.id) === null,
-  ).map((theme) => theme.id);
+  const ids = themes
+    .filter((theme) => theme.id === selectedId || lockedBy(theme.id) === null)
+    .map((theme) => theme.id);
   const hasSelection = ids.includes(selectedId);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -60,10 +62,12 @@ export function ThemePicker({
       onKeyDown={onKeyDown}
       className="grid grid-cols-2 gap-3 sm:grid-cols-4"
     >
-      {BUILTIN_THEMES.map((theme, index) => {
+      {themes.map((theme, index) => {
         const tokens = resolveThemeTokens(theme);
         const selected = theme.id === selectedId;
-        const name = t(`settings:themes.${theme.id as 'graphite'}`);
+        const name = isBuiltinThemeId(theme.id)
+          ? t(`settings:themes.${theme.id as 'graphite'}`)
+          : theme.name;
         const lockLevel = selected ? null : lockedBy(theme.id);
         const locked = lockLevel !== null;
         return (
@@ -83,7 +87,7 @@ export function ThemePicker({
               onSelect(theme.id);
             }}
             className={cn(
-              'group flex flex-col gap-2 rounded-lg border bg-bg-elevated p-2 text-left transition-colors duration-(--motion-fast)',
+              'group flex min-w-0 flex-col gap-2 rounded-lg border bg-bg-elevated p-2 text-left transition-colors duration-(--motion-fast)',
               selected
                 ? 'border-accent ring-1 ring-accent'
                 : 'border-border hover:border-border-strong',
@@ -113,13 +117,24 @@ export function ThemePicker({
                 />
               </span>
             </span>
-            <span className="flex items-baseline justify-between gap-2 px-0.5">
+            {/* Name on its own line, the mode / unlock condition under it: a long condition
+                ("Откроется на 12 уровне") wraps inside the card instead of pushing out of it. */}
+            <span className="flex min-w-0 flex-col gap-0.5 px-0.5">
               <span className="truncate text-[13px] text-text">{name}</span>
-              <span className="flex shrink-0 items-center gap-1 text-[11px] text-text-faint">
-                {locked ? <Lock size={11} strokeWidth={1.75} aria-hidden="true" /> : null}
-                {locked
-                  ? t('profile:cosmetics.unlock_level', { level: lockLevel })
-                  : t(`settings:theme_mode.${theme.mode}`)}
+              <span className="flex min-w-0 items-start gap-1 text-[11px] leading-tight text-text-faint">
+                {locked ? (
+                  <Lock
+                    size={11}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                    className="mt-px shrink-0"
+                  />
+                ) : null}
+                <span className="min-w-0 break-words">
+                  {locked
+                    ? t('profile:cosmetics.unlock_level', { level: lockLevel })
+                    : t(`settings:theme_mode.${theme.mode}`)}
+                </span>
               </span>
             </span>
           </button>

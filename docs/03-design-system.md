@@ -47,6 +47,8 @@ Tailwind v4 mapping: colour tokens are exposed through `@theme inline` (`--color
 
 Users can duplicate any theme, edit every token in the **Theme editor** (live preview), and export or import themes as `.json` files.
 
+Theme editor (M10): Settings → Внешний вид → «Редактор тем» opens `/settings/themes`. Built-in themes are read-only; «Создать копию для правки» makes `user-<uuid>` with every token filled in (`src/domain/theme/userThemes.ts`). Every token is a field (hex colours get a colour picker); edits preview at once in a sample card drawn with scoped CSS variables and are saved 400 ms after the last change (the app restyles live when the theme is in use). A banner lists WCAG AA failures of the key pairs (text on surfaces, text on accent, accent and ring on bg) — a warning, not a block. Files: `{"format":"lifelikegame-theme","version":1,"theme":{…}}`; a bare theme object imports too, always under a new id. User themes are rows of the `themes` table, loaded into memory at start (no flash of the default theme).
+
 ## 4. Typography
 - Bundle **Inter** (variable) and **JetBrains Mono** locally (woff2 in `src/assets/fonts`, only the `latin` and `cyrillic` subsets, loaded on demand through `unicode-range`; the SIL OFL licences sit next to the files). They are registered as `Inter Variable` and `JetBrains Mono Variable`. Users can choose any installed system font in the settings (list it through a Rust command that enumerates system fonts, with a free-text fallback); the chosen family is sanitised and put in front of the bundled stack.
 - Scale: 12 / 13 / 14 / 16 / 20 / 24 / 32. Headings are semibold, never bold-black. Numbers in stats use `font-variant-numeric: tabular-nums`.
@@ -68,12 +70,12 @@ Users can duplicate any theme, edit every token in the **Theme editor** (live pr
 │ bar      │                                                               │               │
 └──────────┴───────────────────────────────────────────────────────────────┴───────────────┘
 ```
-- Sidebar items: icon + label, with optional counters (today's remaining tasks, due habits). The order and visibility of items are configurable (drag to reorder in Settings → Layout or directly in the sidebar while editing).
+- Sidebar items: icon + label, with optional counters (today's remaining tasks, due habits). The order and visibility of items are configurable in Settings → «Меню и панели» (drag the grip or use the arrow buttons; a switch per item; «Настройки» can be moved but not hidden).
 - The sidebar footer shows the avatar with its frame, name, title, "Lv 12", and a slim XP bar ("1 240 / 2 000 XP" on hover).
 - Pages animate in with a 150 ms fade plus a 4 px rise, and nothing else.
 
 ## 6. Components (`src/ui/`)
-Implement these with Radix primitives and style them only with tokens:
+Implement these with Radix primitives and style them only with tokens (`Slider` is a token-styled native range input that commits on release or 300 ms after the last key, M10):
 Button (primary/secondary/ghost/danger, sizes sm/md), IconButton, Input, Textarea, Select, Combobox (with create option), Checkbox (round for tasks, with a satisfying but subtle check animation), Switch, Slider, Tabs, SegmentedControl, Dialog, Sheet (side panel), Popover, Tooltip, DropdownMenu, ContextMenu, Toast (sonner-style stack, bottom-right), CommandPalette (`cmdk`), DatePicker (small, keyboard-friendly, natural language "завтра", "пт", "через 3 дня"), ColorPicker (presets + hex + alpha), IconPicker (lucide search), EmojiPicker (optional), ProgressBar, ProgressRing, XPBar, Badge, RarityBadge, Avatar (with frame layer), Card, EmptyState (thin line illustration + hint + action), Kbd (shortcut chip), Skeleton, ResizablePanel, DragHandle.
 
 ## 7. Gamification visuals (the important part)
@@ -82,7 +84,7 @@ Button (primary/secondary/ghost/danger, sizes sm/md), IconButton, Input, Textare
 - **Achievement unlock:** a toast at the bottom-right with the icon in a rarity-colored ring, title, rarity label, and "+XP". Legendary achievements get a soft shimmer sweep. Clicking it opens the achievement.
 - **Skill level-up:** a toast plus a pulse on the node in the skill tree the next time the user opens it.
 - **Streak:** a flame-free indicator by default (a thin "🔥" variant is available in settings). The default is a small "N days" chip with a rising-bar icon.
-- **Sounds:** off by default. When on: a soft click on check, a gentle chime on level-up (bundle 3–4 short, tasteful sound files; volume slider).
+- **Sounds:** off by default. When on: a soft click on check, a gentle chime on level-up (bundle 3–4 short, tasteful sound files; volume slider). Implemented (M10) as four short Web Audio syntheses instead of files (`src/services/uiSounds.ts`: check, level-up, achievement, goal), played by `SoundEffects` from the bus; Settings has a volume slider and «Прослушать».
 
 ## 8. Background & "environment"
 Settings → Appearance → Background:
@@ -93,6 +95,8 @@ Settings → Appearance → Background:
 - **Image**: user file (copied into `assets/backgrounds/`) with blur 0–40 px, dim 0–80%, and position/fit settings.
 - **Video**: a looped muted mp4/webm, with the same blur and dim. It pauses when the window is unfocused if "save power" is on.
 When a background other than solid is active, panels use the glass tokens (`backdrop-filter: blur(var(--glass-blur))` with `--bg-elevated` at `--glass-opacity`).
+
+Implementation (M10): `src/ui/theme/AppBackground.tsx` draws the layer (fixed, behind the shell) from the pure geometry in `src/domain/theme/background.ts`; it sets `html[data-backdrop="on"]` while something is drawn (an image/video type without a file draws nothing), and `index.css` then makes `.glass-surface` (title bar, sidebar, main area) and `.glass-surface-raised` (right panel) translucent with `color-mix(… var(--glass-opacity) …)` + `backdrop-filter`. Canvas effects run at half resolution, at most 30 fps, stop while the document is hidden and draw a single still frame unless motion is `full`; the gradient drift is a 40 s CSS animation, off unless motion is `full`. Media files are copied by the `background_save` command (png, jpg, webp, avif, mp4, webm; ≤ 120 MB) and played from a blob URL; a video pauses while the window is unfocused when «Экономить энергию» is on.
 
 ## 9. Customization engine — everything is configurable
 `src/ui/theme/ThemeProvider.tsx` reads `appearance.*` settings and writes CSS variables to `document.documentElement`. Changes apply live without a reload.

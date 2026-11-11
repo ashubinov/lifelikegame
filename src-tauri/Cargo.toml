@@ -1,6 +1,6 @@
 [package]
 name = "lifelikegame"
-version = "0.1.0"
+version = "1.0.0"
 description = "LifeLikeGame: a calm, local-first RPG for your goals, tasks, habits and notes."
 authors = ["LifeLikeGame"]
 edition = "2021"
@@ -29,6 +29,10 @@ tauri-plugin-autostart = "2"
 keyring = { version = "3", features = ["windows-native"] }
 notify = "8"
 percent-encoding = "2"
+# Backups: a read-only connection for `VACUUM INTO` (the same sqlx the SQL plugin already builds)
+# and the zip archive around it.
+sqlx = { version = "0.8", default-features = false, features = ["sqlite", "runtime-tokio"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

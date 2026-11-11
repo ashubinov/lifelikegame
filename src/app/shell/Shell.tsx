@@ -23,6 +23,10 @@ import { getReviewService } from '@/features/reviews/actions';
 import { registerHotkey } from '@/services/hotkeys';
 import { CheatSheet } from './CheatSheet';
 import { ToastViewport } from '@/ui/toast/ToastViewport';
+import { AppBackground } from '@/ui/theme/AppBackground';
+import { DataEffects } from '@/features/data/DataEffects';
+import { SoundEffects } from '@/features/gamification/components/SoundEffects';
+import { AppLockGate } from '@/features/lock/LockScreen';
 import { CommandPalette } from './CommandPalette';
 import { RightPanel } from './RightPanel';
 import { Sidebar } from './Sidebar';
@@ -179,11 +183,12 @@ export function Shell(): ReactElement {
     pathname.startsWith('/ai');
 
   return (
-    <div className="flex h-full flex-col bg-bg text-text">
+    <div className="app-shell flex h-full flex-col bg-bg text-text">
+      <AppBackground />
       <TitleBar />
       <div className="relative flex min-h-0 flex-1">
         <Sidebar />
-        <main className="min-w-0 flex-1 overflow-y-auto">
+        <main className="glass-surface min-w-0 flex-1 overflow-y-auto">
           {/* Re-keyed per route so every page gets the short fade-in. */}
           <div
             key={pathname}
@@ -209,7 +214,10 @@ export function Shell(): ReactElement {
       <FocusEffects />
       <FocusOverlay />
       <OnboardingWizard />
+      <SoundEffects />
+      <DataEffects />
       <ToastViewport />
+      <AppLockGate />
     </div>
   );
 }

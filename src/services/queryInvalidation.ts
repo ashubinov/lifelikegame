@@ -21,6 +21,9 @@ export const PROFILE_ROOT = 'profile';
 export const NOTES_ROOT = 'notes';
 export const AI_ROOT = 'ai';
 export const JOURNAL_ROOT = 'journal';
+export const THEMES_ROOT = 'themes';
+export const TRASH_ROOT = 'trash';
+export const BACKUPS_ROOT = 'backups';
 
 /** Which query roots an event makes stale. */
 export function rootsFor(type: DomainEvent['type']): readonly string[] {
@@ -120,6 +123,22 @@ export function rootsFor(type: DomainEvent['type']): readonly string[] {
         ACHIEVEMENTS_ROOT,
         PROGRESS_ROOT,
         NOTES_ROOT,
+      ];
+    case 'themes.changed':
+      return [THEMES_ROOT];
+    case 'data.backup_created':
+      return [BACKUPS_ROOT];
+    case 'data.changed':
+      return [
+        TASKS_ROOT,
+        GOALS_ROOT,
+        HABITS_ROOT,
+        SKILLS_ROOT,
+        ACHIEVEMENTS_ROOT,
+        PROGRESS_ROOT,
+        PROFILE_ROOT,
+        JOURNAL_ROOT,
+        TRASH_ROOT,
       ];
     default:
       return [];

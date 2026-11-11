@@ -88,7 +88,7 @@ export function TitleBar(): ReactElement {
     // Double-clicking the drag region maximises/restores the window (handled by Tauri).
     <header
       data-tauri-drag-region
-      className="flex h-8 shrink-0 items-center border-b border-border bg-bg-sunken select-none"
+      className="glass-surface flex h-8 shrink-0 items-center border-b border-border bg-bg-sunken select-none"
     >
       <div
         data-tauri-drag-region

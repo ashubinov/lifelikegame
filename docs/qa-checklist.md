@@ -514,3 +514,72 @@ Run with a throwaway database (`LLG_DB=m9-check.db pnpm tauri dev`) or the demo 
 - Reminders are planned three days ahead and kept a week; nothing fires while the app is not running (missed ones older than 15 minutes are skipped by design).
 - The weekly AI summary stores the agent's last answer as is; its optional proposal stays in the AI panel as a normal proposal card.
 - A `times_per_week` habit's missed-week penalty is not given back by a later backfill (it is charged on the week's last day).
+
+## M10 — Settings, data, release
+
+Run with a throwaway database (`$env:LLG_DB = 'm10-check.db'; pnpm tauri dev`) or the demo data (`LLG_DB=demo.db`). ★ = needs the real desktop app (files, dialogs, keychain, restart). The installer part needs `pnpm tauri build`.
+
+### Settings page
+- [ ] Settings: a section list on the left; clicking «Данные» scrolls there and highlights it; scrolling moves the highlight.
+- [ ] Search «шрифт»: only «Шрифт» (Внешний вид) remains; «обои» finds «Фон»; «ЕЛКА»/«ё» insensitive; «внешний» shows the whole «Внешний вид» section; «zzz» shows «По запросу «zzz» ничего не нашлось»; Esc clears.
+- [ ] «Общие»: week start Sunday → calendar and Habits weeks start on Sunday; «Начало дня» 6 → before 06:00 the Today page still shows yesterday; date format «2026-12-31» changes dates in task cards; 12-hour time shows AM/PM in the calendar.
+- [ ] Every changed row has the ↺ «Сбросить» icon and it restores the default.
+- [ ] `/settings#ai` from the AI panel still scrolls to the AI block.
+
+### Appearance
+- [ ] Accent colour: the colour picker recolours buttons, the XP bar and focus rings live; ↺ returns the theme's accent.
+- [ ] Font «Georgia» (Enter) switches the UI font; an unknown name falls back to Inter; size 12–18 and line height change text live; density «Плотно» tightens lists; «Скругление» 0 % makes square corners.
+- [ ] Animation «Без анимации»: page changes and the XP float have no motion; «Как в системе» follows Windows → Accessibility → Animation effects.
+- [ ] Background «Градиент»: 2–4 colours, angle, «Медленный дрейф» (moves only with animation «Полная»). Title bar, sidebar, page and right panel become translucent; the two glass sliders appear and work.
+- [ ] «Сияние» and «Частицы»: soft motion, speed/density sliders; with animation «Меньше» a still frame. Task Manager: the app uses little GPU/CPU; hidden to tray it drops to ~0.
+- [ ] ★ «Картинка»: choose a JPG → shown behind the app; blur, dim, fit, position work; choosing another file replaces it (the old file disappears from `assets\backgrounds\`). «Видео»: an MP4/WebM loops muted; with «Экономить энергию» it pauses when another window is focused.
+- [ ] Back to «Сплошной»: panels are opaque again, nothing is drawn.
+- [ ] Profile → Оформление → Фоны: «Сумерки» / «Сияние» / «Звёзды» (unlocked) now really draw.
+- [ ] Sounds on: «Прослушать» plays a soft chime; ticking a task clicks; a level-up chimes; the volume slider changes loudness; sounds off → silence.
+
+### Theme editor
+- [ ] «Редактор тем» opens `/settings/themes`; built-in themes are read-only with «Создать копию для правки».
+- [ ] Copy «Графит» → «Графит — копия» appears, is selected; change `--accent` with the picker: the preview updates at once; «Включить эту тему» applies it to the app; further edits restyle the app live.
+- [ ] Set `--text` close to `--bg`: a yellow banner lists the failing pairs; fix it → green «Контраст текста в порядке».
+- [ ] Type `red; }` into a field: the field turns red and the value is not saved.
+- [ ] Rename the theme, switch its mode to «светлая»: the theme picker in Settings shows the new name and mode.
+- [ ] ★ Export (⤓) → a `.json` file; delete the theme (confirmation; when it was in use «Графит» comes back); Import the file → the theme returns under a new id. A random JSON → «В файле нет подходящей темы».
+- [ ] Restart the app with a custom theme in use: no flash of the default theme.
+
+### Menu & panels
+- [ ] Drag «Цели» to the top by its grip: the sidebar order changes at once; ↑/↓ buttons do the same with the keyboard (Tab to them, Enter).
+- [ ] Hide «Граф»: it disappears from the sidebar (still reachable with `G R` and the palette); «Настройки» cannot be hidden. ↺ restores the default order.
+- [ ] «Свернуть меню», «Счётчики», «Ширина правой панели» (e.g. 500 px) work.
+
+### Privacy & security
+- [ ] ★ Turn on «Блокировка PIN-кодом»: a dialog asks for the PIN twice (3 digits or a mismatch are refused). Windows Credential Manager → Windows credentials has `app-lock-pin` (a hash, not the PIN).
+- [ ] «Заблокировать сейчас»: a full-window lock screen; hotkeys (`Ctrl+K`, `G T`) do nothing; a wrong PIN says «Неверный PIN-код»; after 5 wrong ones «Подождите 30 секунд»; the right PIN unlocks.
+- [ ] Set «Блокировать после простоя» to 1 minute, leave the mouse alone → the app locks within ~1.5 minutes.
+- [ ] ★ Restart the app: it starts locked. «Сменить PIN» needs the current PIN. Turning the lock off needs the PIN and removes the credential.
+- [ ] ★ «Журналы работы → Открыть папку» opens `logs`; «Очистить» deletes old `.log` files and empties the current one.
+
+### Data
+- [ ] ★ «Создать сейчас» (with «С заметками»): toast with the file name; it appears in «Последние копии» as «ручная» with its size; the zip has `manifest.json`, `db/lifelikegame.db`, `assets/`, `vault/`.
+- [ ] ★ «Сохранить как…» asks where and writes the zip there.
+- [ ] ★ «Экспорт в JSON…» writes `lifelikegame-export-<date>.json` (open it: `format`, `schemaVersion`, `tables`).
+- [ ] ★ Restore: complete a task, «Восстановить…» an older copy → the preview shows the date, version and counts → «Заменить данные»: the app restarts, the task is back to its old state, a toast «Данные восстановлены из копии»; `backups` has a new `-safety.zip`.
+- [ ] ★ Restore from a zip that is not a backup → «Это не резервная копия LifeLikeGame»; nothing changes.
+- [ ] ★ Import JSON: preview with counts → «Заменить данные» → the window reloads with the file's data; a `-safety.zip` was made first; notes search still finds words.
+- [ ] ★ Auto-backup: set the interval to 1 h, restart, wait a minute → an «автоматическая» copy appears; with «Сколько хранить» = 2 only the 2 newest automatic copies stay (manual ones stay).
+- [ ] ★ «Папка для копий → Выбрать папку…» (e.g. a OneDrive folder): the description shows it, new copies go there; delete that folder → creating a copy says the folder is not available; ↺ goes back to the default.
+- [ ] Trash: delete a goal, a task with subtasks, a habit, a skill: all four are listed with type and date (the skill shows its tree). «Восстановить» brings each back where it was (subtasks too); «Удалить навсегда» removes it; XP earned for a purged task stays in the XP bar. «Очистить корзину» asks first.
+- [ ] «Показать в проводнике» opens `%APPDATA%\com.lifelikegame.app`.
+
+### About
+- [ ] «Версия: 1.0.0 · схема данных 7»; «Обновления: проверка выключена»; «Показать список» lists ~60 npm packages and ~400 crates with licences and filters by name.
+
+### Accessibility & polish
+- [ ] Tab through Settings: every control has a visible focus ring; sliders move with arrow keys; the lock screen and dialogs trap focus.
+- [ ] High-contrast theme + «Без анимации»: all new screens readable, nothing moves.
+- [ ] Empty states: Settings search with no hits, an empty trash, no backups yet, a fresh vault, every main page with no data (Today, Goals, Habits, Skills, Achievements, Notes, Graph, Stats, Journal, AI) — all show a quiet hint, never a blank area.
+
+### Release ★
+- [ ] `pnpm tauri build` produces `src-tauri/target/release/bundle/nsis/LifeLikeGame_1.0.0_x64-setup.exe` under 20 MB.
+- [ ] Install without admin rights; «LifeLikeGame» with the chevron icon is in Start; the installer itself shows the icon; SmartScreen «Подробнее → Выполнить в любом случае» works.
+- [ ] Cold start of the installed app under 1.5 s (stopwatch from double-click to the Today screen).
+- [ ] Uninstall: the «Удалить данные приложения» checkbox is unchecked by default; unchecked keeps `%APPDATA%\com.lifelikegame.app`; reinstall → the data is back.

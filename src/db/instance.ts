@@ -11,6 +11,8 @@ import { createRemindersRepo, type RemindersRepo } from './repositories/reminder
 import { createActivityRepo, type ActivityRepo } from './repositories/activityRepo';
 import { createAreasRepo, type AreasRepo } from './repositories/areasRepo';
 import { createCosmeticsRepo, type CosmeticsRepo } from './repositories/cosmeticsRepo';
+import { createDataRepo, type DataRepo } from './repositories/dataRepo';
+import { createThemesRepo, type ThemesRepo } from './repositories/themesRepo';
 import { createDayClosuresRepo, type DayClosuresRepo } from './repositories/dayClosuresRepo';
 import { createFactsRepo, type FactsRepo } from './repositories/factsRepo';
 import { createFocusRepo, type FocusRepo } from './repositories/focusRepo';
@@ -45,11 +47,14 @@ export interface TxRepositories {
   ai: AiRepo;
   reviews: ReviewsRepo;
   reminders: RemindersRepo;
+  themes: ThemesRepo;
 }
 
 export interface Repositories extends TxRepositories {
   db: DbClient;
   settings: SettingsRepo;
+  /** Whole-database export/import and the trash (Settings → Data). */
+  data: DataRepo;
   /**
    * Runs `fn` in one transaction with repositories bound to it. Everything `fn` reads and
    * writes must go through the `repos` argument (the outer ones would wait forever).
@@ -77,6 +82,7 @@ function createTxRepositories(executor: DbExecutor, clock: Clock): TxRepositorie
     ai: createAiRepo(executor, clock),
     reviews: createReviewsRepo(executor, clock),
     reminders: createRemindersRepo(executor, clock),
+    themes: createThemesRepo(executor, clock),
   };
 }
 
@@ -85,6 +91,7 @@ export function createRepositories(db: DbClient, clock: Clock): Repositories {
   return {
     db,
     settings: createSettingsRepo(db, clock),
+    data: createDataRepo(db, clock),
     ...createTxRepositories(db, clock),
     inTx: (fn) => db.transaction((tx) => fn(createTxRepositories(tx, clock))),
   };

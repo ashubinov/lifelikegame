@@ -4,6 +4,8 @@
 
 mod backup;
 mod commands;
+mod data;
+mod db;
 mod migrations;
 mod notify;
 mod quick_add;
@@ -61,8 +63,14 @@ pub fn run() {
         .manage(AppState::new(started_minimized))
         .manage(commands::vault::VaultState::default())
         .manage(commands::secrets::SecretsState::native())
+        .manage(commands::data::DataState::default())
+        .manage(db::DbState::default())
         .invoke_handler(tauri::generate_handler![
             commands::system::set_minimize_to_tray,
+            commands::db::db_open,
+            commands::db::db_select,
+            commands::db::db_execute,
+            commands::db::db_close,
             commands::system::app_ready,
             commands::system::set_tray_labels,
             commands::system::set_tray_tooltip,
@@ -81,6 +89,24 @@ pub fn run() {
             commands::sounds::sound_read,
             commands::sounds::sound_delete,
             commands::export::export_text_file,
+            commands::export::export_json_file,
+            commands::backgrounds::background_save,
+            commands::backgrounds::background_read,
+            commands::backgrounds::background_delete,
+            commands::data::data_paths,
+            commands::data::backup_create,
+            commands::data::backup_list,
+            commands::data::backup_prune,
+            commands::data::backup_export,
+            commands::data::backup_pick_folder,
+            commands::data::backup_inspect,
+            commands::data::backup_restore,
+            commands::data::restore_report_take,
+            commands::data::import_json_pick,
+            commands::data::data_folder_open,
+            commands::data::backup_folder_open,
+            commands::data::logs_folder_open,
+            commands::data::logs_clear,
             commands::secrets::secrets_set,
             commands::secrets::secrets_get,
             commands::secrets::secrets_has,
@@ -135,6 +161,19 @@ pub fn run() {
                     data_dir.display(),
                     config_dir.display()
                 );
+            }
+
+            // A restore staged before the restart replaces the files now, before the
+            // frontend opens the database (docs/build-release.md "Backup & restore").
+            let (stamp, _) = commands::data::utc_stamp();
+            match data::apply_pending_restore(&data_dir, &migrations::db_file(), &stamp) {
+                Ok(Some(report)) => log::info!(
+                    "restored a backup from {} (schema {})",
+                    report.manifest.created_at,
+                    report.manifest.schema_version
+                ),
+                Ok(None) => {}
+                Err(error) => log::error!("applying the staged restore failed: {error}"),
             }
 
             match backup::backup_before_migration(
