@@ -278,9 +278,7 @@ export function createReviewService(deps: ReviewServiceDeps) {
    * The answers as they are in the note now, when they differ from the database (the user edited
    * the section in Obsidian). `null` when there is nothing different to offer.
    */
-  async function readNoteEdits(
-    review: Review,
-  ): Promise<{
+  async function readNoteEdits(review: Review): Promise<{
     mood: number | null;
     energy: number | null;
     answers: Record<string, string>;
