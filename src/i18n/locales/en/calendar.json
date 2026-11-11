@@ -6,7 +6,8 @@
     "today": "Today",
     "habits": "Habits",
     "view": "Calendar view",
-    "unscheduled": "Unscheduled list"
+    "unscheduled": "Unscheduled list",
+    "unscheduled_no_room": "The unscheduled list is hidden: the window is too narrow"
   },
   "view": {
     "week": "Week",

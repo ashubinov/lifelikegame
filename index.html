@@ -18,6 +18,13 @@
         color: #ecedef;
       }
     </style>
+    <!--
+      FullCalendar injects its base CSS into this tag. In the built app Tauri adds a nonce to every
+      <style> of this file, which makes the CSP ignore 'unsafe-inline': a <style> created at runtime
+      would be blocked (an unstyled, squeezed calendar whose month view loops forever while sizing).
+      A placeholder that is already here gets the nonce, and FullCalendar fills it via insertRule.
+    -->
+    <style data-fullcalendar></style>
   </head>
   <body>
     <div id="root"></div>

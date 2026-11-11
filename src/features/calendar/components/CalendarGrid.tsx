@@ -25,6 +25,7 @@ import {
   slotBounds,
   type CalendarEvent,
 } from '@/domain/calendar/mapping';
+import { MIN_DAY_WIDTH, TIME_AXIS_WIDTH } from '@/domain/calendar/columns';
 import { Checkbox } from '@/ui/Checkbox';
 import { cn } from '@/lib/cn';
 import '@/ui/calendar.css';
@@ -50,8 +51,6 @@ interface CalendarGridProps {
 }
 
 const FIRST_DAY = { monday: 1, sunday: 0, saturday: 6 } as const;
-/** The narrowest a day column gets in week and month views before the grid scrolls sideways. */
-export const MIN_DAY_WIDTH = 120;
 
 /** FullCalendar wired to the app: drag, drop, resize and click all go through the task actions. */
 export function CalendarGrid({
@@ -79,7 +78,7 @@ export function CalendarGrid({
   const bounds = slotBounds(startHour, endHour);
   // Wider day columns make the grid scroll sideways instead of squeezing the events.
   const days = view === 'timeGridDay' ? 1 : showWeekends ? 7 : 5;
-  const axis = view === 'dayGridMonth' ? 0 : 64;
+  const axis = view === 'dayGridMonth' ? 0 : TIME_AXIS_WIDTH;
   // Week and month have several day columns whose shared width can be dragged.
   const { ref: scrollRef, liveWidth } = useColumnResize({
     enabled: days > 1,

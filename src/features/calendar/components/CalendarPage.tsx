@@ -1,12 +1,13 @@
 import type FullCalendar from '@fullcalendar/react';
 import { ChevronLeft, ChevronRight, PanelRight, Repeat } from 'lucide-react';
-import { useCallback, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
+import { sidePanelFits } from '@/domain/calendar/columns';
 import { CALENDAR_VIEWS, dataRange, type CalendarView } from '@/domain/calendar/mapping';
 import { Button } from '@/ui/Button';
 import { IconButton } from '@/ui/IconButton';
 import { SegmentedControl } from '@/ui/SegmentedControl';
-import { useSettingBinding } from '../../settings/hooks';
+import { useSetting, useSettingBinding } from '../../settings/hooks';
 import { useToday } from '../../tasks/useToday';
 import { useCalendarEvents } from '../hooks';
 import { useCalendarUi } from '../store';
@@ -32,6 +33,24 @@ function ignoreFailure(save: Promise<void>): void {
   save.catch(() => undefined);
 }
 
+/** Tracks an element's width (0 until measured, and in tests without a layout engine). */
+function useWidth(): [(element: HTMLDivElement | null) => void, number] {
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (!element || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver((entries) => {
+      const next = Math.round(entries[0]?.contentRect.width ?? 0);
+      setWidth((current) => (current === next ? current : next));
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [element]);
+  return [setElement, width];
+}
+
 /** The calendar: week, month, day (with the unscheduled list) and agenda (docs/features/calendar.md). */
 export function CalendarPage(): ReactElement {
   const { t } = useTranslation('calendar');
@@ -46,6 +65,8 @@ export function CalendarPage(): ReactElement {
   const setAnchor = useCalendarUi((state) => state.setAnchor);
   const calendarRef = useRef<FullCalendar | null>(null);
   const [range, setRange] = useState<VisibleRange | null>(null);
+  const showWeekends = useSetting('calendar.show_weekends');
+  const [rowRef, rowWidth] = useWidth();
 
   const events = useCalendarEvents(range ? dataRange(range.start, range.end) : null);
 
@@ -64,7 +85,9 @@ export function CalendarPage(): ReactElement {
 
   const api = (): ReturnType<FullCalendar['getApi']> | undefined => calendarRef.current?.getApi();
   const isGrid = view !== 'agenda';
-  const showSide = (view === 'week' || view === 'day') && showUnscheduled;
+  // The "No date" list steps aside on its own when keeping it would squeeze the days.
+  const sideFits = sidePanelFits(rowWidth, view === 'day' ? 1 : showWeekends ? 7 : 5);
+  const showSide = (view === 'week' || view === 'day') && showUnscheduled && sideFits;
 
   return (
     <div className="flex h-full flex-col">
@@ -104,9 +127,10 @@ export function CalendarPage(): ReactElement {
         <div className="ml-auto flex items-center gap-2">
           {view === 'week' || view === 'day' ? (
             <IconButton
-              label={t('toolbar.unscheduled')}
-              variant={showUnscheduled ? 'active' : 'ghost'}
-              aria-pressed={showUnscheduled}
+              label={t(sideFits ? 'toolbar.unscheduled' : 'toolbar.unscheduled_no_room')}
+              variant={showSide ? 'active' : 'ghost'}
+              aria-pressed={showSide}
+              disabled={!sideFits}
               icon={<PanelRight size={15} strokeWidth={1.75} />}
               onClick={() => {
                 ignoreFailure(setShowUnscheduled(!showUnscheduled));
@@ -136,7 +160,7 @@ export function CalendarPage(): ReactElement {
       </header>
 
       {isGrid ? (
-        <div className="flex min-h-[520px] min-w-0 flex-1 gap-4">
+        <div ref={rowRef} className="flex min-h-[520px] min-w-0 flex-1 gap-4">
           <div className="min-w-0 flex-1">
             {/* Remounted per view so FullCalendar starts on the date we are looking at. */}
             <CalendarGrid

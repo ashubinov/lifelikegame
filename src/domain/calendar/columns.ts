@@ -36,3 +36,20 @@ export function widthForBorder(pointerX: number, firstColumnLeft: number, index:
 export function committedWidth(width: number, fitWidth: number): number {
   return width <= Math.ceil(fitWidth) ? 0 : clampColumnWidth(width);
 }
+
+/** The narrowest a day column gets in week and month views before the grid scrolls sideways. */
+export const MIN_DAY_WIDTH = 120;
+/** Width of the time axis in the week and day views. */
+export const TIME_AXIS_WIDTH = 64;
+/** What the "No date" side list takes from the calendar row: its width plus the gap. */
+export const SIDE_PANEL_SPACE = 256 + 16;
+
+/**
+ * Does the "No date" list fit beside the grid without pushing day columns below
+ * `MIN_DAY_WIDTH`? A small window (or a high display scale plus the AI panel) hides it
+ * automatically instead of leaving two squeezed days. An unmeasured row (0) counts as fitting.
+ */
+export function sidePanelFits(rowWidth: number, days: number): boolean {
+  if (rowWidth <= 0) return true;
+  return rowWidth - SIDE_PANEL_SPACE >= TIME_AXIS_WIDTH + days * MIN_DAY_WIDTH;
+}

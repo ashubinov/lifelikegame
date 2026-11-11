@@ -5,6 +5,7 @@ import {
   clampColumnWidth,
   committedWidth,
   isOnResizeEdge,
+  sidePanelFits,
   widthForBorder,
 } from './columns';
 
@@ -37,5 +38,24 @@ describe('column resizing', () => {
     expect(committedWidth(161, 160.2)).toBe(0);
     expect(committedWidth(260, 160.2)).toBe(260);
     expect(committedWidth(900, 160)).toBe(MAX_COLUMN_WIDTH);
+  });
+});
+
+describe('sidePanelFits', () => {
+  it('keeps the list when every day still gets its minimum width', () => {
+    // 272 for the list + 64 axis + 7 × 120 = 1176
+    expect(sidePanelFits(1176, 7)).toBe(true);
+    expect(sidePanelFits(1600, 7)).toBe(true);
+  });
+
+  it('hides the list when the days would be squeezed', () => {
+    expect(sidePanelFits(1175, 7)).toBe(false);
+    expect(sidePanelFits(560, 7)).toBe(false);
+    expect(sidePanelFits(900, 5)).toBe(false);
+  });
+
+  it('always fits in the day view of a normal window and before the row is measured', () => {
+    expect(sidePanelFits(560, 1)).toBe(true);
+    expect(sidePanelFits(0, 7)).toBe(true);
   });
 });
