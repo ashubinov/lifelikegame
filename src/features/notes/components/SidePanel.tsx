@@ -48,7 +48,7 @@ function LocalGraph({ path }: { path: string }): ReactElement {
   const { t } = useTranslation('notes');
   const depth = useSetting('graph.local_depth');
   const scope = useSetting('vault.graph_scope');
-  const theme = useGraphTheme();
+  const theme = useGraphTheme('bg-sunken');
   const repulsion = useSetting('graph.repulsion');
   const gravity = useSetting('graph.gravity');
   const linkDistance = useSetting('graph.link_distance');

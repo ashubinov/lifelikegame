@@ -3,11 +3,18 @@ import { checklistTitle, toggleCheckboxLine } from './checkbox';
 import { collapseDiff, diffLines } from './diff';
 import {
   buildGraph,
+  clipLabel,
+  fadeLevel,
   groupColor,
+  HIGHLIGHT_FADE_MS,
+  HIGHLIGHT_FADE_STEPS,
+  labelOpacity,
   localSubgraph,
   nodeSize,
   parseGroupQuery,
   searchNodes,
+  seedPositions,
+  stepToward,
   type GraphInput,
   type GraphOptions,
 } from './graph';
@@ -408,5 +415,101 @@ describe('graph', () => {
     expect([...searchNodes(g, 'rus')].length).toBeGreaterThan(0);
     expect(nodeSize(0)).toBeLessThan(nodeSize(50));
     expect(nodeSize(10_000)).toBeLessThanOrEqual(16);
+  });
+
+  it('clips long labels and fades labels in above the threshold', () => {
+    expect(clipLabel('Короткое название')).toBe('Короткое название');
+    const clipped = clipLabel('a'.repeat(40));
+    expect(clipped).toHaveLength(32);
+    expect(clipped.endsWith('…')).toBe(true);
+    expect(clipLabel('слово '.repeat(10), 7)).toBe('слово…');
+
+    expect(labelOpacity(8, 8)).toBe(0);
+    expect(labelOpacity(10, 8)).toBe(0.5);
+    expect(labelOpacity(20, 8)).toBe(1);
+    expect(labelOpacity(2, 8)).toBe(0);
+    expect(labelOpacity(5, 0)).toBe(1);
+  });
+
+  it('seeds new nodes beside a placed neighbour, the rest around the middle', () => {
+    let n = 0;
+    const random = (): number => {
+      n += 1;
+      return (n * 0.37) % 1;
+    };
+    const known = new Map([
+      ['a', { x: 100, y: 100 }],
+      ['b', { x: 300, y: 100 }],
+    ]);
+    const seeded = seedPositions({
+      nodes: ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id })),
+      edges: [
+        { source: 'c', target: 'a' }, // c grows out of a
+        { source: 'c', target: 'd' }, // d out of c (two steps from a)
+        { source: 'e', target: 'f' }, // e–f are not linked to anything placed
+      ],
+      known,
+      random,
+    });
+    expect([...seeded.keys()].sort()).toEqual(['c', 'd', 'e', 'f']);
+    const at = (id: string): { x: number; y: number } => seeded.get(id) ?? { x: NaN, y: NaN };
+    const far = (p: { x: number; y: number }, q: { x: number; y: number }): number =>
+      Math.hypot(p.x - q.x, p.y - q.y);
+    expect(far(at('c'), { x: 100, y: 100 })).toBeGreaterThanOrEqual(10);
+    expect(far(at('c'), { x: 100, y: 100 })).toBeLessThanOrEqual(20);
+    expect(far(at('d'), at('c'))).toBeLessThanOrEqual(20);
+    // The unlinked pair lands around the middle of the placed nodes, and stays together.
+    expect(far(at('e'), { x: 200, y: 100 })).toBeLessThanOrEqual(Math.sqrt(6) * 8 + 20);
+    expect(far(at('e'), at('f'))).toBeLessThanOrEqual(20);
+    for (const point of seeded.values()) {
+      expect(Number.isFinite(point.x) && Number.isFinite(point.y)).toBe(true);
+    }
+
+    // Nothing to do when every node has a place; a fresh graph puts its centre in the middle.
+    expect(seedPositions({ nodes: [{ id: 'a' }], edges: [], known }).size).toBe(0);
+    const fresh = seedPositions({
+      nodes: [{ id: 'x' }, { id: 'y' }],
+      edges: [{ source: 'x', target: 'y' }],
+      known: new Map(),
+      centerId: 'x',
+      random,
+    });
+    expect(fresh.get('x')).toEqual({ x: 0, y: 0 });
+    expect(far(fresh.get('y') ?? { x: NaN, y: NaN }, { x: 0, y: 0 })).toBeLessThanOrEqual(20);
+  });
+
+  it('steps a highlight fade towards its target without overshooting', () => {
+    expect(stepToward(0, 1, 0.25)).toBe(0.25);
+    expect(stepToward(0.9, 1, 0.25)).toBe(1);
+    expect(stepToward(1, 0, 0.4)).toBe(0.6);
+    expect(stepToward(0.1, 0, 0.4)).toBe(0);
+    expect(stepToward(0.5, 0.5, 0.4)).toBe(0.5);
+    expect(stepToward(0.5, 1, 0)).toBe(0.5);
+    expect(stepToward(0.5, 1, Number.NaN)).toBe(0.5);
+
+    // At 60 frames a second a whole fade is over within its duration and lands exactly on 1.
+    let value = 0;
+    const frames = Math.ceil(HIGHLIGHT_FADE_MS / 16) + 1;
+    for (let frame = 0; frame < frames; frame += 1) {
+      value = stepToward(value, 1, 16 / HIGHLIGHT_FADE_MS);
+    }
+    expect(value).toBe(1);
+  });
+
+  it('eases the fade and rounds it to a few steps', () => {
+    expect(fadeLevel(0)).toBe(0);
+    expect(fadeLevel(1)).toBe(1);
+    expect(fadeLevel(0.5)).toBe(0.5);
+    expect(fadeLevel(-3)).toBe(0);
+    expect(fadeLevel(7)).toBe(1);
+    // Slow at both ends, monotonic in between.
+    expect(fadeLevel(0.1)).toBeLessThan(0.1);
+    expect(fadeLevel(0.9)).toBeGreaterThan(0.9);
+    const levels = Array.from({ length: 21 }, (_, i) => fadeLevel(i / 20));
+    for (let i = 1; i < levels.length; i += 1) {
+      expect(levels[i]).toBeGreaterThanOrEqual(levels[i - 1] ?? 0);
+    }
+    expect(new Set(levels).size).toBeLessThanOrEqual(HIGHLIGHT_FADE_STEPS + 1);
+    for (const level of levels) expect(Number.isInteger(level * HIGHLIGHT_FADE_STEPS)).toBe(true);
   });
 });

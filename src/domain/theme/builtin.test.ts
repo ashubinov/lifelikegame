@@ -109,6 +109,22 @@ describe('built-in themes: WCAG AA contrast', () => {
     ] as const) {
       check(fg, 'bg-elevated', NON_TEXT);
     }
+    // The note graph: labels are text, nodes are non-text marks, on both graph surfaces
+    // (the Graph page sits on `bg`, the local graph on `bg-sunken`).
+    for (const bg of ['bg', 'bg-sunken'] as const) {
+      check('graph-label', bg, AA);
+      for (const fg of [
+        'graph-node-note',
+        'graph-node-daily',
+        'graph-node-goal',
+        'graph-node-skill',
+        'graph-node-task',
+        'graph-node-tag',
+        'graph-node-attachment',
+      ] as const) {
+        check(fg, bg, NON_TEXT);
+      }
+    }
     return out;
   }
 
@@ -122,6 +138,20 @@ describe('built-in themes: WCAG AA contrast', () => {
     expect(contrastRatio(t['text-muted'], t.bg)).toBeGreaterThanOrEqual(7);
     expect(contrastRatio(t['border-strong'], t.bg)).toBeGreaterThanOrEqual(7);
     expect(contrastRatio(t.border, t.bg)).toBeGreaterThanOrEqual(NON_TEXT);
+  });
+
+  it('keeps the graph quiet: opaque edges fainter than any node, notes stronger than dailies', () => {
+    for (const theme of BUILTIN_THEMES) {
+      const t = resolveThemeTokens(theme);
+      expect(isHexColor(t['graph-edge'])).toBe(true);
+      const edge = contrastRatio(t['graph-edge'], t.bg);
+      for (const key of ['graph-node-note', 'graph-node-daily', 'graph-node-attachment'] as const) {
+        expect(contrastRatio(t[key], t.bg)).toBeGreaterThan(edge);
+      }
+      expect(contrastRatio(t['graph-node-note'], t.bg)).toBeGreaterThan(
+        contrastRatio(t['graph-node-daily'], t.bg),
+      );
+    }
   });
 
   it('keeps hierarchy readable: text is stronger than muted, muted stronger than faint', () => {
