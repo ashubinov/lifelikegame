@@ -105,7 +105,10 @@ describe('HabitsPage', () => {
     await getHabitService().createHabit({
       title: 'Спортзал',
       schedule: { type: 'times_per_week', n: 3 },
-      startDate: today(),
+      // Started a week ago: a habit started mid-week gets a prorated target (0/1 on a Saturday).
+      startDate: new Date(Date.parse(`${today()}T00:00:00Z`) - 7 * 86_400_000)
+        .toISOString()
+        .slice(0, 10),
     });
     await renderHabitRoutes(env, '/habits');
     expect(await screen.findByText('0/3 на этой неделе')).toBeInTheDocument();

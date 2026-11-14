@@ -66,6 +66,15 @@ A `Ref` is either a temp id (`"$x"`) or a real id of an existing entity. Validat
 ## Expiry
 Pending proposals older than 7 days become `expired`. They can still be viewed and re-validated with "Попробовать применить снова".
 
+## Pasted plans
+For when the configured providers are not good enough: any chatbot site can produce the plan.
+- **Entry points:** the clipboard icon in the AI panel header and «Вставить план из другой нейросети» on the start screen open `PastePlanDialog`.
+- **Instruction:** «Скопировать инструкцию» copies `pastePlanPrompt` (`src/services/ai/prompts/pastePlan.ts`): today, language, daily capacity, the operation formats above, the criteria DSL, and the names + ids of the user's areas, goals, skill trees and skills (nothing else), so a plan can attach to existing items. The user adds the goal at the end and sends it to the site.
+- **Format:** `{ "title", "summary", "operations": [ {"op": "create_goal", …}, … ] }`, or a bare array. The JSON may sit in a ```json fence among other text; smart quotes and trailing commas are repaired; `type` is accepted for `op` and `titleText` for `title` (`parsePastedPlan`, `src/domain/ai/pastedPlan.ts`).
+- **Checks:** every operation against `operationSchema`, then missing areas are added and the whole list goes through `validateOperationsDetailed` against the database, exactly like a tool call. At most 60 operations.
+- **Result:** a new conversation with one assistant message (the summary) and a **pending proposal** — the normal card with selection, editing, apply in one transaction and undo. Nothing is written before the user applies it.
+- **Errors** are listed per operation; «Скопировать ошибки для нейросети» copies them in English (`problemsForModel`) for the user to send back to the same chat.
+
 ## Acceptance criteria
 - [ ] Zod schemas are the single source for tool JSON schemas and validation.
 - [ ] Temp-id references across operations resolve correctly. Invalid refs produce model-readable errors.

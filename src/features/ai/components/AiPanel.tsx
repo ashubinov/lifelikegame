@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
-import { ChevronDown, Maximize2, Plus } from 'lucide-react';
-import type { ReactElement } from 'react';
+import { ChevronDown, ClipboardPaste, Maximize2, Plus } from 'lucide-react';
+import { useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShellStore } from '@/app/shell/shellStore';
 import { IconButton } from '@/ui/IconButton';
@@ -11,6 +11,7 @@ import { useConversations } from '../hooks';
 import { useCurrentConversationId } from '../useCurrentConversation';
 import { useAiUi } from '../store';
 import { ChatView } from './ChatView';
+import { PastePlanDialog } from './PastePlanDialog';
 import { StartScreen } from './StartScreen';
 
 /** The AI agent in the right panel (Ctrl+J), available on every screen. */
@@ -20,6 +21,7 @@ export function AiPanel(): ReactElement {
   const conversations = useConversations();
   const currentId = useCurrentConversationId();
   const current = conversations?.find((conversation) => conversation.id === currentId);
+  const [pasteOpen, setPasteOpen] = useState(false);
 
   const startNew = (): void => {
     useAiUi.getState().setActive(null);
@@ -68,6 +70,14 @@ export function AiPanel(): ReactElement {
         />
         <IconButton
           size="sm"
+          label={t('paste_plan.button')}
+          onClick={() => {
+            setPasteOpen(true);
+          }}
+          icon={<ClipboardPaste size={13} />}
+        />
+        <IconButton
+          size="sm"
           label={t('panel.open_page')}
           onClick={() => {
             useShellStore.getState().setRightPanelOpen(false);
@@ -79,6 +89,7 @@ export function AiPanel(): ReactElement {
       <div className="min-h-0 flex-1">
         {currentId ? <ChatView key={currentId} conversationId={currentId} /> : <StartScreen />}
       </div>
+      <PastePlanDialog open={pasteOpen} onOpenChange={setPasteOpen} />
     </div>
   );
 }

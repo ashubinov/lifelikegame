@@ -15,6 +15,12 @@ import {
 } from '@/services/ai/providersService';
 import { bus } from '@/services/bus';
 import { logger } from '@/services/logger';
+import { currentLogicalDate } from '@/services/logicalDate';
+import {
+  addPastedPlan,
+  buildPastePlanPrompt,
+  type PastedPlanOutcome,
+} from '@/services/ai/pastedPlan';
 import { toast } from '@/ui/toast/toastStore';
 import { useShellStore } from '@/app/shell/shellStore';
 import { reportActionError } from '../tasks/errors';
@@ -22,6 +28,7 @@ import { useTasksUi } from '../tasks/store';
 import { getAiRuntime } from './runtime';
 import { useAiUi } from './store';
 import { setSetting } from '../settings/actions';
+import { useSettingsStore } from '../settings/store';
 
 const controllers = new Map<string, AbortController>();
 
@@ -233,6 +240,37 @@ export const aiActions = {
       });
       changed();
     }),
+
+  /** Plans from chatbot sites, pasted as JSON (docs/ai/tools-and-proposals.md "Pasted plans"). */
+  pastedPlan: {
+    /** The instruction to copy into a chatbot site. */
+    prompt: () =>
+      safely(async () => {
+        const settings = useSettingsStore.getState().settings;
+        return buildPastePlanPrompt(getRepos(), {
+          language: settings['general.language'],
+          today: currentLogicalDate(),
+          dailyCapacityMinutes: settings['tasks.daily_capacity_minutes'],
+        });
+      }),
+
+    /** Validates the pasted answer; a valid plan opens as a proposal card in a new conversation. */
+    add: (text: string): Promise<PastedPlanOutcome | undefined> =>
+      safely(async () => {
+        const { t } = getI18n();
+        const outcome = await addPastedPlan(getRepos(), text, currentLogicalDate(), {
+          defaultTitle: t('ai:paste_plan.default_title'),
+          defaultSummary: t('ai:paste_plan.default_summary'),
+        });
+        if (outcome.ok) {
+          logger.info('pasted plan added', { operations: outcome.operations });
+          changed();
+          aiActions.open(outcome.conversationId);
+          openAiPanel();
+        }
+        return outcome;
+      }),
+  },
 
   proposals: {
     apply: (proposal: AiProposalRecord, selected: readonly number[]) =>

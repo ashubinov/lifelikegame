@@ -1,5 +1,5 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router';
-import { CalendarCheck, Network, Sparkles, Target, Trophy } from 'lucide-react';
+import { CalendarCheck, ClipboardPaste, Network, Sparkles, Target, Trophy } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AiContextType } from '@/domain/ai/types';
@@ -9,6 +9,7 @@ import { Textarea } from '@/ui/Input';
 import { useSetting } from '../../settings/hooks';
 import { aiActions } from '../actions';
 import { aiEntries } from '../entries';
+import { PastePlanDialog } from './PastePlanDialog';
 import { useAiConfigured } from '../hooks';
 
 /** The context the person is looking at, so the conversation starts "on" it. */
@@ -29,6 +30,7 @@ export function StartScreen(): ReactElement {
   const ambient = useAmbientContext();
   const [text, setText] = useState('');
   const [useContext, setUseContext] = useState(true);
+  const [pasteOpen, setPasteOpen] = useState(false);
 
   const send = (): void => {
     const value = text.trim();
@@ -120,7 +122,18 @@ export function StartScreen(): ReactElement {
               {label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              setPasteOpen(true);
+            }}
+            className="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-[12.5px] text-text-muted transition-colors hover:border-accent hover:text-text"
+          >
+            <ClipboardPaste size={14} strokeWidth={1.75} aria-hidden="true" />
+            {t('paste_plan.button')}
+          </button>
         </div>
+        <PastePlanDialog open={pasteOpen} onOpenChange={setPasteOpen} />
 
         <div className="flex flex-col gap-2">
           {ambient ? (

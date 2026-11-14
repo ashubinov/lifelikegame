@@ -518,5 +518,32 @@
     "goals": "Tell me about your goals",
     "more": "More services are in settings",
     "already": "AI is already connected — you can add more providers in settings."
+  },
+  "paste_plan": {
+    "button": "Paste a plan from another AI",
+    "title": "Plan from another AI",
+    "description": "Any chatbot site works: ChatGPT, Claude, Gemini, DeepSeek. The plan opens as a regular proposal card — nothing is created until you accept it.",
+    "step_prompt": "1. Copy the instruction, paste it into the chat on the site and add your goal at the end.",
+    "copy_prompt": "Copy the instruction",
+    "copied": "Copied",
+    "privacy": "The instruction includes only the names and ids of your areas, goals, skill trees and skills, so the plan can attach to them.",
+    "step_answer": "2. Paste the whole answer here.",
+    "placeholder": "An answer with a ```json … ``` block",
+    "submit": "Show the proposal",
+    "checking": "Checking…",
+    "errors_title": "The plan did not pass the checks",
+    "errors_hint": "Copy the errors and send them to the same chat — the AI will fix the plan.",
+    "copy_errors": "Copy the errors for the AI",
+    "default_title": "Plan from another AI",
+    "default_summary": "A plan pasted from another AI. Review it and accept what fits.",
+    "problems": {
+      "empty": "Paste the answer of the AI.",
+      "too_long": "The text is too long for a plan.",
+      "not_json": "No valid JSON in the answer ({{detail}}).",
+      "no_operations": "The JSON has no operations list.",
+      "too_many": "Too many operations ({{count}}, up to 60) — ask to split the plan.",
+      "invalid_operation": "Operation {{index}} ({{op}}): {{detail}}",
+      "invalid_plan": "{{detail}}"
+    }
   }
 }
